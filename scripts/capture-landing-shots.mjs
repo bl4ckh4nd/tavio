@@ -174,12 +174,18 @@ const setLocale = async (page, locale, label) => {
   await page.waitForTimeout(1500);
 };
 
-const holdTimer = (page) => page.evaluate((duration) => {
-  const timer = document.querySelector('.mtop__time');
-  const hold = () => { if (timer.textContent !== duration) timer.textContent = duration; };
+/** Keeps a clock's mm:ss at `shown` while the app keeps ticking it: the call's clock and the room timer. */
+const holdClock = (locator, shown) => locator.evaluate((clock, value) => {
+  const hold = () => {
+    const walker = document.createTreeWalker(clock, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const next = node.textContent.replace(/\d+:\d\d/, value);
+      if (next !== node.textContent) node.textContent = next;
+    }
+  };
   hold();
-  new MutationObserver(hold).observe(timer, { childList: true, characterData: true, subtree: true });
-}, DURATION);
+  new MutationObserver(hold).observe(clock, { childList: true, characterData: true, subtree: true });
+}, shown);
 
 /**
  * A point in the retrospective's section `column`, at (x, y) inside it, as the page sees it.
@@ -201,9 +207,10 @@ const holdClockRange = (locator) => locator.evaluate((root) => {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent;
-    if ((text.match(/\d{1,2}:\d\d/g) ?? []).length === 2) {
+    const clocks = /\d{1,2}:\d\d(\s?[AP]M)?/g;
+    if ((text.match(clocks) ?? []).length === 2) {
       let seen = 0;
-      node.textContent = text.replace(/\d{1,2}:\d\d/g, () => (seen++ === 0 ? '10:00' : '10:19'));
+      node.textContent = text.replace(clocks, (_, meridiem) => (seen++ === 0 ? '10:00' : '10:19') + (meridiem ? ' AM' : ''));
     } else if (/^\d+ min$/.test(text.trim())) node.textContent = '19 min';
   }
 });
@@ -217,17 +224,6 @@ const dismissOnboarding = async (page) => {
   if (await checklist.isVisible()) await checklist.click();
 };
 
-const freezeRoomTimer = (page) => page.getByRole('timer').evaluate((chip, shown) => {
-  const hold = () => {
-    const walker = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const next = node.textContent.replace(/\d+:\d\d/, shown);
-      if (next !== node.textContent) node.textContent = next;
-    }
-  };
-  hold();
-  new MutationObserver(hold).observe(chip, { childList: true, characterData: true, subtree: true });
-}, ROOM_TIMER);
 
 /** Lena runs a retrospective: template, notes, tasks, a dot vote two others join, and the room timer. */
 const shootWorkshop = async (lena, voters) => {
@@ -287,7 +283,7 @@ const shootWorkshop = async (lena, voters) => {
     }
     await lena.getByRole('button', { name: 'Timer' }).click();
     await lena.getByRole('menuitem', { name: /^5\s*min\.?$/i }).click();
-    await freezeRoomTimer(lena);
+    await holdClock(lena.getByRole('timer'), ROOM_TIMER);
     // Nothing selected: an empty corner of the board clears the selection and its style card.
     const board = await lena.locator('canvas[aria-label="Whiteboard"]').boundingBox();
     await lena.mouse.click(board.x + 24, board.y + board.height - 24);
@@ -414,7 +410,6 @@ try {
   for (let attempt = 0; ; attempt += 1) {
     try { await fetch(BASE); break; } catch { if (attempt > 60) throw new Error('Vite did not start'); await new Promise((r) => setTimeout(r, 1000)); }
   }
-  convexRun('e2e:seedShotRoom');
 
   // Everyone is in the room when Priya reaches the lobby, so it reads "6 participants already in the room".
   const pages = [];
@@ -434,9 +429,9 @@ try {
       await page.getByPlaceholder('••••••••').fill(host.password);
       await page.getByRole('button', { name: /^sign in$/i }).click();
       await page.waitForURL('**/admin');
-      // Her workspace appears with the dashboard; the room joins it, so the filed session shows there later.
+      // The room belongs to her workspace, which appears with the dashboard, so the filed session shows there later.
       for (let attempt = 0; ; attempt += 1) {
-        try { convexRun('e2e:adoptShotRoom'); break; } catch (error) { if (attempt > 20) throw error; await page.waitForTimeout(500); }
+        try { convexRun('e2e:seedShotRoom'); break; } catch (error) { if (attempt > 20) throw error; await page.waitForTimeout(500); }
       }
       await page.goto(`${BASE}/room/${ROOM}`);
     } else {
@@ -483,7 +478,7 @@ try {
     await voter.getByRole('button', { name: 'Whiteboard', exact: true }).click();
     await voter.locator('canvas[aria-label="Whiteboard"]').waitFor();
   }
-  await holdTimer(lena);
+  await holdClock(lena.locator('.mtop__time'), DURATION);
   await shootWorkshop(lena, voters);
   for (const voter of voters) {
     await voter.getByRole('button', { name: 'Whiteboard', exact: true }).click();
@@ -549,6 +544,9 @@ try {
   await lena.waitForURL('**/goodbye', { timeout: 15_000 });
   await lena.setViewportSize({ width: 1100, height: 900 });
   await lena.locator('.record').waitFor();
+  // Every task written on the board has to reach the record; a lost save would leave one out of the picture.
+  const tasks = await lena.getByRole('list', { name: 'Tasks' }).getByRole('listitem').count();
+  if (tasks !== RETRO.en.tasks.length) throw new Error(`The record lists ${tasks} tasks, not ${RETRO.en.tasks.length}`);
   for (const locale of LOCALES) {
     await setLocale(lena, locale, CALL_OVER);
     await lena.locator('.record__row .fig').first().evaluate((node, duration) => { node.textContent = duration; }, DURATION);

@@ -264,7 +264,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               </div>
               <div className="run__proof run__stack" data-lay="">
                 <figure className="print stock">
-                  <img src={`${img}/summary.webp`} width="1200" height="1523" alt={t`The end-of-call summary: duration, participants, chat messages, notes saved to the room, a recording in processing and the tasks from the board with owner and due date`} loading="lazy" />
+                  <img src={`${img}/summary.webp`} width="1200" height="1550" alt={t`The end-of-call summary: duration, participants, chat messages, notes saved to the room, a recording in processing and the tasks from the board with owner and due date`} loading="lazy" />
                 </figure>
                 <div className="stamped stock">
                   <p><b><Trans context="the next step of a meeting">Next</Trans></b><Trans>Share the prototype before Friday.</Trans></p>

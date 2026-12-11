@@ -3,7 +3,7 @@ import { v } from "convex/values"
 import { internalMutation } from "./_generated/server"
 import { SESSION_IDLE_CLOSE_MS, finalizeSession } from "./lib/sessions"
 
-/** The open room the landing page's product shots are taken in. */
+/** The open room the landing page's product shots are taken in, in the host's workspace. Fails until she has one. */
 export const seedShotRoom = internalMutation({
   args: {},
   handler: async (ctx) => {
@@ -12,8 +12,11 @@ export const seedShotRoom = internalMutation({
       .withIndex("by_slug", q => q.eq("slug", "design-sync"))
       .first()
     if (existing) throw new Error("design-sync already exists: start from an empty stack")
+    const org = await ctx.db.query("organizations").first()
+    if (!org) throw new Error("the host has no workspace yet")
 
     return ctx.db.insert("rooms", {
+      orgId: org._id,
       name: "Design sync",
       slug: "design-sync",
       type: "WORKSPACE",
@@ -25,20 +28,6 @@ export const seedShotRoom = internalMutation({
       recording: false,
       createdAt: new Date().toISOString().split("T")[0],
     })
-  },
-})
-
-/** The shot room joins the host's workspace, so its sessions show in her dashboard. Fails until she has one. */
-export const adoptShotRoom = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const room = await ctx.db
-      .query("rooms")
-      .withIndex("by_slug", q => q.eq("slug", "design-sync"))
-      .first()
-    const org = await ctx.db.query("organizations").first()
-    if (!room || !org) throw new Error("design-sync or the host's workspace does not exist yet")
-    await ctx.db.patch(room._id, { orgId: org._id })
   },
 })
 

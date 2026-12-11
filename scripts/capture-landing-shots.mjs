@@ -52,6 +52,13 @@ const CHAT = [
   'Let us keep the room link as it is.', 'Agreed.', 'I will write that down.', 'Who shares the prototype?', 'I can, before Friday.', 'Thanks, all.',
 ];
 
+// The retrospective on the workshop board: one note under each section's starter note, and two tasks under Actions.
+const RETRO = {
+  en: { notes: ['Guests got in without an account', 'Notes were spread over three tools', 'Keep the board between calls'], tasks: [['Share the prototype', 'Priya N.'], ['Send the numbers', 'Tom C.']] },
+  de: { notes: ['Gäste kamen ohne Konto rein', 'Notizen lagen in drei Tools', 'Board zwischen den Calls behalten'], tasks: [['Prototyp teilen', 'Priya N.'], ['Zahlen schicken', 'Tom C.']] },
+};
+const TASK_DUE = '2026-12-18';
+const ROOM_TIMER = '04:12';
 // One camera per person: a portrait on a canvas, because Chrome's fake camera can only show one file per browser.
 const LEAVE = { en: 'Leave', de: 'Verlassen' };
 const CALL_OVER = { en: 'The call is over.', de: 'Der Anruf ist vorbei.' };
@@ -107,6 +114,8 @@ const vite = spawn('npx', ['vite', '--port', PORT, '--strictPort'], {
 });
 
 const report = [];
+// The host's page, for a picture of where a failed run stopped.
+let host;
 const output = (name, locale) => (locale === 'de' ? `public/landing/de/${name}.webp` : `public/landing/${name}.webp`);
 
 /** Saves a screenshot under every given path as webp, scaled to the width the landing page ships. */
@@ -139,7 +148,13 @@ const openPerson = async (person, locale, viewport) => {
 };
 
 const join = async (page, person) => {
-  await page.getByPlaceholder('Enter your name').fill(person.name);
+  // A signed-in host's name is filled in by the lobby itself, and can land while the script types: set it until it holds.
+  const field = page.getByPlaceholder('Enter your name');
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await field.fill(person.name);
+    await page.waitForTimeout(500);
+    if ((await field.inputValue()) === person.name) break;
+  }
   if (!person.cell) await page.getByRole('button', { name: 'Turn camera off' }).click();
   const button = page.getByRole('button', { name: 'Join Meeting' });
   await button.waitFor();
@@ -165,6 +180,144 @@ const holdTimer = (page) => page.evaluate((duration) => {
   hold();
   new MutationObserver(hold).observe(timer, { childList: true, characterData: true, subtree: true });
 }, DURATION);
+
+/**
+ * A point in the retrospective's section `column`, at (x, y) inside it, as the page sees it.
+ * Placing a template, or zooming to fit, centres the four sections (420 x 600, 40 apart) the way Whiteboard.tsx's fitZoom does;
+ * `tab` says whether the sections' name tabs (28) count, as they do when the template is placed.
+ */
+const retroPoint = async (page, column, x, y, tab) => {
+  const canvas = await page.locator('canvas[aria-label="Whiteboard"]').boundingBox();
+  const width = 4 * 420 + 3 * 40;
+  const height = 600 + (tab ? 28 : 0);
+  const z = Math.min(Math.max(Math.min((canvas.width - 160) / width, (canvas.height - 96 - 160) / height), 0.1), 2);
+  const dx = column * 460 + x - width / 2;
+  const dy = y - (tab ? 286 : 300);
+  return { x: canvas.x + canvas.width / 2 + dx * z, y: canvas.y + (canvas.height + 96) / 2 + dy * z };
+};
+
+/** A record's clock range and length, made to fit the 18:42 the call shows: the call itself takes a few minutes. */
+const holdClockRange = (locator) => locator.evaluate((root) => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent;
+    if ((text.match(/\d{1,2}:\d\d/g) ?? []).length === 2) {
+      let seen = 0;
+      node.textContent = text.replace(/\d{1,2}:\d\d/g, () => (seen++ === 0 ? '10:00' : '10:19'));
+    } else if (/^\d+ min$/.test(text.trim())) node.textContent = '19 min';
+  }
+});
+
+/** The dashboard's first-visit tour and checklist cover the page, and come back with the language. */
+const dismissOnboarding = async (page) => {
+  const tour = page.getByRole('button', { name: /^(Close tour|Tour schließen)$/ });
+  await tour.waitFor({ timeout: 3000 }).catch(() => {});
+  if (await tour.isVisible()) await tour.click();
+  const checklist = page.getByRole('button', { name: /^(Dismiss checklist|Checkliste ausblenden)$/ });
+  if (await checklist.isVisible()) await checklist.click();
+};
+
+const freezeRoomTimer = (page) => page.getByRole('timer').evaluate((chip, shown) => {
+  const hold = () => {
+    const walker = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const next = node.textContent.replace(/\d+:\d\d/, shown);
+      if (next !== node.textContent) node.textContent = next;
+    }
+  };
+  hold();
+  new MutationObserver(hold).observe(chip, { childList: true, characterData: true, subtree: true });
+}, ROOM_TIMER);
+
+/** Lena runs a retrospective: template, notes, tasks, a dot vote two others join, and the room timer. */
+const shootWorkshop = async (lena, voters) => {
+  const tools = lena.getByRole('toolbar', { name: 'Whiteboard' });
+  const written = lena.getByRole('textbox', { name: /^(Text in the shape|Text in der Form)$/ });
+  const vote = lena.getByRole('region', { name: /^(Dot vote|Punkte-Abstimmung)$/ });
+  // German first: the board that stays at the end, and so in the end-of-call record, is the English one.
+  for (const locale of ['de', 'en']) {
+    await setLocale(lena, locale, LEAVE);
+    await tools.waitFor();
+    const words = RETRO[locale];
+    await tools.getByRole('button', { name: locale === 'de' ? 'Vorlagen' : 'Templates' }).click();
+    await lena.getByRole('menuitem', { name: locale === 'de' ? 'Retrospektive' : 'Retrospective' }).click();
+    await lena.waitForTimeout(800);
+    for (const [column, text] of words.notes.entries()) {
+      await lena.keyboard.press('n');
+      const at = await retroPoint(lena, column, 124, 348, true);
+      await lena.mouse.click(at.x, at.y);
+      await written.fill(text);
+      await lena.keyboard.press('Escape');
+      await lena.keyboard.press('Escape');
+      await lena.waitForTimeout(400);
+    }
+    for (const [index, [text, who]] of words.tasks.entries()) {
+      await tools.getByRole('button', { name: locale === 'de' ? 'Aufgabe' : 'Task', exact: true }).click();
+      const at = await retroPoint(lena, 3, 164, 323 + index * 172, true);
+      await lena.mouse.click(at.x, at.y);
+      await written.fill(text);
+      await lena.keyboard.press('Escape');
+      const task = lena.getByRole('toolbar', { name: locale === 'de' ? 'Aufgabe' : 'Task' });
+      // The card's own bar shows while it is selected; a click on the card makes sure it is.
+      if (!(await task.isVisible())) await lena.mouse.click(at.x, at.y + 30);
+      await task.getByRole('combobox').fill(who);
+      await task.getByLabel(/^(Due|Fällig)$/).fill(TASK_DUE);
+      await lena.keyboard.press('Escape');
+      await lena.keyboard.press('Escape');
+    }
+
+    await lena.getByRole('button', { name: locale === 'de' ? 'Punkte-Abstimmung starten' : 'Start a dot vote' }).click();
+    await vote.waitFor();
+    const give = async (page, region, column) => {
+      const at = await retroPoint(page, column, 124, 348, page === lena);
+      await page.mouse.click(at.x, at.y);
+      await region.locator('button').first().waitFor();
+      await region.getByRole('button', { name: /^(Give a dot|Punkt vergeben)$/ }).click();
+    };
+    await give(lena, vote, 2);
+    await give(lena, vote, 2);
+    await give(lena, vote, 0);
+    for (const [index, voter] of voters.entries()) {
+      const region = voter.getByRole('region', { name: 'Dot vote' });
+      await region.waitFor({ timeout: 15_000 });
+      await voter.getByRole('button', { name: 'Zoom to fit' }).click();
+      await voter.waitForTimeout(400);
+      await give(voter, region, 2);
+      await give(voter, region, index === 0 ? 1 : 2);
+    }
+    await lena.getByRole('button', { name: 'Timer' }).click();
+    await lena.getByRole('menuitem', { name: /^5\s*min\.?$/i }).click();
+    await freezeRoomTimer(lena);
+    // Nothing selected: an empty corner of the board clears the selection and its style card.
+    const board = await lena.locator('canvas[aria-label="Whiteboard"]').boundingBox();
+    await lena.mouse.click(board.x + 24, board.y + board.height - 24);
+    await lena.keyboard.press('Escape');
+    await lena.mouse.move(0, 0);
+    await lena.waitForTimeout(1500);
+    await save(await lena.screenshot(), `${locale}-board-workshop`, 1400, [output('board-workshop', locale)]);
+    // On a phone: the last two sections and the vote, large enough to read.
+    const panel = await vote.boundingBox();
+    const top = (await retroPoint(lena, 2, 0, -48, true)).y;
+    const right = panel.x + panel.width + 16;
+    await save(await lena.screenshot({ clip: { x: right - 660, y: top, width: 660, height: panel.y + panel.height + 16 - top } }),
+      `${locale}-phone-board-workshop`, 780, [output('phone-board-workshop', locale)]);
+
+    await lena.getByRole('button', { name: 'Timer' }).click();
+    await lena.getByRole('menuitem', { name: /^(Stop timer|Timer beenden)$/ }).click();
+    await vote.getByRole('button', { name: /^(End vote|Abstimmung beenden)$/ }).click();
+    await vote.waitFor({ state: 'detached' });
+    if (locale === 'de') {
+      // Gone without a trace, so the board that is filed is the English one.
+      await lena.locator('canvas[aria-label="Whiteboard"]').click({ position: { x: 5, y: 5 } });
+      await lena.keyboard.press('Control+a');
+      await lena.keyboard.press('Delete');
+      await lena.getByText(/Empty whiteboard|Leeres Whiteboard/).waitFor();
+      // Let the emptied board reach the server before the next one is drawn on it.
+      await lena.waitForTimeout(3000);
+    }
+  }
+  await setLocale(lena, 'en', LEAVE);
+};
 
 const shootLobby = async () => {
   for (const locale of LOCALES) {
@@ -222,7 +375,7 @@ const drawBoard = async (page) => {
     await page.waitForTimeout(150);
   };
   await tool('Pen');
-  await withPanel(() => panel.getByRole('group', { name: 'Stroke width' }).getByRole('button', { name: 'Bold' }).click());
+  await withPanel(() => panel.getByRole('group', { name: 'Stroke width' }).getByRole('button', { name: 'Bold', exact: true }).click());
   await color('#18181b');
 
   // After a shape the board goes back to selecting, so each one starts with its tool.
@@ -281,6 +434,10 @@ try {
       await page.getByPlaceholder('••••••••').fill(host.password);
       await page.getByRole('button', { name: /^sign in$/i }).click();
       await page.waitForURL('**/admin');
+      // Her workspace appears with the dashboard; the room joins it, so the filed session shows there later.
+      for (let attempt = 0; ; attempt += 1) {
+        try { convexRun('e2e:adoptShotRoom'); break; } catch (error) { if (attempt > 20) throw error; await page.waitForTimeout(500); }
+      }
       await page.goto(`${BASE}/room/${ROOM}`);
     } else {
       await page.getByText(/participants? already in the room/).waitFor();
@@ -289,6 +446,7 @@ try {
     pages.push(page);
   }
   const lena = pages[0];
+  host = lena;
   await lena.waitForTimeout(3000);
   await shootLobby();
 
@@ -314,6 +472,24 @@ try {
     await lena.screenshot({ clip: { x: wb.x + 8, y: wb.y + 8, width: wbWidth, height: Math.round((wbWidth * 706) / 1400) } }),
     'board-canvas', 1400, ['public/landing/board-canvas.webp', 'public/landing/de/board-canvas.webp', 'public/threshold/board-canvas.webp'],
   );
+  // The sketch is filed with "New board", so the session keeps two boards.
+  await lena.getByRole('button', { name: /^Board/ }).click();
+  await lena.getByRole('menuitem', { name: 'New board' }).click();
+  await lena.getByText('Empty whiteboard').waitFor();
+  // Two people in the call vote too; their boards need room for the sections.
+  const voters = pages.slice(3, 5);
+  for (const voter of voters) {
+    await voter.setViewportSize({ width: 1440, height: 810 });
+    await voter.getByRole('button', { name: 'Whiteboard', exact: true }).click();
+    await voter.locator('canvas[aria-label="Whiteboard"]').waitFor();
+  }
+  await holdTimer(lena);
+  await shootWorkshop(lena, voters);
+  for (const voter of voters) {
+    await voter.getByRole('button', { name: 'Whiteboard', exact: true }).click();
+    await voter.setViewportSize({ width: 800, height: 450 });
+  }
+  await lena.setViewportSize({ width: 1440, height: 810 });
   await lena.getByRole('button', { name: 'Whiteboard', exact: true }).click();
 
   await lena.getByRole('button', { name: 'Chat', exact: true }).click();
@@ -321,12 +497,11 @@ try {
   for (const line of CHAT) {
     await input.fill(line);
     await input.press('Enter');
-    await lena.waitForFunction(() => document.querySelector('input[placeholder="Type a message..."]')?.value === '');
+    await input.evaluate((field) => new Promise((done) => { const check = () => (field.value === '' ? done() : setTimeout(check, 50)); check(); }));
     await lena.waitForTimeout(250);
   }
   await lena.getByRole('button', { name: 'Chat', exact: true }).click();
 
-  await holdTimer(lena);
   await lena.setViewportSize({ width: 1000, height: 538 });
   // Video layers follow the tile size, so give them a moment to arrive before each picture.
   await lena.waitForTimeout(10_000);
@@ -377,6 +552,13 @@ try {
   for (const locale of LOCALES) {
     await setLocale(lena, locale, CALL_OVER);
     await lena.locator('.record__row .fig').first().evaluate((node, duration) => { node.textContent = duration; }, DURATION);
+    await holdClockRange(lena.locator('.record'));
+    // The tasks were written on the English board; the German record names them in German.
+    await lena.getByRole('list', { name: locale === 'de' ? 'Aufgaben' : 'Tasks' }).evaluate((list, names) => {
+      for (const node of list.querySelectorAll('*')) {
+        for (const [from, to] of names) if (node.childElementCount === 0 && node.textContent === from) node.textContent = to;
+      }
+    }, RETRO.en.tasks.map(([text], index) => [text, RETRO[locale].tasks[index][0]]));
     await lena.mouse.move(0, 0);
     await lena.waitForTimeout(300);
     // Desk below the record: the landing page lays its "next step" slip there.
@@ -384,9 +566,35 @@ try {
     await save(await lena.screenshot({ clip: { ...record, height: record.height + 96 } }), `${locale}-summary`, 1200, [output('summary', locale)]);
   }
 
+  // The session is filed once the room has been empty for ten minutes; the shot does not wait that long.
+  for (const page of [...pages.slice(1), priya]) await page.context().close();
+  await lena.waitForTimeout(3000);
+  convexRun('e2e:closeOpenSessions');
+  await lena.setViewportSize({ width: 1280, height: 900 });
+  await lena.goto(`${BASE}/admin/room/${ROOM}`);
+  await lena.getByRole('heading', { level: 1, name: 'Design sync' }).waitFor();
+  await dismissOnboarding(lena);
+  await lena.locator('.sescard').first().click();
+  await lena.waitForURL('**/session/**');
+  await lena.locator('.sesgrid').waitFor();
+  for (const locale of LOCALES) {
+    await setLocale(lena, locale);
+    await dismissOnboarding(lena);
+    await holdClockRange(lena.locator('.sesgrid > *').first());
+    await lena.mouse.move(0, 0);
+    await lena.waitForTimeout(600);
+    const page = await boxOf(lena, lena.locator('main'), 0);
+    await save(await lena.screenshot({ clip: page }), `${locale}-session`, 1400, [output('session', locale)]);
+    // On a phone: the first board the session kept, with its way back onto the wall.
+    await save(await lena.locator('.sespart').first().screenshot(), `${locale}-phone-session`, 780, [output('phone-session', locale)]);
+  }
+
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT }).toString().trim();
   writeFileSync(path.join(RAW_DIR, 'report.json'), `${JSON.stringify({ revision, files: report }, null, 2)}\n`);
   for (const { file, width, height } of report) console.log(`${file}  ${width}x${height}`);
+} catch (error) {
+  await host?.screenshot({ path: path.join(RAW_DIR, 'failed.png') }).catch(() => {});
+  throw error;
 } finally {
   await browser.close();
   try { process.kill(-vite.pid); } catch { /* already gone */ }

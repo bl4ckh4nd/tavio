@@ -41,8 +41,9 @@ npm run e2e:local:down
 
 The product shots in `public/landing/`, `public/landing/de/` and
 `public/threshold/board-canvas.webp` are taken from the running app. After a
-visible change to the lobby, the meeting, the whiteboard or the end of a call,
-take them again on an empty local stack. ImageMagick is required.
+visible change to the lobby, the meeting, the whiteboard, the end of a call or
+the session history, take them again on an empty local stack. ImageMagick is
+required.
 
 ```sh
 npm run e2e:local:down
@@ -51,11 +52,14 @@ npm run e2e:local:up && npm run shots:landing
 ```
 
 The script runs one call with seven people and refuses a non-local Convex URL.
+The host signs up and the room joins her workspace; in the call she runs a
+retrospective on the board (template, notes, tasks, a dot vote, the timer),
+and after the call the session is filed at once and shot from the dashboard.
 The raw screenshots and `report.json` (revision, sizes, hashes) land in
 `test-results/landing-shots/`. If a picture changes shape, update its `width`
 and `height` in `src/views/Landing.tsx`; `tests/e2e/landing.spec.ts` checks them.
-The call's length is written into the picture as 18:42 and the link's host as
-`tavio.app`.
+The call's length is written into the picture as 18:42, the session's clock
+as 10:00 to 10:19, the room timer as 04:12 and the link's host as `tavio.app`.
 
 ## Environment knobs
 

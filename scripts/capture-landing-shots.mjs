@@ -492,7 +492,8 @@ try {
   for (const line of CHAT) {
     await input.fill(line);
     await input.press('Enter');
-    await input.evaluate((field) => new Promise((done) => { const check = () => (field.value === '' ? done() : setTimeout(check, 50)); check(); }));
+    // The composer empties once the message is sent and keeps it when sending fails.
+    await lena.waitForFunction((field) => field.value === '', await input.elementHandle(), { timeout: 15_000 });
     await lena.waitForTimeout(250);
   }
   await lena.getByRole('button', { name: 'Chat', exact: true }).click();
@@ -570,11 +571,13 @@ try {
   convexRun('e2e:closeOpenSessions');
   await lena.setViewportSize({ width: 1280, height: 900 });
   await lena.goto(`${BASE}/admin/room/${ROOM}`);
-  await lena.getByRole('heading', { level: 1, name: 'Design sync' }).waitFor();
+  // While the history loads, skeleton cards stand where the sessions go; only a filed session is a button.
+  const filed = lena.locator('button.sescard').first();
+  await filed.waitFor();
   await dismissOnboarding(lena);
-  await lena.locator('.sescard').first().click();
+  await filed.click();
   await lena.waitForURL('**/session/**');
-  await lena.locator('.sesgrid').waitFor();
+  await lena.locator('.sespart').first().waitFor();
   for (const locale of LOCALES) {
     await setLocale(lena, locale);
     await dismissOnboarding(lena);

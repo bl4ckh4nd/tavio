@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+- The landing page shows the voice assistant, the workshop tools on the whiteboard (templates, task cards, dot vote, timer) and a room's session history.
+- The site has a browser-tab icon; before, `/favicon.ico` was answered with the app's HTML.
+- Board pictures in a room's session history wrap note text as the board does.
+
 ## 0.1.0 - 2026-11-20
 
 First public release: video meetings with lobby and access control, shared notes, a collaborative whiteboard with facilitation tools, chat, breakout rooms, recording with transcripts, an optional voice assistant, and an admin area. Licensed under the FSL-1.1-ALv2. The [README](README.md) lists the features. The entries below are the last changes before this release.

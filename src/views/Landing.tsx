@@ -103,6 +103,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
           </button>
           <nav className="nav__links" aria-label={t`Main navigation`}>
             <a href="#benefits"><Trans>Product</Trans></a>
+            <a href="#assistant"><Trans>Assistant</Trans></a>
             <a href="#control"><Trans>Self-host</Trans></a>
             <button type="button" onClick={() => go(AppView.DOCS)}><Trans>Docs</Trans></button>
           </nav>
@@ -131,6 +132,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
           <div id="nav-sheet" className="shell nav__sheet">
             <nav className="nav__sheet-links" aria-label={t`Main navigation`}>
               <a href="#benefits" onClick={closeMenu}><Trans>Product</Trans></a>
+              <a href="#assistant" onClick={closeMenu}><Trans>Assistant</Trans></a>
               <a href="#control" onClick={closeMenu}><Trans>Self-host</Trans></a>
               <button type="button" onClick={() => go(AppView.DOCS)}><Trans>Docs</Trans></button>
               <a href={GITHUB_URL} target="_blank" rel="noreferrer" onClick={closeMenu}><GitHubIcon className="icon" /><Trans>GitHub</Trans></a>
@@ -154,7 +156,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               <figure className="print print--call stock">
                 <img src={`${img}/hero-grid.webp`} width="2000" height="1076" alt={t`The Tavio meeting room with six people on camera and the toolbar`} fetchPriority="high" />
               </figure>
-              <p className="tag stock"><span><Trans>Room link</Trans></span><code>tavio.app/room/design-sync</code></p>
+              <p className="tag stock"><span><Trans>Vivo added a task</Trans></span><Trans>Jonas sends the numbers · Friday</Trans></p>
               <article className="sheet stock" aria-label={SAMPLE_ROOM}>
                 <p className="sheet__title">{SAMPLE_ROOM}</p>
                 <p className="sheet__names">{SAMPLE_PEOPLE}</p>
@@ -174,7 +176,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               ))}</h1>
               <div className="hero__foot">
                 <div className="hero__say">
-                  <p className="lead"><Trans>Video meetings in the browser, with notes, whiteboard and recording in the same room. Guests join from a link, with no account and nothing to install.</Trans></p>
+                  <p className="lead"><Trans>Video meetings in the browser, with a whiteboard, shared notes and an assistant that writes down what you tell it. Guests join from a link, with no account and nothing to install.</Trans></p>
                   <ul className="hero__facts">
                     <li><Trans>Source available</Trans></li>
                     <li><Trans>Self-hostable</Trans></li>
@@ -193,8 +195,31 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
         <section id="benefits" className="sec sec--problem" aria-labelledby="benefits-heading">
           <div className="shell grid12 split">
             <h2 id="benefits-heading"><SentenceLines text={_(msg`Your meeting ends. The work scatters.`)} /></h2>
-            <p className="lead"><Trans><strong>Meetings shouldn’t create more work.</strong> The call happens in one tool and the notes live in another. Decisions disappear into chat, and guests lose time on accounts and installs. Tavio keeps the conversation and its outcome in one place.</Trans></p>
+            <p className="lead"><Trans><strong>Meetings shouldn’t create more work.</strong> The call happens in one tool and the notes live in another. Someone types the minutes instead of taking part, decisions disappear into chat, and guests lose time on accounts and installs. Tavio keeps the conversation and its outcome in one place.</Trans></p>
           </div>
+        </section>
+
+        <section id="assistant" className="sec vivo" aria-labelledby="assistant-heading">
+          <div className="shell grid12">
+            <div className="vivo__text">
+              <h2 id="assistant-heading"><SentenceLines text={_(msg`Say “Vivo”. It writes the rest down.`)} /></h2>
+              <p className="lead"><Trans>Bring Vivo into the call and say what to keep. It writes to the shared notes, adds tasks with an owner and a date, and puts ideas on the whiteboard, in English, German, Spanish or French.</Trans></p>
+              <ul className="vivo__facts">
+                <li><Trans>Everything Vivo writes can be undone, with one click or by voice.</Trans></li>
+                <li><Trans>Everyone in the call sees when Vivo is listening.</Trans></li>
+                <li><Trans>Vivo leaves by itself after 20 minutes without a command.</Trans></li>
+              </ul>
+            </div>
+            <ol className="vivo__said">
+              <li className="print stock" data-lay=""><p className="vivo__cmd"><Trans>“Vivo, put on the board: release on December 3.”</Trans></p><p className="vivo__did"><Trans>A sticky note on the whiteboard</Trans></p></li>
+              <li className="print stock" data-lay=""><p className="vivo__cmd"><Trans>“Vivo, add a task: Jonas sends the numbers.”</Trans></p><p className="vivo__did"><Trans>A task for Jonas, listed again at the end of the call</Trans></p></li>
+              <li className="print stock" data-lay=""><p className="vivo__cmd"><Trans>“Vivo, summarize the last ten minutes into the notes.”</Trans></p><p className="vivo__did"><Trans>A summary in the shared notes</Trans></p></li>
+            </ol>
+          </div>
+        </section>
+
+        <section className="sec sec--run" aria-labelledby="run-heading">
+          <h2 id="run-heading" className="sr-only"><Trans>What a room does</Trans></h2>
           <div className="shell run">
             <article className="grid12 run__row">
               <div className="run__text">
@@ -208,10 +233,22 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
                 </picture>
               </figure>
             </article>
+            <article className="grid12 run__row">
+              <div className="run__text">
+                <h3><Trans>Run the workshop on the whiteboard</Trans></h3>
+                <p><Trans>Start from a retro, kanban or brainstorming template. Everyone votes with dots, a shared timer keeps time, and comments sit right on the sticky notes.</Trans></p>
+              </div>
+              <figure className="print run__proof stock" data-lay="">
+                <picture>
+                  <source media="(max-width: 40rem)" srcSet={`${img}/phone-board-workshop.webp`} width="780" height="576" />
+                  <img src={`${img}/board-workshop.webp`} width="1400" height="788" alt={t`The whiteboard during a call: a retrospective template with sticky notes, a running dot vote and the shared timer in the top bar`} loading="lazy" />
+                </picture>
+              </figure>
+            </article>
             <article id="preview" className="grid12 run__row">
               <div className="run__text">
                 <h3><Trans>Work together without tab-hopping</Trans></h3>
-                <p><Trans>Talk, take shared notes, sketch on the whiteboard, share your screen and open breakout rooms, all in the same room.</Trans></p>
+                <p><Trans>Talk, write shared notes, share your screen and open breakout rooms, all in the same room.</Trans></p>
               </div>
               <figure className="print run__proof stock" data-lay="">
                 <picture>
@@ -223,17 +260,45 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
             <article className="grid12 run__row run__row--even">
               <div className="run__text">
                 <h3><Trans>Leave the meeting with decisions</Trans></h3>
-                <p><Trans>Recording, notes and next steps stay in the room, so everyone knows what was said and what comes next.</Trans></p>
+                <p><Trans>At the end of the call, the tasks are listed with owner and due date, next to the notes and the recording. Everyone knows what comes next.</Trans></p>
               </div>
               <div className="run__proof run__stack" data-lay="">
                 <figure className="print stock">
-                  <img src={`${img}/summary.webp`} width="1200" height="1104" alt={t`The end-of-call summary: duration, participants, chat messages, notes saved to the room and a recording in processing`} loading="lazy" />
+                  <img src={`${img}/summary.webp`} width="1200" height="1523" alt={t`The end-of-call summary: duration, participants, chat messages, notes saved to the room, a recording in processing and the tasks from the board with owner and due date`} loading="lazy" />
                 </figure>
                 <div className="stamped stock">
                   <p><b><Trans context="the next step of a meeting">Next</Trans></b><Trans>Share the prototype before Friday.</Trans></p>
                 </div>
               </div>
             </article>
+            <article className="grid12 run__row">
+              <div className="run__text">
+                <h3><Trans>Pick up where the last meeting ended</Trans></h3>
+                <p><Trans>Every session is filed in the room with its whiteboard, notes, chat and recording. Put an old board back on the wall and carry on.</Trans></p>
+              </div>
+              <figure className="print run__proof stock" data-lay="">
+                <picture>
+                  <source media="(max-width: 40rem)" srcSet={`${img}/phone-session.webp`} width="780" height="483" />
+                  <img src={`${img}/session.webp`} width="1400" height="914" alt={t`A filed session of the room: date, duration and participants beside the two whiteboards it kept, each with a button to put it back on the board`} loading="lazy" />
+                </picture>
+              </figure>
+            </article>
+          </div>
+        </section>
+
+        <section className="sec also" aria-labelledby="also-heading">
+          <div className="shell grid12">
+            <h2 id="also-heading"><Trans>Also in every room.</Trans></h2>
+            <dl className="also__list">{[
+              { term: _(msg`Move the call to your phone`), text: _(msg`Scan a QR code and the running call carries on on your phone.`) },
+              { term: _(msg`Recordings with a transcript`), text: _(msg`Click a line of the transcript and the recording jumps there.`) },
+              { term: _(msg`Your logo in the lobby`), text: _(msg`Guests see your logo, colour and background before they join.`) },
+              { term: _(msg`Breakout rooms`), text: _(msg`Split into up to ten rooms and bring everyone back when you are done.`) },
+              { term: _(msg`Backgrounds`), text: _(msg`Blur your background or replace it, right in the browser.`) },
+              { term: _(msg`REST API`), text: _(msg`Your booking system opens a room for each appointment and sends the link.`) },
+            ].map(item => (
+              <div key={item.term}><dt>{item.term}</dt><dd>{item.text}</dd></div>
+            ))}</dl>
           </div>
         </section>
 
@@ -255,8 +320,9 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
             <h2 id="faq-heading"><Trans>Questions, answered plainly.</Trans></h2>
             <div className="faq__rows">{[
               { q: _(msg`Do guests need an account or an app?`), a: _(msg`No. Guests join from the room link or the room name in a browser, on desktop or on a phone. Only people who create or manage rooms need an account.`) },
-              { q: _(msg`What stays after the meeting?`), a: _(msg`Notes, whiteboard and recording stay in the room. At the end, a summary shows the duration, the participants and the next step.`) },
-              { q: _(msg`What is included in a room?`), a: _(msg`Video, audio, screen sharing, chat, shared notes, whiteboard, breakout rooms and recordings.`) },
+              { q: _(msg`What stays after the meeting?`), a: _(msg`Each session is filed in the room with its whiteboard, notes, chat and recording. At the end of the call, a summary shows the duration, the participants and the open tasks.`) },
+              { q: _(msg`What is included in a room?`), a: _(msg`Video, audio, screen sharing, chat, shared notes, a whiteboard with templates, dot voting and a timer, breakout rooms, recordings with transcripts, and the assistant Vivo.`) },
+              { q: _(msg`Does Vivo listen to the whole meeting?`), a: _(msg`While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored; only what Vivo writes down stays.`) },
               { q: _(msg`Can we run Tavio ourselves?`), a: _(msg`Yes. Tavio's source code is public under the FSL-1.1-ALv2. Use the hosted version or run the stack in your own environment.`) },
               { q: _(msg`How do we control room access?`), a: _(msg`For each room you choose: open, workspace members only, or password protected.`) },
             ].map((item, index) => (

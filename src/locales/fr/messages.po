@@ -169,14 +169,17 @@ msgstr "Confirmer le mot de passe"
 msgid "“{0}”"
 msgstr "« {0} »"
 
+#: src/views/Landing.tsx:215
 #: src/views/meeting/assistant/AssistantOverlay.tsx:143
 msgid "“Vivo, add a task: Jonas sends the numbers.”"
 msgstr "« Vivo, ajoute une tâche : Jonas envoie les chiffres. »"
 
+#: src/views/Landing.tsx:214
 #: src/views/meeting/assistant/AssistantOverlay.tsx:142
 msgid "“Vivo, put on the board: release on December 3.”"
 msgstr "« Vivo, mets au tableau : sortie le 3 décembre. »"
 
+#: src/views/Landing.tsx:216
 #: src/views/meeting/assistant/AssistantOverlay.tsx:144
 msgid "“Vivo, summarize the last ten minutes into the notes.”"
 msgstr "« Vivo, résume les dix dernières minutes dans les notes. »"
@@ -295,7 +298,7 @@ msgstr "+ Colonne"
 msgid "+ Row"
 msgstr "+ Ligne"
 
-#: src/views/Landing.tsx:244
+#: src/views/Landing.tsx:309
 msgid "<0>Built in the open.</0> Use Tavio hosted, or run the stack on your own servers. You decide where it runs, how guests join and who controls the meeting data."
 msgstr "<0>Développé au grand jour.</0> Utilisez Tavio hébergé ou faites tourner la pile sur vos propres serveurs. Vous décidez où il tourne, comment les invités entrent et qui contrôle les données des réunions."
 
@@ -303,9 +306,9 @@ msgstr "<0>Développé au grand jour.</0> Utilisez Tavio hébergé ou faites tou
 msgid "<0>docker-compose.yml</0> starts a trial on one machine: Convex and its dashboard, LiveKit, and the web app at <1>http://localhost:3000</1>."
 msgstr "<0>docker-compose.yml</0> démarre un essai sur une seule machine : Convex et son tableau de bord, LiveKit et l’application web sur <1>http://localhost:3000</1>."
 
-#: src/views/Landing.tsx:196
-msgid "<0>Meetings shouldn’t create more work.</0> The call happens in one tool and the notes live in another. Decisions disappear into chat, and guests lose time on accounts and installs. Tavio keeps the conversation and its outcome in one place."
-msgstr "<0>Une réunion ne devrait pas créer plus de travail.</0> L’appel a lieu dans un outil et les notes vivent dans un autre. Les décisions se perdent dans le chat, et les invités perdent du temps avec des comptes et des installations. Tavio réunit la conversation et son résultat au même endroit."
+#: src/views/Landing.tsx:198
+msgid "<0>Meetings shouldn’t create more work.</0> The call happens in one tool and the notes live in another. Someone types the minutes instead of taking part, decisions disappear into chat, and guests lose time on accounts and installs. Tavio keeps the conversation and its outcome in one place."
+msgstr "<0>Une réunion ne devrait pas créer plus de travail.</0> L’appel a lieu dans un outil et les notes vivent dans un autre. Quelqu’un rédige le compte rendu au lieu de participer, les décisions se perdent dans le chat, et les invités perdent du temps avec des comptes et des installations. Tavio réunit la conversation et son résultat au même endroit."
 
 #: src/views/Docs.tsx:480
 msgid "<0>OPEN</0> (default): anyone with the link. <1>MEMBERS</1>: workspace members only. <2>PASSWORD</2>: anyone with the link and the password."
@@ -327,13 +330,17 @@ msgstr "1 participant déjà dans la salle"
 msgid "A failed request answers with a status code and a body like <0>{ERROR_SHAPE}</0>. Each key may send 120 requests a minute, with bursts of up to 60. Above that the API answers 429 and says in <1>Retry-After</1> how many seconds to wait."
 msgstr "Une requête refusée répond avec un code de statut et un corps comme <0>{ERROR_SHAPE}</0>. Chaque clé peut envoyer 120 requêtes par minute, avec des pics jusqu'à 60. Au-delà, l'API répond 429 et indique dans <1>Retry-After</1> combien de secondes attendre."
 
+#: src/views/Landing.tsx:282
+msgid "A filed session of the room: date, duration and participants beside the two whiteboards it kept, each with a button to put it back on the board"
+msgstr "Une séance archivée de la salle : date, durée et participants à côté des deux tableaux blancs conservés, chacun avec un bouton pour le remettre au mur"
+
 #: src/views/admin/components/settings/ApiKeysPanel.tsx:77
 msgid "A key lets your own server create, list and delete this workspace's rooms and read its recordings."
 msgstr "Une clé permet à votre propre serveur de créer, lister et supprimer les salles de cet espace de travail et de lire ses enregistrements."
 
 #: src/views/Auth.tsx:48
 #: src/views/Goodbye.tsx:42
-#: src/views/Landing.tsx:167
+#: src/views/Landing.tsx:169
 msgid "A recording was made and is processing"
 msgstr "Un enregistrement a été réalisé et est en cours de traitement"
 
@@ -341,9 +348,21 @@ msgstr "Un enregistrement a été réalisé et est en cours de traitement"
 msgid "A recording was made."
 msgstr "Un enregistrement a été réalisé."
 
+#: src/views/Landing.tsx:214
+msgid "A sticky note on the whiteboard"
+msgstr "Un post-it sur le tableau blanc"
+
+#: src/views/Landing.tsx:216
+msgid "A summary in the shared notes"
+msgstr "Un résumé dans les notes partagées"
+
 #: src/components/Whiteboard.tsx:1739
 msgid "A task"
 msgstr "Une tâche"
+
+#: src/views/Landing.tsx:215
+msgid "A task for Jonas, listed again at the end of the call"
+msgstr "Une tâche pour Jonas, reprise à la fin de l’appel"
 
 #. js-lingui-explicit-id
 #: src/views/Lobby.tsx:120
@@ -473,6 +492,10 @@ msgstr "Tout est pret ! 🎉"
 msgid "Already have an account? "
 msgstr "Vous avez déjà un compte ?"
 
+#: src/views/Landing.tsx:291
+msgid "Also in every room."
+msgstr "Et dans chaque salle."
+
 #: src/views/Docs.tsx:464
 msgid "Another room already uses this slug."
 msgstr "Une autre salle utilise déjà ce slug."
@@ -525,6 +548,11 @@ msgstr "Pointes de flèche"
 msgid "Assign {0}"
 msgstr "Assigner {0}"
 
+#: src/views/Landing.tsx:106
+#: src/views/Landing.tsx:135
+msgid "Assistant"
+msgstr "Assistant"
+
 #: src/views/meeting/assistant/AssistantOverlay.tsx:59
 msgid "Assistant heard you"
 msgstr "L'assistant vous a entendu"
@@ -540,6 +568,10 @@ msgstr "L'assistant écrit"
 #: src/views/PasswordReset.tsx:174
 msgid "At least 8 characters"
 msgstr "Au moins 8 caracteres"
+
+#: src/views/Landing.tsx:263
+msgid "At the end of the call, the tasks are listed with owner and due date, next to the notes and the recording. Everyone knows what comes next."
+msgstr "À la fin de l’appel, les tâches s’affichent avec leur responsable et leur échéance, à côté des notes et de l’enregistrement. Chacun sait ce qui vient ensuite."
 
 #: src/views/meeting/ConnectionStatusOverlay.tsx:103
 msgid "Attempting to reconnect..."
@@ -644,6 +676,10 @@ msgstr "Image d'arrière-plan"
 msgid "Background preview"
 msgstr "Aperçu de l’arrière-plan"
 
+#: src/views/Landing.tsx:297
+msgid "Backgrounds"
+msgstr "Arrière-plans"
+
 #: src/components/Whiteboard.tsx:1740
 msgid "Being worked on"
 msgstr "En cours"
@@ -669,6 +705,10 @@ msgstr "Bleu"
 #: src/views/meeting/EffectsPanel.tsx:28
 msgid "bg_blur"
 msgstr "Flou"
+
+#: src/views/Landing.tsx:297
+msgid "Blur your background or replace it, right in the browser."
+msgstr "Floutez ou remplacez votre arrière-plan, directement dans le navigateur."
 
 #: src/views/meeting/boards/RoomBoard.tsx:282
 msgid "Board"
@@ -708,6 +748,10 @@ msgstr "Brainstorming"
 msgid "Branding & Theme"
 msgstr "Marque et thème"
 
+#: src/views/Landing.tsx:296
+msgid "Breakout rooms"
+msgstr "Salles de sous-groupes"
+
 #: src/views/Meeting.tsx:754
 #: src/views/Meeting.tsx:766
 #: src/views/meeting/LKControls.tsx:354
@@ -725,6 +769,10 @@ msgstr "Faire venir l'assistant"
 #: src/components/whiteboard/StylePanel.tsx:308
 msgid "Bring to front"
 msgstr "Mettre au premier plan"
+
+#: src/views/Landing.tsx:206
+msgid "Bring Vivo into the call and say what to keep. It writes to the shared notes, adds tasks with an owner and a date, and puts ideas on the whiteboard, in English, German, Spanish or French."
+msgstr "Faites entrer Vivo dans l’appel et dites-lui quoi garder. Il écrit dans les notes partagées, crée des tâches avec un responsable et une date, et place des idées sur le tableau blanc, en français, anglais, allemand ou espagnol."
 
 #: src/views/Docs.tsx:402
 msgid "Browsers only give access to the camera and microphone on HTTPS or localhost, so a public deployment needs a certificate. The app container serves plain HTTP on port 80, so put a reverse proxy with TLS in front of it."
@@ -758,7 +806,7 @@ msgstr "Camera"
 msgid "Camera"
 msgstr "Caméra"
 
-#: src/views/Landing.tsx:260
+#: src/views/Landing.tsx:326
 msgid "Can we run Tavio ourselves?"
 msgstr "Pouvons-nous héberger Tavio nous-mêmes ?"
 
@@ -816,7 +864,7 @@ msgstr "Impossible de charger le chat. Quittez la réunion et rejoignez-la pour 
 #: src/views/admin/room/SessionPage.tsx:119
 #: src/views/Auth.tsx:41
 #: src/views/Goodbye.tsx:32
-#: src/views/Landing.tsx:164
+#: src/views/Landing.tsx:166
 msgid "Chat messages"
 msgstr "Messages du chat"
 
@@ -844,6 +892,10 @@ msgstr "Effacer le tableau"
 msgid "Clear search"
 msgstr "Effacer la recherche"
 
+#: src/views/Landing.tsx:294
+msgid "Click a line of the transcript and the recording jumps there."
+msgstr "Cliquez sur une ligne de la transcription et l’enregistrement s’y place."
+
 #: src/views/admin/constants.ts:26
 msgid "Click here to set up your first permanent meeting room with custom branding and permissions."
 msgstr "Cliquez ici pour configurer votre première salle permanente avec votre image de marque et vos autorisations."
@@ -865,7 +917,7 @@ msgstr "Fermer"
 msgid "close_meeting_settings"
 msgstr "Fermer les paramètres de la réunion"
 
-#: src/views/Landing.tsx:127
+#: src/views/Landing.tsx:128
 msgid "Close menu"
 msgstr "Fermer le menu"
 
@@ -974,7 +1026,7 @@ msgstr "Continuer"
 msgid "Continue on this device?"
 msgstr "Continuer sur cet appareil ?"
 
-#: src/views/Landing.tsx:249
+#: src/views/Landing.tsx:314
 msgid "Convex · LiveKit · web app"
 msgstr "Convex · LiveKit · application web"
 
@@ -1091,8 +1143,8 @@ msgstr "Impossible de couper le micro."
 msgid "Could not turn the microphone on."
 msgstr "Impossible d’activer le micro."
 
-#: src/views/Landing.tsx:126
-#: src/views/Landing.tsx:140
+#: src/views/Landing.tsx:127
+#: src/views/Landing.tsx:142
 msgid "Create a room"
 msgstr "Créer une salle"
 
@@ -1100,7 +1152,7 @@ msgstr "Créer une salle"
 msgid "Create a Room"
 msgstr "Créer une salle"
 
-#: src/views/Landing.tsx:275
+#: src/views/Landing.tsx:341
 msgid "Create a room, share the link and start."
 msgstr "Créez une salle, partagez le lien et commencez."
 
@@ -1133,8 +1185,8 @@ msgid "Create your first permanent room"
 msgstr "Creez votre premiere salle permanente"
 
 #: src/views/admin/hooks/useAdminController.ts:160
-#: src/views/Landing.tsx:185
-#: src/views/Landing.tsx:276
+#: src/views/Landing.tsx:187
+#: src/views/Landing.tsx:342
 msgid "Create your first room"
 msgstr "Créez votre première salle"
 
@@ -1290,7 +1342,7 @@ msgstr "Répartir horizontalement"
 msgid "Distribute vertically"
 msgstr "Répartir verticalement"
 
-#: src/views/Landing.tsx:257
+#: src/views/Landing.tsx:322
 msgid "Do guests need an account or an app?"
 msgstr "Les invités ont-ils besoin d’un compte ou d’une application ?"
 
@@ -1300,11 +1352,15 @@ msgid "Docker"
 msgstr "Docker"
 
 #: src/views/Docs.tsx:205
-#: src/views/Landing.tsx:107
-#: src/views/Landing.tsx:135
-#: src/views/Landing.tsx:286
+#: src/views/Landing.tsx:108
+#: src/views/Landing.tsx:137
+#: src/views/Landing.tsx:352
 msgid "Docs"
 msgstr "Documentation"
+
+#: src/views/Landing.tsx:325
+msgid "Does Vivo listen to the whole meeting?"
+msgstr "Vivo écoute-t-il toute la réunion ?"
 
 #: src/components/Whiteboard.tsx:1740
 msgid "Doing"
@@ -1369,7 +1425,7 @@ msgstr "Dupliquer"
 #: src/views/admin/room/SessionPage.tsx:117
 #: src/views/Auth.tsx:39
 #: src/views/Goodbye.tsx:30
-#: src/views/Landing.tsx:162
+#: src/views/Landing.tsx:164
 msgid "Duration"
 msgstr "Durée"
 
@@ -1384,6 +1440,10 @@ msgstr "p. ex. Point hebdomadaire"
 #: src/views/admin/components/modals/RoomModal.tsx:383
 msgid "e.g. weekly-standup"
 msgstr "p. ex. point-hebdomadaire"
+
+#: src/views/Landing.tsx:323
+msgid "Each session is filed in the room with its whiteboard, notes, chat and recording. At the end of the call, a summary shows the duration, the participants and the open tasks."
+msgstr "Chaque séance est archivée dans la salle avec son tableau blanc, ses notes, son chat et son enregistrement. À la fin de l’appel, un résumé indique la durée, les participants et les tâches ouvertes."
 
 #: src/views/meeting/chat/ChatPanel.tsx:196
 msgid "Earlier sessions"
@@ -1516,6 +1576,10 @@ msgstr "Gomme"
 msgid "Errors and limits"
 msgstr "Erreurs et limites"
 
+#: src/views/Landing.tsx:277
+msgid "Every session is filed in the room with its whiteboard, notes, chat and recording. Put an old board back on the wall and carry on."
+msgstr "Chaque séance est archivée dans la salle avec son tableau blanc, ses notes, son chat et son enregistrement. Remettez un ancien tableau au mur et continuez."
+
 #: src/components/BreakoutRooms.tsx:302
 msgid "Everyone in a breakout room will return to the main meeting."
 msgstr "Tous les participants des sous-groupes reviendront dans la réunion principale."
@@ -1523,6 +1587,14 @@ msgstr "Tous les participants des sous-groupes reviendront dans la réunion prin
 #: src/views/meeting/assistant/AssistantOverlay.tsx:146
 msgid "Everyone in the call sees that the assistant is listening. It keeps only what it writes down."
 msgstr "Tout le monde dans l'appel voit que l'assistant écoute. Il ne garde que ce qu'il écrit."
+
+#: src/views/Landing.tsx:209
+msgid "Everyone in the call sees when Vivo is listening."
+msgstr "Tout le monde dans l’appel voit quand Vivo écoute."
+
+#: src/views/Landing.tsx:208
+msgid "Everything Vivo writes can be undone, with one click or by voice."
+msgstr "Tout ce que Vivo écrit peut être annulé, d’un clic ou à la voix."
 
 #: src/components/MeetingDoc.tsx:241
 msgid "Expand to fullscreen"
@@ -1629,11 +1701,11 @@ msgstr "Premiers pas"
 msgid "Font size"
 msgstr "Taille de police"
 
-#: src/views/Landing.tsx:285
+#: src/views/Landing.tsx:351
 msgid "Footer navigation"
 msgstr "Navigation du pied de page"
 
-#: src/views/Landing.tsx:261
+#: src/views/Landing.tsx:327
 msgid "For each room you choose: open, workspace members only, or password protected."
 msgstr "Pour chaque salle, vous choisissez : ouverte, réservée aux membres de l’espace de travail ou protégée par mot de passe."
 
@@ -1695,8 +1767,8 @@ msgid "GIFs"
 msgstr "GIF"
 
 #: src/views/Auth.tsx:346
-#: src/views/Landing.tsx:136
-#: src/views/Landing.tsx:287
+#: src/views/Landing.tsx:138
+#: src/views/Landing.tsx:353
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -1764,9 +1836,13 @@ msgstr "Invité"
 msgid "Guest-Ready"
 msgstr "Prêt pour les invités"
 
-#: src/views/Landing.tsx:201
+#: src/views/Landing.tsx:226
 msgid "Guests are in with one link"
 msgstr "Les invités entrent avec un lien"
+
+#: src/views/Landing.tsx:295
+msgid "Guests see your logo, colour and background before they join."
+msgstr "Les invités voient votre logo, votre couleur et votre arrière-plan avant d’entrer."
 
 #: src/views/meeting/LiveKitVideoArea.tsx:253
 #: src/views/meeting/MeetingTopBar.tsx:97
@@ -1818,7 +1894,7 @@ msgstr "Masquer le mot de passe"
 msgid "History"
 msgstr "Historique"
 
-#: src/views/Landing.tsx:273
+#: src/views/Landing.tsx:339
 msgid "Hold your next meeting in a room that stays."
 msgstr "Tenez votre prochaine réunion dans une salle qui reste."
 
@@ -1826,7 +1902,7 @@ msgstr "Tenez votre prochaine réunion dans une salle qui reste."
 msgid "Host"
 msgstr "Hôte"
 
-#: src/views/Landing.tsx:261
+#: src/views/Landing.tsx:327
 msgid "How do we control room access?"
 msgstr "Comment contrôlons-nous l’accès aux salles ?"
 
@@ -1917,7 +1993,7 @@ msgstr "Son adresse HTTP, utilisée pour la connexion."
 msgid "Join"
 msgstr "Rejoindre"
 
-#: src/views/Landing.tsx:122
+#: src/views/Landing.tsx:123
 msgctxt "join a room"
 msgid "Join"
 msgstr "Rejoindre"
@@ -1948,6 +2024,10 @@ msgstr "Rejoindre..."
 #: src/views/Lobby.tsx:1013
 msgid "Joining…"
 msgstr "Connexion…"
+
+#: src/views/Landing.tsx:159
+msgid "Jonas sends the numbers · Friday"
+msgstr "Jonas envoie les chiffres · vendredi"
 
 #: src/components/Whiteboard.tsx:1738
 msgid "Kanban"
@@ -2002,7 +2082,7 @@ msgstr "Quitter"
 msgid "Leave meeting"
 msgstr "Quitter la réunion"
 
-#: src/views/Landing.tsx:225
+#: src/views/Landing.tsx:262
 msgid "Leave the meeting with decisions"
 msgstr "Quittez la réunion avec des décisions"
 
@@ -2114,8 +2194,8 @@ msgstr "Verrouiller la modification (hôte uniquement)"
 msgid "Log in"
 msgstr "Se connecter"
 
-#: src/views/Landing.tsx:125
-#: src/views/Landing.tsx:139
+#: src/views/Landing.tsx:126
+#: src/views/Landing.tsx:141
 msgid "Log In"
 msgstr "Se connecter"
 
@@ -2140,7 +2220,7 @@ msgid "Lowercase letters, numbers, and hyphens only"
 msgstr "Lettres minuscules, chiffres et traits d’union uniquement"
 
 #: src/views/Landing.tsx:104
-#: src/views/Landing.tsx:132
+#: src/views/Landing.tsx:133
 msgid "Main navigation"
 msgstr "Navigation principale"
 
@@ -2217,7 +2297,7 @@ msgstr "Enregistrement de la réunion"
 msgid "Meeting Rooms"
 msgstr "Salles de réunion"
 
-#: src/views/Landing.tsx:284
+#: src/views/Landing.tsx:350
 msgid "Meeting rooms in the browser."
 msgstr "Salles de réunion dans le navigateur."
 
@@ -2322,6 +2402,10 @@ msgstr "Plus de formes"
 msgid "Move the best ideas here"
 msgstr "Déplacez ici les meilleures idées"
 
+#: src/views/Landing.tsx:293
+msgid "Move the call to your phone"
+msgstr "Passez l’appel sur votre téléphone"
+
 #: src/views/meeting/assistant/AssistantOverlay.tsx:80
 msgid "Moved the view"
 msgstr "Vue déplacée"
@@ -2401,8 +2485,8 @@ msgstr "Nouveau tour"
 msgid "Next"
 msgstr "Suivant"
 
-#: src/views/Landing.tsx:166
-#: src/views/Landing.tsx:233
+#: src/views/Landing.tsx:168
+#: src/views/Landing.tsx:270
 msgctxt "the next step of a meeting"
 msgid "Next"
 msgstr "Ensuite"
@@ -2491,7 +2575,7 @@ msgstr "Aucun membre d'équipe pour le moment. Invitez quelqu'un par email pour 
 msgid "No transcript text is available."
 msgstr "Aucun texte de transcription n'est disponible."
 
-#: src/views/Landing.tsx:257
+#: src/views/Landing.tsx:322
 msgid "No. Guests join from the room link or the room name in a browser, on desktop or on a phone. Only people who create or manage rooms need an account."
 msgstr "Non. Les invités entrent par le lien ou le nom de la salle, dans un navigateur, sur ordinateur ou sur téléphone. Seules les personnes qui créent ou gèrent des salles ont besoin d’un compte."
 
@@ -2550,10 +2634,6 @@ msgstr "Notes"
 #: src/views/Meeting.tsx:780
 msgid "Notes could not be loaded. Leave the meeting and join again to retry."
 msgstr "Impossible de charger les notes. Quittez la réunion et rejoignez-la pour réessayer."
-
-#: src/views/Landing.tsx:258
-msgid "Notes, whiteboard and recording stay in the room. At the end, a summary shows the duration, the participants and the next step."
-msgstr "Les notes, le tableau blanc et l’enregistrement restent dans la salle. À la fin, un résumé indique la durée, les participants et la prochaine étape."
 
 #: src/views/admin/room/RoomPage.tsx:113
 msgid "Nothing in the room yet. The board and the notes of the next meeting stay here."
@@ -2642,7 +2722,7 @@ msgstr "Ouvrez une salle en direct ou créez la prochaine."
 msgid "Open image from {name}"
 msgstr "Ouvrir l’image de {name}"
 
-#: src/views/Landing.tsx:127
+#: src/views/Landing.tsx:128
 msgid "Open menu"
 msgstr "Ouvrir le menu"
 
@@ -2753,7 +2833,7 @@ msgstr "Participant"
 #: src/views/admin/room/SessionPage.tsx:118
 #: src/views/Auth.tsx:40
 #: src/views/Goodbye.tsx:31
-#: src/views/Landing.tsx:163
+#: src/views/Landing.tsx:165
 #: src/views/Meeting.tsx:751
 #: src/views/Meeting.tsx:763
 #: src/views/meeting/LKControls.tsx:295
@@ -2818,6 +2898,10 @@ msgstr "Accès refusé"
 #: src/views/admin/components/modals/RoomModal.tsx:404
 msgid "Personal"
 msgstr "Personnel"
+
+#: src/views/Landing.tsx:276
+msgid "Pick up where the last meeting ended"
+msgstr "Reprenez là où la dernière réunion s’est arrêtée"
 
 #: src/views/meeting/LiveKitVideoArea.tsx:172
 msgid "Pin {name} for me"
@@ -2891,7 +2975,7 @@ msgid "Processing"
 msgstr "Traitement en cours"
 
 #: src/views/Landing.tsx:105
-#: src/views/Landing.tsx:133
+#: src/views/Landing.tsx:134
 msgid "Product"
 msgstr "Produit"
 
@@ -2943,7 +3027,7 @@ msgstr "Remettre au tableau"
 msgid "Question"
 msgstr "Question"
 
-#: src/views/Landing.tsx:255
+#: src/views/Landing.tsx:320
 msgid "Questions, answered plainly."
 msgstr "Des réponses claires à vos questions."
 
@@ -3048,10 +3132,6 @@ msgstr "L'enregistrement nécessite un forfait payant. Passez à Pro pour l'acti
 msgid "Recording video"
 msgstr "Vidéo de l'enregistrement"
 
-#: src/views/Landing.tsx:226
-msgid "Recording, notes and next steps stay in the room, so everyone knows what was said and what comes next."
-msgstr "L’enregistrement, les notes et les prochaines étapes restent dans la salle : chacun sait ce qui a été dit et ce qui vient ensuite."
-
 #: src/views/admin/components/AdminTopBar.tsx:22
 #: src/views/admin/components/MobileTabNav.tsx:15
 #: src/views/admin/components/RecordingsSection.tsx:142
@@ -3071,6 +3151,10 @@ msgstr "Impossible de charger les enregistrements"
 #: src/views/admin/components/RecordingsSection.tsx:142
 msgid "Recordings from your workspace will appear here."
 msgstr "Les enregistrements de votre espace de travail apparaîtront ici."
+
+#: src/views/Landing.tsx:294
+msgid "Recordings with a transcript"
+msgstr "Enregistrements avec transcription"
 
 #: src/components/Whiteboard.tsx:2002
 msgid "Rectangle"
@@ -3160,6 +3244,10 @@ msgstr "Réinitialiser le zoom"
 msgid "Resetting..."
 msgstr "Reinitialisation..."
 
+#: src/views/Landing.tsx:298
+msgid "REST API"
+msgstr "API REST"
+
 #: src/views/admin/components/settings/ProfilePanel.tsx:67
 msgid "Restart onboarding"
 msgstr "Relancer l'onboarding"
@@ -3243,7 +3331,6 @@ msgid "Room limit: not set"
 msgstr "Limite de salle : non défini"
 
 #: src/views/Auth.tsx:52
-#: src/views/Landing.tsx:157
 #: src/views/Lobby.tsx:875
 msgid "Room link"
 msgstr "Lien de la salle"
@@ -3265,8 +3352,8 @@ msgstr "Nom de la salle"
 msgid "Room name is required"
 msgstr "Le nom de la salle est requis"
 
-#: src/views/Landing.tsx:118
 #: src/views/Landing.tsx:119
+#: src/views/Landing.tsx:120
 msgid "Room name or link"
 msgstr "Nom ou lien de la salle"
 
@@ -3330,12 +3417,16 @@ msgstr "Arrondis"
 msgid "Run it on your own machines, or use LiveKit Cloud and Convex Cloud. You decide where your meetings and data live."
 msgstr "Exécutez-le sur vos propres machines ou utilisez LiveKit Cloud et Convex Cloud. Vous décidez où se trouvent vos réunions et vos données."
 
+#: src/views/Landing.tsx:238
+msgid "Run the workshop on the whiteboard"
+msgstr "Animez l’atelier sur le tableau blanc"
+
 #: src/views/admin/room/RoomPage.tsx:82
 #: src/views/admin/room/SessionPage.tsx:113
 msgid "Running now"
 msgstr "En cours"
 
-#: src/views/Landing.tsx:181
+#: src/views/Landing.tsx:183
 msgid "Runs in the browser"
 msgstr "Fonctionne dans le navigateur"
 
@@ -3352,13 +3443,17 @@ msgstr "Enregistrer les modifications"
 #: src/views/admin/room/RoomPage.tsx:135
 #: src/views/Auth.tsx:49
 #: src/views/Goodbye.tsx:37
-#: src/views/Landing.tsx:168
+#: src/views/Landing.tsx:170
 msgid "Saved in this room"
 msgstr "Enregistré dans cette salle"
 
 #: src/views/meeting/assistant/AssistantOverlay.tsx:140
 msgid "Say “Vivo”, then what you need."
 msgstr "Dites « Vivo », puis ce dont vous avez besoin."
+
+#: src/views/Landing.tsx:205
+msgid "Say “Vivo”. It writes the rest down."
+msgstr "Dites « Vivo ». Vivo note le reste."
 
 #: src/components/Whiteboard.tsx:1958
 msgid "Say something"
@@ -3367,6 +3462,10 @@ msgstr "Dire quelque chose"
 #: src/components/Whiteboard.tsx:1957
 msgid "Say something at your cursor"
 msgstr "Dire quelque chose à votre curseur"
+
+#: src/views/Landing.tsx:293
+msgid "Scan a QR code and the running call carries on on your phone."
+msgstr "Scannez un code QR et l’appel continue sur votre téléphone."
 
 #: src/views/admin/components/sections/RoomsSection.tsx:46
 msgid "Search by name or slug..."
@@ -3398,11 +3497,11 @@ msgstr "Sections"
 msgid "Secure handoff link"
 msgstr "Lien sécurisé de transfert"
 
-#: src/views/Landing.tsx:245
+#: src/views/Landing.tsx:310
 msgid "See Tavio on GitHub"
 msgstr "Voir Tavio sur GitHub"
 
-#: src/views/Landing.tsx:186
+#: src/views/Landing.tsx:188
 msgid "See what a room looks like"
 msgstr "Découvrez à quoi ressemble une salle"
 
@@ -3432,12 +3531,12 @@ msgstr "Sélection en PNG"
 msgid "Selection as SVG"
 msgstr "Sélection en SVG"
 
-#: src/views/Landing.tsx:106
-#: src/views/Landing.tsx:134
+#: src/views/Landing.tsx:107
+#: src/views/Landing.tsx:136
 msgid "Self-host"
 msgstr "Auto-héberger"
 
-#: src/views/Landing.tsx:180
+#: src/views/Landing.tsx:182
 msgid "Self-hostable"
 msgstr "Auto-hébergeable"
 
@@ -3529,7 +3628,7 @@ msgstr "Paramètres"
 msgid "Share"
 msgstr "Partager"
 
-#: src/views/Landing.tsx:202
+#: src/views/Landing.tsx:227
 msgid "Share one room link and guests join straight from the browser. You set who gets in, room by room."
 msgstr "Partagez un lien de salle et les invités entrent directement depuis le navigateur. Vous décidez qui entre, salle par salle."
 
@@ -3537,8 +3636,8 @@ msgstr "Partagez un lien de salle et les invités entrent directement depuis le 
 msgid "Share Screen"
 msgstr "Partager l'écran"
 
-#: src/views/Landing.tsx:166
-#: src/views/Landing.tsx:233
+#: src/views/Landing.tsx:168
+#: src/views/Landing.tsx:270
 msgid "Share the prototype before Friday."
 msgstr "Partagez le prototype avant vendredi."
 
@@ -3648,7 +3747,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Une erreur s'est produite. Veuillez réessayer."
 
 #: src/views/Docs.tsx:304
-#: src/views/Landing.tsx:179
+#: src/views/Landing.tsx:181
 msgid "Source available"
 msgstr "Code source disponible"
 
@@ -3681,6 +3780,10 @@ msgstr "Vue intervenant"
 msgid "Speech bubble"
 msgstr "Bulle"
 
+#: src/views/Landing.tsx:296
+msgid "Split into up to ten rooms and bring everyone back when you are done."
+msgstr "Répartissez-vous dans jusqu’à dix salles et réunissez tout le monde quand vous avez fini."
+
 #: src/views/Docs.tsx:32
 #: src/views/Docs.tsx:400
 msgid "SSL & Domains"
@@ -3706,6 +3809,10 @@ msgstr "Démarrer"
 #: src/views/meeting/boards/DotVote.tsx:51
 msgid "Start a dot vote"
 msgstr "Lancer un vote par points"
+
+#: src/views/Landing.tsx:239
+msgid "Start from a retro, kanban or brainstorming template. Everyone votes with dots, a shared timer keeps time, and comments sit right on the sticky notes."
+msgstr "Partez d’un modèle de rétrospective, de kanban ou de brainstorming. Chacun vote avec des points, un minuteur partagé garde le temps, et les commentaires s’accrochent aux post-it."
 
 #: src/views/meeting/LKControls.tsx:347
 msgid "Start Recording"
@@ -3829,9 +3936,9 @@ msgstr "Retirer un point"
 msgid "Taken out of the notes"
 msgstr "Retiré des notes"
 
-#: src/views/Landing.tsx:214
-msgid "Talk, take shared notes, sketch on the whiteboard, share your screen and open breakout rooms, all in the same room."
-msgstr "Échangez, prenez des notes partagées, esquissez au tableau blanc, partagez votre écran et ouvrez des salles de sous-groupes, le tout dans la même salle."
+#: src/views/Landing.tsx:251
+msgid "Talk, write shared notes, share your screen and open breakout rooms, all in the same room."
+msgstr "Échangez, rédigez des notes partagées, partagez votre écran et ouvrez des salles de sous-groupes, le tout dans la même salle."
 
 #: src/components/Whiteboard.tsx:1724
 msgid "Tape"
@@ -3927,9 +4034,9 @@ msgstr "L’appel est terminé."
 msgid "The camera could not be switched. Try again, or pick one in Settings."
 msgstr "Impossible de changer de caméra. Réessayez ou choisissez-en une dans les paramètres."
 
-#: src/views/Landing.tsx:230
-msgid "The end-of-call summary: duration, participants, chat messages, notes saved to the room and a recording in processing"
-msgstr "Le résumé de fin d’appel : durée, participants, messages de chat, notes enregistrées dans la salle et un enregistrement en cours de traitement"
+#: src/views/Landing.tsx:267
+msgid "The end-of-call summary: duration, participants, chat messages, notes saved to the room, a recording in processing and the tasks from the board with owner and due date"
+msgstr "Le résumé de fin d’appel : durée, participants, messages du chat, notes enregistrées dans la salle, un enregistrement en cours de traitement et les tâches du tableau avec responsable et échéance"
 
 #: src/views/admin/room/RoomPage.tsx:142
 #: src/views/admin/room/SessionPage.tsx:49
@@ -3955,7 +4062,7 @@ msgstr "L’image n’a pas pu être envoyée."
 msgid "The key is missing, unknown or revoked."
 msgstr "La clé est absente, inconnue ou révoquée."
 
-#: src/views/Landing.tsx:219
+#: src/views/Landing.tsx:256
 msgid "The meeting room with one person shown large, the others beside them and the shared notes open in the side panel: agenda, decisions and next step"
 msgstr "{'de': 'Der Meetingraum mit einer groß gezeigten Person, den anderen daneben und den geteilten Notizen in der Seitenleiste: Agenda, Entscheidungen und nächster Schritt', 'es': 'La sala de reunión con una persona en grande, las demás al lado y las notas compartidas abiertas en el panel lateral: agenda, decisiones y siguiente paso', 'fr': 'La salle de réunion avec une personne affichée en grand, les autres à côté et les notes partagées ouvertes dans le panneau latéral : ordre du jour, décisions et prochaine étape'}"
 
@@ -3987,15 +4094,15 @@ msgstr "La salle reste."
 msgid "The room's access settings were updated, so you have left the meeting. Join again to continue."
 msgstr "Les paramètres d'accès de la salle ont été modifiés, vous avez donc quitté la réunion. Rejoignez-la à nouveau pour continuer."
 
-#: src/views/Landing.tsx:152
+#: src/views/Landing.tsx:154
 msgid "The room's whiteboard with its drawing tools and a sketched flow from lobby to room to summary"
 msgstr "Le tableau blanc de la salle avec ses outils de dessin et un parcours esquissé de la salle d’attente à la salle puis au résumé"
 
-#: src/views/Landing.tsx:207
+#: src/views/Landing.tsx:232
 msgid "The Tavio lobby: a camera preview with the room link, beside the display name, the microphone and camera choice and the join button"
 msgstr "{'de': 'Die Tavio-Lobby: eine Kameravorschau mit dem Raumlink neben dem Anzeigenamen, der Mikrofon- und Kameraauswahl und der Schaltfläche zum Beitreten', 'es': 'El vestíbulo de Tavio: una vista previa de la cámara con el enlace de la sala, junto al nombre visible, la elección de micrófono y cámara y el botón para unirse', 'fr': 'La salle d’attente de Tavio : un aperçu de la caméra avec le lien de la salle, à côté du nom affiché, du choix du microphone et de la caméra et du bouton pour rejoindre'}"
 
-#: src/views/Landing.tsx:155
+#: src/views/Landing.tsx:157
 msgid "The Tavio meeting room with six people on camera and the toolbar"
 msgstr "La salle de réunion Tavio avec six personnes à l’écran et la barre d’outils"
 
@@ -4023,6 +4130,10 @@ msgstr "L’application web utilise React et Vite et est servie sous forme de fi
 msgid "The whiteboard could not be loaded. Leave the meeting and join again to retry."
 msgstr "Impossible de charger le tableau blanc. Quittez la réunion et rejoignez-la pour réessayer."
 
+#: src/views/Landing.tsx:244
+msgid "The whiteboard during a call: a retrospective template with sticky notes, a running dot vote and the shared timer in the top bar"
+msgstr "Le tableau blanc pendant un appel : un modèle de rétrospective avec des post-it, un vote par points en cours et le minuteur partagé dans la barre du haut"
+
 #: src/views/Docs.tsx:461
 msgid "The workspace has as many rooms as its plan allows."
 msgstr "L'espace de travail a autant de salles que son forfait le permet."
@@ -4036,7 +4147,7 @@ msgstr "Mode de thème"
 msgid "Thin"
 msgstr "Fin"
 
-#: src/components/sessions/BoardThumb.tsx:296
+#: src/components/sessions/BoardThumb.tsx:302
 #: src/components/Whiteboard.tsx:1974
 msgid "This board is empty"
 msgstr "Ce tableau est vide"
@@ -4379,13 +4490,13 @@ msgstr "Utilisateur"
 msgid "Variable"
 msgstr "Variable"
 
-#: src/views/Landing.tsx:177
-msgid "Video meetings in the browser, with notes, whiteboard and recording in the same room. Guests join from a link, with no account and nothing to install."
-msgstr "Des réunions vidéo dans le navigateur, avec notes, tableau blanc et enregistrement dans la même salle. Les invités entrent par un lien, sans compte et sans rien installer."
+#: src/views/Landing.tsx:179
+msgid "Video meetings in the browser, with a whiteboard, shared notes and an assistant that writes down what you tell it. Guests join from a link, with no account and nothing to install."
+msgstr "Des réunions vidéo dans le navigateur, avec tableau blanc, notes partagées et un assistant qui note ce que vous lui dites. Les invités entrent par un lien, sans compte et sans rien installer."
 
-#: src/views/Landing.tsx:259
-msgid "Video, audio, screen sharing, chat, shared notes, whiteboard, breakout rooms and recordings."
-msgstr "Vidéo, audio, partage d’écran, chat, notes partagées, tableau blanc, salles de sous-groupes et enregistrements."
+#: src/views/Landing.tsx:324
+msgid "Video, audio, screen sharing, chat, shared notes, a whiteboard with templates, dot voting and a timer, breakout rooms, recordings with transcripts, and the assistant Vivo."
+msgstr "Vidéo, audio, partage d’écran, chat, notes partagées, un tableau blanc avec modèles, vote par points et minuteur, salles de sous-groupes, enregistrements avec transcription et l’assistant Vivo."
 
 #: src/views/meeting/boards/RoomBoard.tsx:404
 msgid "View"
@@ -4407,6 +4518,14 @@ msgstr "Violet"
 #: src/views/meeting/EffectsPanel.tsx:80
 msgid "Virtual Backgrounds"
 msgstr "Arrière-plans virtuels"
+
+#: src/views/Landing.tsx:159
+msgid "Vivo added a task"
+msgstr "Vivo a créé une tâche"
+
+#: src/views/Landing.tsx:210
+msgid "Vivo leaves by itself after 20 minutes without a command."
+msgstr "Vivo part de lui-même après 20 minutes sans commande."
 
 #: src/views/meeting/LiveKitVideoArea.tsx:631
 #: src/views/meeting/LiveKitVideoArea.tsx:644
@@ -4458,6 +4577,10 @@ msgstr "Bienvenue dans votre tableau de bord"
 msgid "Went well"
 msgstr "Ça a marché"
 
+#: src/views/Landing.tsx:222
+msgid "What a room does"
+msgstr "Ce que fait une salle"
+
 #: src/components/Whiteboard.tsx:1735
 msgid "What could we try?"
 msgstr "Que pourrions-nous essayer ?"
@@ -4470,11 +4593,11 @@ msgstr "Que voulons-nous résoudre ?"
 msgid "What got in the way?"
 msgstr "Qu’est-ce qui nous a freinés ?"
 
-#: src/views/Landing.tsx:259
+#: src/views/Landing.tsx:324
 msgid "What is included in a room?"
 msgstr "Que comprend une salle ?"
 
-#: src/views/Landing.tsx:258
+#: src/views/Landing.tsx:323
 msgid "What stays after the meeting?"
 msgstr "Que reste-t-il après la réunion ?"
 
@@ -4486,7 +4609,11 @@ msgstr "Qu’est-ce qui a bien marché ?"
 msgid "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or its slug."
 msgstr "Là où un chemin contient <0>{ROOM_PARAM}</0>, vous pouvez donner l'id ou le slug de la salle."
 
-#: src/components/sessions/BoardThumb.tsx:279
+#: src/views/Landing.tsx:325
+msgid "While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored; only what Vivo writes down stays."
+msgstr "Tant qu’il est dans l’appel, oui : il doit entendre son nom. Vivo n’entre que si quelqu’un le fait venir, tout le monde voit quand il écoute, et il part après 20 minutes sans commande. Un service de reconnaissance vocale transcrit ce qui est dit et un modèle de langage exécute les commandes. La transcription reste en mémoire une heure au plus et n’est jamais enregistrée ; seul ce que Vivo note reste."
+
+#: src/components/sessions/BoardThumb.tsx:285
 #: src/components/Whiteboard.tsx:1794
 #: src/components/Whiteboard.tsx:1988
 #: src/views/admin/room/RoomPage.tsx:66
@@ -4521,7 +4648,7 @@ msgstr "Qui fait quoi, et pour quand ?"
 msgid "With the REST API your own software creates and deletes rooms, lists them, and reads recordings, transcripts and past sessions. A booking system can open a room for each appointment and send the link to the guests."
 msgstr "Avec l'API REST, votre propre logiciel crée, supprime et liste des salles, et lit les enregistrements, transcriptions et sessions passées. Un système de réservation peut ouvrir une salle pour chaque rendez-vous et envoyer le lien aux invités."
 
-#: src/views/Landing.tsx:213
+#: src/views/Landing.tsx:250
 msgid "Work together without tab-hopping"
 msgstr "Travaillez ensemble sans passer d’un onglet à l’autre"
 
@@ -4559,7 +4686,7 @@ msgstr "Écrit dans les notes"
 msgid "Yellow"
 msgstr "Jaune"
 
-#: src/views/Landing.tsx:260
+#: src/views/Landing.tsx:326
 msgid "Yes. Tavio's source code is public under the FSL-1.1-ALv2. Use the hosted version or run the stack in your own environment."
 msgstr "Oui. Le code source de Tavio est public sous licence FSL-1.1-ALv2. Utilisez la version hébergée ou faites tourner la pile dans votre propre environnement."
 
@@ -4615,6 +4742,10 @@ msgstr "Vous avez fait le premier pas vers une infrastructure video securisee et
 msgid "Your access to this room has changed"
 msgstr "Votre accès à cette salle a changé"
 
+#: src/views/Landing.tsx:298
+msgid "Your booking system opens a room for each appointment and sends the link."
+msgstr "Votre outil de réservation ouvre une salle par rendez-vous et envoie le lien."
+
 #: src/views/Lobby.tsx:729
 #: src/views/meeting/SettingsModal.tsx:166
 msgid "Your browser does not expose noise suppression controls."
@@ -4624,7 +4755,11 @@ msgstr "Votre navigateur n’expose pas de commandes de suppression du bruit."
 msgid "Your current workspace. To switch workspaces, use a different email."
 msgstr "Votre espace de travail actuel. Pour changer d'espace de travail, utilisez un email différent."
 
-#: src/views/Landing.tsx:195
+#: src/views/Landing.tsx:295
+msgid "Your logo in the lobby"
+msgstr "Votre logo dans la salle d’attente"
+
+#: src/views/Landing.tsx:197
 msgid "Your meeting ends. The work scatters."
 msgstr "Votre réunion se termine. Le travail se disperse."
 
@@ -4632,7 +4767,7 @@ msgstr "Votre réunion se termine. Le travail se disperse."
 msgid "Your meeting identity, selected room, and breakout assignment will move here. The previous device will be disconnected."
 msgstr "Votre identité de réunion, la salle sélectionnée et l’affectation au sous-groupe passeront ici. L’appareil précédent sera déconnecté."
 
-#: src/views/Landing.tsx:243
+#: src/views/Landing.tsx:308
 msgid "Your meetings. Your infrastructure. Your rules."
 msgstr "Vos réunions. Votre infrastructure. Vos règles."
 

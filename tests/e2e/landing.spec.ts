@@ -17,7 +17,7 @@ test.describe('Landing page', () => {
         await page.reload();
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         const shots = page.locator('.landing figure img');
-        await expect(shots).toHaveCount(5);
+        await expect(shots).toHaveCount(7);
         // The attributes on <img> and <source> reserve the space, so a recaptured picture of another shape would shift the page.
         const offShape = await shots.evaluateAll(async (images) => {
           const wrong: string[] = [];

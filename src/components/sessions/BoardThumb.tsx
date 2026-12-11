@@ -30,10 +30,16 @@ const arrowhead = (tip: WhiteboardPoint, from: WhiteboardPoint, width: number) =
 
 let measuring: CanvasRenderingContext2D | null | undefined;
 /** Text width as the canvas measures it, so a note breaks its lines the same in the picture as on the board. */
-const measureWith = (font: string) => (run: string, size: number) => {
+const measureWith = (font: string) => {
+  // A canvas does not read CSS variables: on the page the font is `var(--font-display)`, so it is looked up first.
+  const family = typeof document === 'undefined' ? font
+    : font.replace(/var\((--[\w-]+)\)/g, (_, name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'sans-serif');
+  return (run: string, size: number) => measureRun(family, run, size);
+};
+const measureRun = (family: string, run: string, size: number) => {
   if (measuring === undefined) measuring = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   if (!measuring) return run.length * size * 0.55;
-  measuring.font = `500 ${size}px ${font}`;
+  measuring.font = `500 ${size}px ${family}`;
   return measuring.measureText(run).width;
 };
 

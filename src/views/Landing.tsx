@@ -205,7 +205,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               <h2 id="assistant-heading"><SentenceLines text={_(msg`Say “Vivo”. It writes the rest down.`)} /></h2>
               <p className="lead"><Trans>Bring Vivo into the call and say what to keep. It writes to the shared notes, adds tasks with an owner and a date, and puts ideas on the whiteboard, in English, German, Spanish or French.</Trans></p>
               <ul className="vivo__facts">
-                <li><Trans>Everything Vivo writes can be undone, with one click or by voice.</Trans></li>
+                <li><Trans>Until someone starts a new board, everything Vivo writes can be undone, with one click or by voice.</Trans></li>
                 <li><Trans>Everyone in the call sees when Vivo is listening.</Trans></li>
                 <li><Trans>Vivo leaves by itself after 20 minutes without a command.</Trans></li>
               </ul>
@@ -241,7 +241,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               <figure className="print run__proof stock" data-lay="">
                 <picture>
                   <source media="(max-width: 40rem)" srcSet={`${img}/phone-board-workshop.webp`} width="780" height="576" />
-                  <img src={`${img}/board-workshop.webp`} width="1400" height="788" alt={t`The whiteboard during a call: a retrospective template with sticky notes, a running dot vote and the shared timer in the top bar`} loading="lazy" />
+                  <img src={`${img}/board-workshop.webp`} width="1400" height="788" alt={t`The whiteboard during a call: a retrospective template with sticky notes, task cards with owner and due date, and a running dot vote`} loading="lazy" />
                 </picture>
               </figure>
             </article>
@@ -279,7 +279,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               <figure className="print run__proof stock" data-lay="">
                 <picture>
                   <source media="(max-width: 40rem)" srcSet={`${img}/phone-session.webp`} width="780" height="483" />
-                  <img src={`${img}/session.webp`} width="1400" height="914" alt={t`A filed session of the room: date, duration and participants beside the two whiteboards it kept, each with a button to put it back on the board`} loading="lazy" />
+                  <img src={`${img}/session.webp`} width="1400" height="914" alt={t`A whiteboard that a past session of the room kept, with a button to put it back on the board`} loading="lazy" />
                 </picture>
               </figure>
             </article>
@@ -322,7 +322,7 @@ export const Landing: React.FC<LandingProps> = ({ onNavigate }) => {
               { q: _(msg`Do guests need an account or an app?`), a: _(msg`No. Guests join from the room link or the room name in a browser, on desktop or on a phone. Only people who create or manage rooms need an account.`) },
               { q: _(msg`What stays after the meeting?`), a: _(msg`Each session is filed in the room with its whiteboard, notes, chat and recording. At the end of the call, a summary shows the duration, the participants and the open tasks.`) },
               { q: _(msg`What is included in a room?`), a: _(msg`Video, audio, screen sharing, chat, shared notes, a whiteboard with templates, dot voting and a timer, breakout rooms, recordings with transcripts, and the assistant Vivo.`) },
-              { q: _(msg`Does Vivo listen to the whole meeting?`), a: _(msg`While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored; only what Vivo writes down stays.`) },
+              { q: _(msg`Does Vivo listen to the whole meeting?`), a: _(msg`While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored. What stays is what Vivo writes down and the words of each command, so that it can be undone.`) },
               { q: _(msg`Can we run Tavio ourselves?`), a: _(msg`Yes. Tavio's source code is public under the FSL-1.1-ALv2. Use the hosted version or run the stack in your own environment.`) },
               { q: _(msg`How do we control room access?`), a: _(msg`For each room you choose: open, workspace members only, or password protected.`) },
             ].map((item, index) => (

@@ -330,10 +330,6 @@ msgstr "Ya hay 1 participante en la sala"
 msgid "A failed request answers with a status code and a body like <0>{ERROR_SHAPE}</0>. Each key may send 120 requests a minute, with bursts of up to 60. Above that the API answers 429 and says in <1>Retry-After</1> how many seconds to wait."
 msgstr "Una solicitud fallida responde con un código de estado y un cuerpo como <0>{ERROR_SHAPE}</0>. Cada clave puede enviar 120 solicitudes por minuto, con ráfagas de hasta 60. Por encima, la API responde 429 e indica en <1>Retry-After</1> cuántos segundos esperar."
 
-#: src/views/Landing.tsx:282
-msgid "A filed session of the room: date, duration and participants beside the two whiteboards it kept, each with a button to put it back on the board"
-msgstr "Una sesión archivada de la sala: fecha, duración y participantes junto a las dos pizarras que guardó, cada una con un botón para volver a ponerla en la pizarra"
-
 #: src/views/admin/components/settings/ApiKeysPanel.tsx:77
 msgid "A key lets your own server create, list and delete this workspace's rooms and read its recordings."
 msgstr "Una clave permite a su propio servidor crear, listar y eliminar las salas de este espacio de trabajo y leer sus grabaciones."
@@ -363,6 +359,10 @@ msgstr "Una tarea"
 #: src/views/Landing.tsx:215
 msgid "A task for Jonas, listed again at the end of the call"
 msgstr "Una tarea para Jonas, que vuelve a aparecer al final de la llamada"
+
+#: src/views/Landing.tsx:282
+msgid "A whiteboard that a past session of the room kept, with a button to put it back on the board"
+msgstr "Una pizarra que guardó una sesión anterior de la sala, con un botón para volver a ponerla en la pizarra"
 
 #. js-lingui-explicit-id
 #: src/views/Lobby.tsx:120
@@ -1591,10 +1591,6 @@ msgstr "Todos en la llamada ven que el asistente escucha. Solo guarda lo que esc
 #: src/views/Landing.tsx:209
 msgid "Everyone in the call sees when Vivo is listening."
 msgstr "Todos en la llamada ven cuándo Vivo está escuchando."
-
-#: src/views/Landing.tsx:208
-msgid "Everything Vivo writes can be undone, with one click or by voice."
-msgstr "Todo lo que escribe Vivo se puede deshacer, con un clic o de viva voz."
 
 #: src/components/MeetingDoc.tsx:241
 msgid "Expand to fullscreen"
@@ -4131,8 +4127,8 @@ msgid "The whiteboard could not be loaded. Leave the meeting and join again to r
 msgstr "No se pudo cargar la pizarra. Salga de la reunión y vuelva a entrar para reintentarlo."
 
 #: src/views/Landing.tsx:244
-msgid "The whiteboard during a call: a retrospective template with sticky notes, a running dot vote and the shared timer in the top bar"
-msgstr "La pizarra durante una llamada: una plantilla de retrospectiva con notas adhesivas, una votación por puntos en curso y el temporizador compartido en la barra superior"
+msgid "The whiteboard during a call: a retrospective template with sticky notes, task cards with owner and due date, and a running dot vote"
+msgstr "La pizarra durante una llamada: una plantilla de retrospectiva con notas adhesivas, tarjetas de tarea con responsable y fecha límite, y una votación por puntos en curso"
 
 #: src/views/Docs.tsx:461
 msgid "The workspace has as many rooms as its plan allows."
@@ -4422,6 +4418,10 @@ msgstr "Dejar de fijar"
 msgid "Unpin {name}"
 msgstr "Dejar de fijar a {name}"
 
+#: src/views/Landing.tsx:208
+msgid "Until someone starts a new board, everything Vivo writes can be undone, with one click or by voice."
+msgstr "Hasta que alguien empieza una pizarra nueva, todo lo que escribe Vivo se puede deshacer, con un clic o de viva voz."
+
 #: src/views/admin/hooks/useAdminController.ts:201
 msgid "Untitled Room"
 msgstr "Sala sin título"
@@ -4610,8 +4610,8 @@ msgid "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or 
 msgstr "Donde una ruta lleva <0>{ROOM_PARAM}</0>, puede indicar el id o el slug de la sala."
 
 #: src/views/Landing.tsx:325
-msgid "While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored; only what Vivo writes down stays."
-msgstr "Mientras está en la llamada, sí: tiene que oír su nombre. Vivo solo entra cuando alguien lo trae, todos ven cuándo escucha y se va tras 20 minutos sin órdenes. Un servicio de reconocimiento de voz transcribe lo que se dice y un modelo de lenguaje ejecuta las órdenes. La transcripción se guarda en memoria una hora como máximo y nunca se almacena; solo queda lo que Vivo anota."
+msgid "While it is in the call, yes: it has to hear its name. Vivo only joins when someone brings it in, everyone sees when it is listening, and it leaves after 20 minutes without a command. A speech recognition service transcribes what is said, and a language model carries out the commands. The transcript is held in memory for an hour at most and never stored. What stays is what Vivo writes down and the words of each command, so that it can be undone."
+msgstr "Mientras está en la llamada, sí: tiene que oír su nombre. Vivo solo entra cuando alguien lo trae, todos ven cuándo escucha y se va tras 20 minutos sin órdenes. Un servicio de reconocimiento de voz transcribe lo que se dice y un modelo de lenguaje ejecuta las órdenes. La transcripción se guarda en memoria una hora como máximo y nunca se almacena. Queda lo que Vivo anota y las palabras de cada orden, para poder deshacerla."
 
 #: src/components/sessions/BoardThumb.tsx:285
 #: src/components/Whiteboard.tsx:1794

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { useAction, useConvexAuth, useMutation } from 'convex/react'
 import { useQueryResult, withoutError } from '../hooks/useQueryResult'
 import { api } from '../../convex/_generated/api'
-import { AppView, MeetingSummary, Room, RoomAccess, User, UserRole } from '../types'
+import { MeetingSummary, Room, User, UserRole } from '../types'
 import { normalizeJoinError } from './joinErrors'
 
 export type JoinOptions = {
@@ -16,9 +16,7 @@ export type JoinOptions = {
 }
 
 type AppStateValue = {
-  rooms: Room[]
   user: User | null
-  meetingNotes: string
   livekitToken: string | null
   livekitUrl: string | null
   sessionCredential: string | null
@@ -30,14 +28,11 @@ type AppStateValue = {
   joinError: string | null
   joinOptions: JoinOptions
   meetingRoomId: string | null
-  currentRoomSlug: string | null
   lastMeetingSummary: MeetingSummary | null
-  setCurrentRoomSlug: (slug: string | null) => void
   handleJoinRoom: (slug: string, userInfo: Partial<User> & JoinOptions, password?: string) => Promise<boolean>
   handleRedeemHandoff: (code: string, userInfo: Partial<User> & JoinOptions) => Promise<any>
   handleLeaveRoom: (summary?: MeetingSummary) => void
   handleTransferred: () => void
-  handleUpdateNotes: (html: string) => void
   createRoom: (room: Room) => Promise<void>
   updateRoom: (room: Room) => Promise<void>
   deleteRoom: (id: string) => Promise<void>
@@ -54,16 +49,12 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [roomAccessToken, setRoomAccessToken] = useState<string | null>(null)
   const [livekitRoomName, setLivekitRoomName] = useState<string | null>(null)
   const [breakoutMode, setBreakoutMode] = useState<'native' | 'reconnect' | null>(null)
-  const [meetingNotes, setMeetingNotes] = useState<string>('')
   const [isJoining, setIsJoining] = useState(false)
   const [joinError, setJoinError] = useState<string | null>(null)
   const [meetingRoomId, setMeetingRoomId] = useState<string | null>(null)
-  const [currentRoomSlug, setCurrentRoomSlug] = useState<string | null>(null)
   const [lastMeetingSummary, setLastMeetingSummary] = useState<MeetingSummary | null>(null)
 
   // This provider sits above every page and a running call, so a failed query must not throw here.
-  const rooms = withoutError(useQueryResult(api.rooms.list, {})) || []
-  // Optional: once Convex auth is wired, this will surface the current user/role from the backend.
   const { isAuthenticated: isConvexAuthenticated } = useConvexAuth()
   const me = withoutError(useQueryResult(api.users.me, isConvexAuthenticated ? {} : 'skip')) as any
   const createRoomMutation = useMutation(api.rooms.create)
@@ -74,22 +65,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const issueToken = useAction(api.livekit.issueToken)
   const redeemHandoff = useAction(api.deviceHandoffs.redeem)
   const [currentBreakoutRoomId, setCurrentBreakoutRoomId] = useState<string | null>(null)
-
-  useEffect(() => {
-    // User auth state updated (sensitive data not logged for security)
-  }, [me])
-
-  useEffect(() => {
-    // eslint-disable-next-line no-console
-    console.log('[AppState] local user state changed', user)
-  }, [user])
-
-  useEffect(() => {
-    if (currentRoomSlug) {
-      const match = rooms.find(r => r.slug === currentRoomSlug)
-      if (match?.id) setMeetingRoomId(match.id as string)
-    }
-  }, [currentRoomSlug, rooms])
 
   useEffect(() => {
     if (me && !user) {
@@ -119,10 +94,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     console.log('[AppState] handleJoinRoom called', { slug, hasPassword: !!password })
     setJoinError(null)
     setIsJoining(true)
-    const room = rooms.find(r => r.slug === slug)
-    // eslint-disable-next-line no-console
-    console.log('[AppState] room lookup for join', { slug, room })
-
     // Identity is now generated server-side to prevent spoofing
     const displayName = userInfo.name || user?.name || 'Anonymous'
     setJoinOptions({
@@ -134,7 +105,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       videoInputDeviceId: userInfo.videoInputDeviceId,
       audioOutputDeviceId: userInfo.audioOutputDeviceId,
     })
-    setCurrentRoomSlug(slug)
 
     try {
       const tokenResponse = await issueToken({ roomSlug: slug, name: displayName, password })
@@ -146,9 +116,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLivekitRoomName((tokenResponse as any).livekitRoomName ?? null)
         setBreakoutMode((tokenResponse as any).breakoutMode ?? null)
         setCurrentBreakoutRoomId(null)
-        if ((tokenResponse as any).roomId) {
-          setMeetingRoomId((tokenResponse as any).roomId)
-        }
+        setMeetingRoomId(tokenResponse.roomId)
 
         // Extract server-generated identity
         const identity = (tokenResponse as any).identity;
@@ -166,13 +134,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
         setUser(newUser)
         // Room aggregate presence is auth-backed; anonymous LiveKit guests must not call it.
-        // The room the token is for, as on leaving: a room need not be in this person's list of rooms to host it.
-        const joinedRoomId = (tokenResponse as any).roomId ?? room?.id
-        if (joinedRoomId && me) {
+        if (tokenResponse.roomId && me) {
           const isPrivileged = resolvedRole === UserRole.HOST || resolvedRole === UserRole.ADMIN
           // Fire and forget; presence is best-effort.
           void updatePresence({
-            roomId: joinedRoomId as any,
+            roomId: tokenResponse.roomId as any,
             deltaParticipants: 1,
             deltaHosts: isPrivileged ? 1 : 0,
             accessToken: (tokenResponse as any).roomAccessToken
@@ -201,7 +167,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setLivekitRoomName(result.livekitRoomName ?? null)
       setBreakoutMode(result.breakoutMode ?? null)
       setMeetingRoomId(result.roomId ?? null)
-      setCurrentRoomSlug(result.roomSlug ?? null)
       setCurrentBreakoutRoomId(result.currentRoomId && result.currentRoomId !== 'main' ? result.currentRoomId : null)
       setJoinOptions({
         isMuted: userInfo.isMuted,
@@ -255,7 +220,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }).catch((error) => console.error('[AppState] Failed to update presence after leaving room', error))
     }
     setUser(null)
-    setCurrentRoomSlug(null)
     setLivekitToken(null)
     setLivekitUrl(null)
     setSessionCredential(null)
@@ -269,7 +233,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const handleTransferred = () => {
     setUser(null)
-    setCurrentRoomSlug(null)
     setLivekitToken(null)
     setLivekitUrl(null)
     setSessionCredential(null)
@@ -279,10 +242,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCurrentBreakoutRoomId(null)
     setJoinError(null)
     setMeetingRoomId(null)
-  }
-
-  const handleUpdateNotes = (html: string) => {
-    setMeetingNotes(html)
   }
 
   const createRoom = async (room: Room) => {
@@ -322,9 +281,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const value: AppStateValue = useMemo(
     () => ({
-      rooms,
       user,
-      meetingNotes,
       livekitToken,
       livekitUrl,
       sessionCredential,
@@ -336,22 +293,18 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       joinError,
       joinOptions,
       meetingRoomId,
-      currentRoomSlug,
       lastMeetingSummary,
-      setCurrentRoomSlug,
       handleJoinRoom,
       handleRedeemHandoff,
       handleLeaveRoom,
       handleTransferred,
-      handleUpdateNotes,
       createRoom,
       updateRoom,
       deleteRoom
     }),
     [
-      rooms,
       user,
-      meetingNotes,
+      me,
       livekitToken,
       livekitUrl,
       sessionCredential,
@@ -363,7 +316,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       joinError,
       joinOptions,
       meetingRoomId,
-      currentRoomSlug,
       lastMeetingSummary
     ]
   )

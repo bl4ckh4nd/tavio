@@ -17,12 +17,11 @@ const redeem = vi.fn(async () => ({
 const presence = vi.fn()
 let actionCall = 0
 let mutationCall = 0
-let queryCall = 0
 const mutations = [vi.fn(), vi.fn(), vi.fn(), presence]
 
 vi.mock('convex/react', () => ({
   useConvexAuth: () => ({ isAuthenticated: true }),
-  useQueries: () => ({ result: queryCall++ === 0 ? [] : null }),
+  useQueries: () => ({ result: null }),
   useMutation: () => mutations[mutationCall++] ?? vi.fn(),
   useAction: () => {
     actionCall += 1
@@ -47,7 +46,6 @@ describe('handoff hydration', () => {
   it('hydrates transferred identity without incrementing presence', async () => {
     actionCall = 0
     mutationCall = 0
-    queryCall = 0
     render(<AppStateProvider><Probe /></AppStateProvider>)
     await waitFor(() => expect(screen.getByText('guest-1')).toBeInTheDocument())
     expect(redeem).toHaveBeenCalledWith({ code: 'handoff.secret' })

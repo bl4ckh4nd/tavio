@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useQueries } from 'convex/react';
+import { useQueries, useQuery } from 'convex/react';
+import { getFunctionName } from 'convex/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeRoom } from '../../../../tests/helpers/fixtures';
 import { useAdminController } from './useAdminController';
@@ -71,10 +72,29 @@ describe('useAdminController', () => {
     window.localStorage.clear();
   });
 
+  it('subscribes to dashboard data only on tabs that show it', () => {
+    const { result } = renderHook(() => useAdminController({
+      onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn(),
+    }));
+    const activeQueries = () => vi.mocked(useQueries).mock.calls.flatMap(([queries]) =>
+      Object.values(queries).map(({ query }) => getFunctionName(query)));
+    expect(activeQueries()).toContain('analytics:overview');
+    vi.mocked(useQueries).mockClear();
+    vi.mocked(useQuery).mockClear();
+    act(() => result.current.setActiveTab('SETTINGS'));
+    expect(new Set(activeQueries())).toEqual(new Set(['rooms:list']));
+    expect(vi.mocked(useQuery).mock.calls.some(([query, args]) =>
+      getFunctionName(query) === 'billing:getForOrg' && args !== 'skip')).toBe(false);
+    vi.mocked(useQueries).mockClear();
+    act(() => result.current.setActiveTab('RECORDINGS'));
+    expect(activeQueries()).toContain('recordings:listForOrg');
+    expect(activeQueries()).not.toContain('analytics:overview');
+  });
+
   it('reports failed metrics and recordings queries instead of throwing', () => {
     vi.mocked(useQueries).mockReturnValue({ result: new Error('query failed') });
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [], onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
+      useAdminController({ onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
     );
     vi.mocked(useQueries).mockReturnValue({ result: [] });
 
@@ -87,14 +107,14 @@ describe('useAdminController', () => {
   it('reports a failed room list instead of throwing, and still-loading apart from it', () => {
     vi.mocked(useQueries).mockReturnValue({});
     const loading = renderHook(() =>
-      useAdminController({ rooms: [], onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
+      useAdminController({ onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
     );
     expect(loading.result.current.roomsLoading).toBe(true);
     expect(loading.result.current.roomsFailed).toBe(false);
 
     vi.mocked(useQueries).mockReturnValue({ result: new Error('query failed') });
     const failed = renderHook(() =>
-      useAdminController({ rooms: [], onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
+      useAdminController({ onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
     );
     vi.mocked(useQueries).mockReturnValue({ result: [] });
 
@@ -105,7 +125,7 @@ describe('useAdminController', () => {
   describe('signing out', () => {
     const assign = vi.fn();
     const render = () => renderHook(() =>
-      useAdminController({ rooms: [], onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
+      useAdminController({ onCreate: vi.fn(), onUpdate: vi.fn(), onDelete: vi.fn() } as any),
     );
 
     beforeEach(() => {
@@ -147,7 +167,7 @@ describe('useAdminController', () => {
   it('creates a room and shows success toast', async () => {
     const onCreateRoom = vi.fn(async () => {});
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [], onCreateRoom, onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
+      useAdminController({ onCreateRoom, onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
     );
 
     await waitFor(() => {
@@ -169,7 +189,7 @@ describe('useAdminController', () => {
     const onUpdateRoom = vi.fn(async () => {});
 
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [room], onCreateRoom: vi.fn(), onUpdateRoom, onDeleteRoom: vi.fn() })
+      useAdminController({ onCreateRoom: vi.fn(), onUpdateRoom, onDeleteRoom: vi.fn() })
     );
 
     act(() => {
@@ -189,7 +209,7 @@ describe('useAdminController', () => {
   it('copies room link to clipboard and shows success toast', async () => {
     const room = makeRoom({ slug: 'team-room' });
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [room], onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
+      useAdminController({ onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
     );
 
     await act(async () => {
@@ -205,7 +225,7 @@ describe('useAdminController', () => {
     writeTextMock.mockRejectedValueOnce(new Error('clipboard denied'));
 
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [room], onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
+      useAdminController({ onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
     );
 
     await act(async () => {
@@ -217,7 +237,7 @@ describe('useAdminController', () => {
 
   it('saves trimmed profile fields through updateMe', async () => {
     const { result } = renderHook(() =>
-      useAdminController({ rooms: [], onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
+      useAdminController({ onCreateRoom: vi.fn(), onUpdateRoom: vi.fn(), onDeleteRoom: vi.fn() })
     );
 
     act(() => {

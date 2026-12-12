@@ -4,8 +4,7 @@ import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-// @ts-ignore
-import html2pdf from 'html2pdf.js';
+import { useToast } from './ToastProvider';
 import { 
   Bold, Italic, Strikethrough, List, ListOrdered, 
   Heading1, Heading2, Quote, Undo, Redo, X, Download,
@@ -57,6 +56,7 @@ const PDF_STYLES = `*, *::before, *::after {
   border-color: #d6d3d1 !important;
   outline-color: transparent !important;
   text-decoration-color: currentcolor !important;
+  -webkit-text-stroke-color: #1c1917 !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -98,6 +98,8 @@ export const MeetingDoc: React.FC<MeetingDocProps> = ({
   hasDraft = false,
   assistantBlocks,
 }) => {
+  const toast = useToast();
+  const [exporting, setExporting] = React.useState(false);
   const sessionDayRef = useRef<string | null>(null);
   const seenAssistantRef = useRef<Set<string>>(new Set());
   const loadedAtRef = useRef(contentChangedAt ?? 0);
@@ -176,9 +178,9 @@ export const MeetingDoc: React.FC<MeetingDocProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const exportToPdf = () => {
+  const exportToPdf = async () => {
     // Select the content area. We use the class added by Tiptap
-    const element = document.querySelector('.ProseMirror');
+    const element = document.querySelector<HTMLElement>('.ProseMirror');
     if (!element) return;
 
     const opt = {
@@ -196,10 +198,17 @@ export const MeetingDoc: React.FC<MeetingDocProps> = ({
         },
       },
       jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-    };
+    } as const;
 
-    // @ts-ignore
-    html2pdf().set(opt).from(element).save();
+    setExporting(true);
+    try {
+      const { default: html2pdf } = await import('html2pdf.js');
+      await html2pdf().set(opt).from(element).save();
+    } catch {
+      toast.error(t`Something went wrong. Please try again.`);
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -231,7 +240,7 @@ export const MeetingDoc: React.FC<MeetingDocProps> = ({
               <IconButton label={t`Download HTML`} onClick={downloadHtml}>
                 <Download className="icon" />
               </IconButton>
-              <IconButton label={t`Export PDF`} onClick={exportToPdf}>
+              <IconButton label={t`Export PDF`} onClick={exportToPdf} disabled={exporting}>
                 <FileText className="icon" />
               </IconButton>
             </>

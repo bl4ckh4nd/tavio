@@ -109,6 +109,7 @@ export default defineSchema({
     )
   })
     .index("by_slug", ["slug"])
+    .index("by_access", ["access"])
     .index("by_org", ["orgId"]),
   users: defineTable({
     externalId: v.string(),
@@ -228,7 +229,7 @@ export default defineSchema({
     notesHtml: v.optional(v.string()),
     hasBoard: v.optional(v.boolean())
   })
-    .index("by_room_status", ["roomId", "status"])
+    .index("by_room_status", ["roomId", "status", "startedAt"])
     .index("by_room_started", ["roomId", "startedAt"])
     .index("by_status_active", ["status", "lastActiveAt"]),
   chatMessages: defineTable({
@@ -243,7 +244,7 @@ export default defineSchema({
       v.object({ kind: v.literal("image"), storageId: v.id("_storage"), width: v.number(), height: v.number() }),
       v.object({ kind: v.literal("gif"), url: v.string(), width: v.number(), height: v.number(), title: v.optional(v.string()) })
     ))
-  }).index("by_room", ["roomId"]),
+  }).index("by_room", ["roomId", "timestamp"]),
   // Images uploaded for the chat, bound to room and uploader so a message can only carry its sender's own file.
   chatUploads: defineTable({
     roomId: v.string(),
@@ -277,6 +278,7 @@ export default defineSchema({
   })
     .index("by_org", ["orgId", "startedAt"])
     .index("by_room", ["roomId", "startedAt"])
+    .index("by_room_status", ["roomId", "status", "startedAt"])
     .index("by_status", ["status"])
     .index("by_egress", ["egressId"]),
   transcripts: defineTable({
@@ -325,7 +327,7 @@ export default defineSchema({
     lastSeen: v.number()
   })
     .index("by_room_user", ["roomId", "userId"])
-    .index("by_room", ["roomId"]),
+    .index("by_room", ["roomId", "lastSeen"]),
   // Proof that a participant passed the join gate. Queries and mutations cannot
   // verify the LiveKit-signed session credential, so they check this instead.
   roomAccessGrants: defineTable({

@@ -3,7 +3,8 @@ import { v } from "convex/values"
 import { requireRoomManager, requireRoomResourceAccess } from "./lib/roomAccess"
 import {
   SESSION_IDLE_CLOSE_MS,
-  currentFrom,
+  closedSessions,
+  messagesOfSession,
   finalizeSession,
   getOpenSession,
   isRoomMember,
@@ -42,32 +43,13 @@ const summarize = (session: any) => ({
   hasNotes: typeof session.notesHtml === "string",
 })
 
-const sessionsOfRoom = async (ctx: any, roomId: any) =>
-  await ctx.db
-    .query("roomSessions")
-    .withIndex("by_room_started", (q: any) => q.eq("roomId", roomId))
-    .collect()
-
-const recordingsOfSession = async (ctx: any, session: any) => {
-  const rows = await ctx.db
-    .query("recordings")
-    .withIndex("by_room", (q: any) => q.eq("roomId", session.roomId))
-    .collect()
+const recordingsOfSession = (ctx: any, session: any) => {
   const { from, until } = sessionWindow(session)
   // A recording may be what opened the session, so it can start a moment before it.
-  return rows.filter((r: any) => r.startedAt >= from - SESSION_IDLE_CLOSE_MS && r.startedAt <= until)
-}
-
-const messagesOfSession = async (ctx: any, session: any) => {
-  const { from, until } = sessionWindow(session)
-  return (
-    await ctx.db
-      .query("chatMessages")
-      .withIndex("by_room", (q: any) => q.eq("roomId", String(session.roomId)))
-      .collect()
-  )
-    .filter((m: any) => m.timestamp >= from && m.timestamp <= until)
-    .sort((a: any, b: any) => a.timestamp - b.timestamp)
+  return ctx.db
+    .query("recordings")
+    .withIndex("by_room", (q: any) => q.eq("roomId", session.roomId)
+      .gte("startedAt", from - SESSION_IDLE_CLOSE_MS).lte("startedAt", until))
 }
 
 /** A message goes with its reactions and, if it carried an image, with the stored file. */
@@ -95,18 +77,14 @@ export const current = query({
     await requireRoomResourceAccess(ctx, args.roomId, args.accessToken)
     const open = await getOpenSession(ctx, args.roomId)
     const member = await isRoomMember(ctx, args.roomId)
+    const closed = await closedSessions(ctx, args.roomId).take(member ? MAX_CHAT_BOUNDARIES : 1)
     const earlier = member
-      ? (await sessionsOfRoom(ctx, args.roomId))
-          .filter((s: any) => s.status === "closed")
-          .sort((a: any, b: any) => b.startedAt - a.startedAt)
-          .slice(0, MAX_CHAT_BOUNDARIES)
-          .map((s: any) => ({ id: s._id, startedAt: s.startedAt as number, until: sessionWindow(s).until }))
-          .reverse()
+      ? closed.map((s: any) => ({ id: s._id, startedAt: s.startedAt as number, until: sessionWindow(s).until })).reverse()
       : []
     return {
       current: open ? { id: open._id, startedAt: open.startedAt as number } : null,
       // Everything written after this moment belongs to "now", whether a session runs yet or not.
-      currentFrom: await currentFrom(ctx, args.roomId),
+      currentFrom: closed.length ? sessionWindow(closed[0]).until : 0,
       canSeeEarlier: member,
       earlier,
     }
@@ -117,15 +95,17 @@ export const listForRoom = query({
   args: { roomId: v.id("rooms") },
   handler: async (ctx, args) => {
     await requireRoomMember(ctx, args.roomId)
-    const sessions = (await sessionsOfRoom(ctx, args.roomId))
-      .sort((a: any, b: any) => b.startedAt - a.startedAt)
-      .slice(0, MAX_LISTED_SESSIONS)
+    const sessions = await ctx.db
+      .query("roomSessions")
+      .withIndex("by_room_started", q => q.eq("roomId", args.roomId))
+      .order("desc")
+      .take(MAX_LISTED_SESSIONS)
     return await Promise.all(
       sessions.map(async (session: any) => {
-        const recordings = await recordingsOfSession(ctx, session)
+        const recording = await recordingsOfSession(ctx, session).first()
         return {
           ...summarize(session),
-          recordingStatus: (recordings[0]?.status ?? null) as string | null,
+          recordingStatus: (recording?.status ?? null) as string | null,
         }
       }),
     )
@@ -147,7 +127,7 @@ export const get = query({
     const messages = await messagesOfSession(ctx, session)
     const threads = await commentsOfRoom(ctx, session.roomId)
 
-    const recordings = await recordingsOfSession(ctx, session)
+    const recordings = await recordingsOfSession(ctx, session).collect()
     const transcripts = await Promise.all(
       recordings.map((r: any) =>
         ctx.db

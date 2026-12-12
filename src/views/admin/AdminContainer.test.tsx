@@ -20,7 +20,7 @@ vi.mock('@lingui/react', () => ({
 }));
 
 vi.mock('convex/react', () => ({
-  useQuery: vi.fn(() => undefined),
+  useQuery: vi.fn((_query: unknown, args: unknown) => args === 'skip' ? undefined : null),
   useQueries: vi.fn(() => ({})),
   useMutation: vi.fn(() => vi.fn()),
   useAction: vi.fn(() => vi.fn()),
@@ -49,10 +49,10 @@ const baseController = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const renderAdmin = (overrides: Record<string, unknown> = {}, rooms = [makeRoom({ id: 'r1', name: 'Live room', slug: 'live', activeParticipants: 3 }), makeRoom({ id: 'r2', name: 'Quiet room', slug: 'quiet', activeParticipants: 0 })]) => {
-  const controller = baseController({ filteredRooms: rooms, ...overrides });
+  const controller = baseController({ rooms, filteredRooms: rooms, ...overrides });
   controllerState.current = controller;
   const onNavigate = vi.fn();
-  render(<AdminContainer onNavigate={onNavigate} rooms={rooms} onCreateRoom={vi.fn()} onUpdateRoom={vi.fn()} onDeleteRoom={vi.fn()} />);
+  render(<AdminContainer onNavigate={onNavigate} onCreateRoom={vi.fn()} onUpdateRoom={vi.fn()} onDeleteRoom={vi.fn()} />);
   return { controller, onNavigate };
 };
 

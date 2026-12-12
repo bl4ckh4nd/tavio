@@ -356,3 +356,45 @@ test('two people chat with formatting, a reaction and an image', async ({ browse
     await Promise.all(contexts.map((context) => context.close()));
   }
 });
+
+test('guests load transcript data and export tools on demand', async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  const subscriptions = new Set<string>();
+  page.on('websocket', socket => {
+    if (!socket.url().endsWith('/sync')) return;
+    socket.on('framesent', ({ payload }) => {
+      if (typeof payload !== 'string') return;
+      for (const change of JSON.parse(payload).modifications ?? []) {
+        if (change.type === 'Add') subscriptions.add(change.udfPath);
+      }
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('.landing h1')).toBeVisible();
+  const scripts = () => page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => new URL(entry.name).pathname.endsWith('.js'))
+    .map(entry => new URL(entry.name).pathname));
+  const landing = await scripts();
+  await joinMeeting(page, { name: 'Guest' });
+  await expect(page.getByTestId('meeting-control-bar')).toBeVisible();
+  await expect.poll(() => subscriptions.has('recordings:currentForRoom')).toBe(true);
+  const onJoin = [...subscriptions];
+  const meeting = await scripts();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Transcript' }).click();
+  await expect.poll(() => subscriptions.has('recordings:latestTranscriptForRoom')).toBe(true);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByRole('button', { name: 'Expand to fullscreen' }).click();
+  const beforeExport = await scripts();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export PDF' }).click();
+  const pdf = await download;
+  expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
+  expect(await pdf.failure()).toBeNull();
+  const afterExport = await scripts();
+  await testInfo.attach('guest-load.json', { contentType: 'application/json',
+    body: JSON.stringify({ landing, meeting, onJoin, beforeExport, afterExport }, null, 2) });
+  expect(onJoin).not.toContain('rooms:list');
+  expect(onJoin).not.toContain('recordings:latestTranscriptForRoom');
+  expect(afterExport.length).toBeGreaterThan(beforeExport.length);
+});

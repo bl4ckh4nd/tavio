@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import {
   findRoomAccessGrant,
-  PRESENCE_STALE_AFTER_MS,
+  recentPresence,
   requireRoomResourceAccess,
   ROOM_ACCESS_GRANT_TTL_MS,
 } from './lib/roomAccess';
@@ -119,19 +119,12 @@ export const listForRoom = query({
   args: { roomId: v.id('rooms'), accessToken: v.optional(v.string()) },
   handler: async (ctx, args) => {
     await requireRoomResourceAccess(ctx, args.roomId, args.accessToken);
-    const rows = await ctx.db
-      .query('roomPresence')
-      .withIndex('by_room', (q) => q.eq('roomId', args.roomId))
-      .collect();
-
-    const cutoff = Date.now() - PRESENCE_STALE_AFTER_MS;
-    return rows
-      .filter((r) => r.lastSeen > cutoff)
-      .map((r) => ({
-        userId: r.userId,
-        userName: r.userName,
-        handRaised: r.handRaised,
-        lastSeen: r.lastSeen,
-      }));
+    const rows = await recentPresence(ctx, args.roomId);
+    return rows.map((r) => ({
+      userId: r.userId,
+      userName: r.userName,
+      handRaised: r.handRaised,
+      lastSeen: r.lastSeen,
+    }));
   },
 });

@@ -1,4 +1,5 @@
-import { internalMutation, query } from "./_generated/server";
+import { internalMutation, query, type QueryCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireRoomManager, requireRoomResourceAccess } from "./lib/roomAccess";
 import { livekitRoomNameFor } from "./lib/roomIdentity";
@@ -8,24 +9,29 @@ const mapRecording = (doc: any) => {
   return { id: _id, ...rest };
 };
 
-const ACTIVE_RECORDING_STATUSES = ["starting", "recording"];
+// Both the live indicator and the atomic reservation must see an in-progress start.
+const activeRecording = async (ctx: QueryCtx, roomId: Id<"rooms">) => {
+  const candidates = await Promise.all(["starting", "recording"].map(status =>
+    ctx.db.query("recordings")
+      .withIndex("by_room_status", q => q.eq("roomId", roomId).eq("status", status))
+      .first(),
+  ));
+  return candidates.filter(row => row !== null)
+    .sort((a, b) => a.startedAt - b.startedAt || a._creationTime - b._creationTime)[0];
+};
 
 export const currentForRoom = query({
   args: { roomId: v.id("rooms"), accessToken: v.optional(v.string()) },
   handler: async (ctx, args) => {
     await requireRoomResourceAccess(ctx, args.roomId, args.accessToken);
-    const rows = await ctx.db
-      .query("recordings")
-      .withIndex("by_room", (q: any) => q.eq("roomId", args.roomId))
-      .collect();
-    const active = rows.find((r: any) => ACTIVE_RECORDING_STATUSES.includes(r.status));
+    const active = await activeRecording(ctx, args.roomId);
     return active ? mapRecording(active) : null;
   },
 });
 
 export const listForOrg = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { recent: v.optional(v.boolean()) },
+  handler: async (ctx, args) => {
     const auth = (ctx as any).auth;
     const identity = auth?.getUserIdentity ? await auth.getUserIdentity() : null;
     if (!identity) return [];
@@ -37,19 +43,16 @@ export const listForOrg = query({
       .first();
     if (!membership) return [];
 
-    const rows = await ctx.db
-      .query("recordings")
-      .withIndex("by_org", (q: any) => q.eq("orgId", membership.orgId))
-      .collect();
+    const recordings = ctx.db.query("recordings")
+      .withIndex("by_org", q => q.eq("orgId", membership.orgId));
+    const rows = args.recent ? await recordings.order("desc").take(3) : await recordings.collect();
 
-    const transcripts = await ctx.db.query("transcripts").collect();
-    const transcriptByRecording = new Map(
-      transcripts.map((transcript: any) => [String(transcript.recordingId), transcript]),
-    );
-
-    return rows.map((row: any) => ({
-      ...mapRecording(row),
-      transcriptStatus: transcriptByRecording.get(String(row._id))?.status ?? null,
+    return Promise.all(rows.map(async row => {
+      const transcript = await ctx.db.query("transcripts")
+        .withIndex("by_recording", q => q.eq("recordingId", row._id))
+        .order("desc")
+        .first();
+      return { ...mapRecording(row), transcriptStatus: transcript?.status ?? null };
     }));
   },
 });
@@ -82,16 +85,11 @@ export const latestTranscriptForRoom = query({
   args: { roomId: v.id("rooms"), accessToken: v.optional(v.string()) },
   handler: async (ctx, args) => {
     await requireRoomResourceAccess(ctx, args.roomId, args.accessToken);
-    const recordings = await ctx.db
-      .query("recordings")
-      .withIndex("by_room", (q: any) => q.eq("roomId", args.roomId))
-      .collect();
-    recordings.sort(
-      (a: any, b: any) =>
-        b.startedAt - a.startedAt || b._creationTime - a._creationTime,
-    );
+    const recordings = ctx.db.query("recordings")
+      .withIndex("by_room", q => q.eq("roomId", args.roomId))
+      .order("desc");
 
-    for (const recording of recordings) {
+    for await (const recording of recordings) {
       const transcript = await ctx.db
         .query("transcripts")
         .withIndex("by_recording", (q: any) => q.eq("recordingId", recording._id))
@@ -147,11 +145,7 @@ export const _createRecordingReservation = internalMutation({
     storagePath: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const rows = await ctx.db
-      .query("recordings")
-      .withIndex("by_room", (q: any) => q.eq("roomId", args.roomId))
-      .collect();
-    const active = rows.find((r: any) => ACTIVE_RECORDING_STATUSES.includes(r.status));
+    const active = await activeRecording(ctx, args.roomId);
     if (active) {
       return { id: active._id, created: false };
     }

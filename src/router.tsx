@@ -4,15 +4,7 @@ import { Trans } from '@lingui/react/macro'
 import { Router, Route, RootRoute, Outlet, useRouter, useRouterState } from '@tanstack/react-router'
 import { useAction, useQuery } from 'convex/react'
 import { Landing } from './views/Landing'
-import { Lobby } from './views/Lobby'
-import { Meeting } from './views/Meeting'
 import { MeetingAccessBoundary } from './views/meeting/MeetingAccessBoundary'
-import { Admin } from './views/Admin'
-import { Docs } from './views/Docs'
-import { Auth } from './views/Auth'
-import { PasswordReset } from './views/PasswordReset'
-import { Onboarding } from './views/Onboarding'
-import { Goodbye } from './views/Goodbye'
 import { AppStateProvider, useAppState } from './app-state'
 import { api } from '../convex/_generated/api'
 import { AppView, MeetingSummary, RoomAccess, UserRole } from './types'
@@ -22,6 +14,18 @@ import { ToastProvider, toUserFacingError } from './components/ToastProvider'
 import { BrandMark } from './components/BrandMark'
 import { Button, Modal, Notice } from './components/ui'
 import { authClient } from './lib/authClient'
+
+const Lobby = React.lazy(() => import('./views/Lobby').then(m => ({ default: m.Lobby })))
+const Meeting = React.lazy(() => import('./views/Meeting').then(m => ({ default: m.Meeting })))
+const Admin = React.lazy(() => import('./views/Admin').then(m => ({ default: m.Admin })))
+const Docs = React.lazy(() => import('./views/Docs').then(m => ({ default: m.Docs })))
+const Auth = React.lazy(() => import('./views/Auth').then(m => ({ default: m.Auth })))
+const PasswordReset = React.lazy(() => import('./views/PasswordReset').then(m => ({ default: m.PasswordReset })))
+const Onboarding = React.lazy(() => import('./views/Onboarding').then(m => ({ default: m.Onboarding })))
+const Goodbye = React.lazy(() => import('./views/Goodbye').then(m => ({ default: m.Goodbye })))
+
+// Fetch the meeting while the server checks the join. The route handles any import error.
+const preloadMeeting = () => { void import('./views/Meeting').catch(() => undefined) }
 
 // HMR Route Persistence - saves/restores route across Vite HMR cycles
 const ROUTE_STATE_KEY = 'tavio:lastRoute'
@@ -162,7 +166,6 @@ const landingRoute = new Route({
   getParentRoute: () => rootRoute,
   path: '/',
   component: () => {
-    const { rooms } = useAppState()
     const nav = useNav()
     return <Landing onNavigate={nav} />
   },
@@ -239,12 +242,11 @@ type AdminTabName = (typeof ADMIN_TABS)[number]
 const AdminScreen: React.FC<{ roomSlug?: string; sessionId?: string; initialTab?: AdminTabName }> = ({ roomSlug, sessionId, initialTab }) => {
   const nav = useNav()
   const router = useRouter()
-  const { rooms, createRoom, updateRoom, deleteRoom } = useAppState()
+  const { createRoom, updateRoom, deleteRoom } = useAppState()
   return (
     <AuthGuard redirectTo="/auth/login">
       <Admin
         onNavigate={nav}
-        rooms={rooms}
         onCreateRoom={createRoom}
         onUpdateRoom={updateRoom}
         onDeleteRoom={deleteRoom}
@@ -337,8 +339,7 @@ const lobbyRoute = new Route({
   component: () => {
     const nav = useNav()
     const { slug } = lobbyRoute.useParams()
-    const { handleJoinRoom, isJoining, joinError, setCurrentRoomSlug } = useAppState()
-    React.useEffect(() => setCurrentRoomSlug(slug), [slug, setCurrentRoomSlug])
+    const { handleJoinRoom, isJoining, joinError } = useAppState()
     const room = useQuery(api.rooms.getBySlug, { slug })
     const { data: session } = authClient.useSession()
     const roomLoading = room === undefined
@@ -351,10 +352,8 @@ const lobbyRoute = new Route({
         roomLoading={roomLoading}
         onNavigate={nav}
         onJoin={async (info) => {
-          if (room?.access === RoomAccess.MEMBERS) {
-            // Placeholder: real auth check would go here
-          }
           // SECURITY: Never pass password from room object. Only user-entered passwords via onPasswordSubmit.
+          preloadMeeting()
           const success = await handleJoinRoom(slug, info, undefined)
           if (success) {
             nav(AppView.MEETING, slug)
@@ -364,6 +363,7 @@ const lobbyRoute = new Route({
         joinError={joinError}
         requirePassword={requiresPassword}
         onPasswordSubmit={async (info, pwd) => {
+          preloadMeeting()
           const success = await handleJoinRoom(slug, info, pwd)
           if (success) {
             nav(AppView.MEETING, slug)
@@ -405,6 +405,7 @@ const handoffRoute = new Route({
     const confirmJoin = async () => {
       if (!pending) return
       setRedeeming(true)
+      preloadMeeting()
       const result = await handleRedeemHandoff(decodedCode, pending)
       setRedeeming(false)
       if (!result) return
@@ -453,8 +454,6 @@ const meetingRoute = new Route({
     const {
       user,
       handleLeaveRoom,
-      meetingNotes,
-      handleUpdateNotes,
       joinOptions,
       livekitToken,
       livekitUrl,
@@ -465,9 +464,7 @@ const meetingRoute = new Route({
       meetingRoomId,
       currentBreakoutRoomId,
       handleTransferred,
-      setCurrentRoomSlug,
     } = useAppState()
-    React.useEffect(() => setCurrentRoomSlug(slug), [slug, setCurrentRoomSlug])
 
     // Leaving clears `user`, which re-renders this still-mounted route before
     // the navigation lands; without this flag the "no user" effect below would
@@ -510,8 +507,6 @@ const meetingRoute = new Route({
       <Meeting
         currentUser={meetingUser}
         onLeave={handleLeaveToHome}
-        meetingNotes={meetingNotes}
-        onUpdateNotes={handleUpdateNotes}
         initialMuted={joinOptions.isMuted}
         initialCameraOff={joinOptions.isCameraOff}
         initialNoiseReductionEnabled={joinOptions.noiseReductionEnabled}
@@ -554,6 +549,7 @@ const routeTree = rootRoute.addChildren([
 export const router = new Router({
   routeTree,
   defaultPreload: 'intent',
+  defaultPendingComponent: () => <DeskScreen><p role="status" className="flex items-center gap-2 text-sm text-muted"><span className="spin" aria-hidden="true" /><Trans>Loading...</Trans></p></DeskScreen>,
   defaultNotFoundComponent: () => <DeskError><Trans>Not Found</Trans></DeskError>,
   defaultErrorComponent: ({ error }) => <DeskError onRetry={() => window.location.reload()}>{toUserFacingError(error instanceof Error ? error.message : String(error))}</DeskError>,
 })

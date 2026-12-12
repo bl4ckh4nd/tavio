@@ -2,7 +2,6 @@ import { AppView, Room } from '../../types';
 
 export interface AdminProps {
   onNavigate: (view: AppView, param?: string) => void;
-  rooms: Room[];
   onCreateRoom: (room: Room) => Promise<void>;
   onUpdateRoom: (room: Room) => Promise<void>;
   onDeleteRoom: (roomId: string) => Promise<void>;

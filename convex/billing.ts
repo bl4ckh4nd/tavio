@@ -57,14 +57,12 @@ export const getForOrg = query({
     // Derive usage from recordings within the current period.
     const recordings = await ctx.db
       .query("recordings")
-      .withIndex("by_org", (q: any) => q.eq("orgId", orgId))
+      .withIndex("by_org", q => q.eq("orgId", orgId)
+        .gte("startedAt", currentPeriodStart).lte("startedAt", currentPeriodEnd))
       .collect();
 
     let totalMs = 0;
     for (const rec of recordings) {
-      if (rec.startedAt < currentPeriodStart || rec.startedAt > currentPeriodEnd) {
-        continue;
-      }
       if (rec.status === "completed" && rec.durationMs) {
         totalMs += rec.durationMs;
       } else if (rec.status === "recording") {

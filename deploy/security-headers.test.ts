@@ -5,7 +5,7 @@ const fromNginx = Object.fromEntries(
   [...readFileSync('deploy/nginx.conf', 'utf8').matchAll(/add_header ([\w-]+) "(.+)" always;/g)].map(([, name, value]) => [name, value]),
 );
 const fromCloudflare = Object.fromEntries(
-  [...readFileSync('public/_headers', 'utf8').matchAll(/^ {2}([\w-]+): (.+)$/gm)].map(([, name, value]) => [name, value]),
+  [...readFileSync('public/_headers', 'utf8').split('\n\n')[0].matchAll(/^ {2}([\w-]+): (.+)$/gm)].map(([, name, value]) => [name, value]),
 );
 
 describe('production security headers', () => {

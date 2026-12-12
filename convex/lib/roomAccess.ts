@@ -1,4 +1,6 @@
 import { ConvexError } from "convex/values"
+import type { QueryCtx } from "../_generated/server"
+import type { Id } from "../_generated/dataModel"
 import { internal } from "../_generated/api"
 import { ROOM_ACCESS_REQUIRED } from "./roomIdentity"
 
@@ -24,6 +26,15 @@ type RoomAccessDecision =
 const getAuthIdentity = async (ctx: any) => {
   const auth = (ctx as any).auth
   return auth?.getUserIdentity ? await auth.getUserIdentity() : null
+}
+
+/** Exclude expired heartbeats in the index, then keep the original join order. */
+export const recentPresence = async (ctx: QueryCtx, roomId: Id<"rooms">, now = Date.now()) => {
+  const present = await ctx.db
+    .query("roomPresence")
+    .withIndex("by_room", q => q.eq("roomId", roomId).gt("lastSeen", now - PRESENCE_STALE_AFTER_MS))
+    .collect()
+  return present.sort((a, b) => a._creationTime - b._creationTime)
 }
 
 export const getRoomOrThrow = async (ctx: any, roomId: any) => {

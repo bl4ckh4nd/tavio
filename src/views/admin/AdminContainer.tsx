@@ -20,16 +20,18 @@ import { AdminProps, AdminTab } from './types';
 import { AppView, Room } from '../../types';
 
 export const AdminContainer: React.FC<AdminProps> = ({
-  onNavigate, rooms, onCreateRoom, onUpdateRoom, onDeleteRoom,
+  onNavigate, onCreateRoom, onUpdateRoom, onDeleteRoom,
   roomSlug, sessionId, initialTab, onOpenRoomPage, onOpenSession, onLeaveRoomPage,
 }) => {
+  const onRoomPage = roomSlug !== undefined;
   const controller = useAdminController({
-    rooms,
+    onRoomPage,
     onCreateRoom,
     onUpdateRoom,
     onDeleteRoom,
     initialTab,
   });
+  const { rooms } = controller;
   const { _ } = useLingui();
   const tourSteps = useMemo(
     () => TOUR_STEPS.map((step) => ({ ...step, title: _(step.title), content: _(step.content) })),
@@ -40,7 +42,6 @@ export const AdminContainer: React.FC<AdminProps> = ({
   // "Open" leads to the room's own page; without one (embedded use) it still opens the lobby.
   const handleOpenRoom = (room: Room) => (onOpenRoomPage ? onOpenRoomPage(room.slug) : handleJoinRoom(room));
   // The room page and a session's page sit under Rooms; a tab leaves them.
-  const onRoomPage = roomSlug !== undefined;
   const pageRoom = onRoomPage ? rooms.find(room => room.slug === roomSlug) : undefined;
   const activeTab = onRoomPage ? 'ROOMS' : controller.activeTab;
   const handleTabChange = (tab: AdminTab) => {

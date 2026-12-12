@@ -162,7 +162,7 @@ export const Lobby: React.FC<LobbyProps> = ({ roomSlug, initialName, lockName = 
   const [showPassword, setShowPassword] = useState(false);
 
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [audioLevel, setAudioLevel] = useState(0);
+  const [litBars, setLitBars] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
@@ -228,7 +228,7 @@ export const Lobby: React.FC<LobbyProps> = ({ roomSlug, initialName, lockName = 
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setAudioLevel(0);
+    setLitBars(0);
     audioLevelRef.current = 0;
   }, []);
 
@@ -379,7 +379,10 @@ export const Lobby: React.FC<LobbyProps> = ({ roomSlug, initialName, lockName = 
                 audioLevelRef.current += (targetLevel - audioLevelRef.current) * 0.15; // Smooth decay
               }
 
-              setAudioLevel(audioLevelRef.current);
+              // The display only changes at five thresholds. Keep the smoothed signal out of React.
+              let bars = 0;
+              while (bars < METER_BARS.length && audioLevelRef.current > METER_BARS[bars].from) bars++;
+              setLitBars(bars);
               animationFrameRef.current = requestAnimationFrame(analyze);
             };
 
@@ -861,8 +864,8 @@ export const Lobby: React.FC<LobbyProps> = ({ roomSlug, initialName, lockName = 
                 <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
                   <span className="truncate max-[22rem]:hidden"><Trans>Mic Level</Trans></span>
                   <div className="meter flex-none" aria-hidden="true">
-                    {METER_BARS.map(bar => (
-                      <i key={bar.height} className={audioLevel > bar.from ? 'on' : ''} style={{ height: bar.height }} />
+                    {METER_BARS.map((bar, index) => (
+                      <i key={bar.height} className={index < litBars ? 'on' : ''} style={{ height: bar.height }} />
                     ))}
                   </div>
                 </div>

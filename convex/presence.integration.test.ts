@@ -46,6 +46,7 @@ const makeCtx = (
         const q = {
           eq: (_field: string, value: any) => ({
             eq: (_field2: string, value2: any) => ({ primary: value, secondary: value2 }),
+            gt: (_field: string, cutoff: number) => ({ value, cutoff }),
             value,
           }),
         };
@@ -65,7 +66,7 @@ const makeCtx = (
           },
           collect: async () => {
             const roomId = condition?.value ?? condition?.primary;
-            return presence.filter((p) => p.roomId === roomId);
+            return presence.filter((p) => p.roomId === roomId && p.lastSeen > (condition.cutoff ?? -Infinity));
           },
         };
       },

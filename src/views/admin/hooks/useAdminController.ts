@@ -10,7 +10,7 @@ import { Room, RoomAccess, RoomType } from '../../../types';
 import { AdminTab, SettingsTab } from '../types';
 
 type UseAdminControllerArgs = {
-  rooms: Room[];
+  onRoomPage?: boolean;
   onCreateRoom: (room: Room) => Promise<void>;
   onUpdateRoom: (room: Room) => Promise<void>;
   onDeleteRoom: (roomId: string) => Promise<void>;
@@ -18,7 +18,7 @@ type UseAdminControllerArgs = {
 };
 
 export const useAdminController = ({
-  rooms,
+  onRoomPage = false,
   onCreateRoom,
   onUpdateRoom,
   onDeleteRoom,
@@ -42,8 +42,8 @@ export const useAdminController = ({
   const [profileAvatarUrl, setProfileAvatarUrl] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
 
-  // The same subscription as appState. The rooms prop arrives as [] while loading, which reads as "no rooms".
   const roomsResult = useQueryResult(api.rooms.list, {});
+  const rooms: Room[] = !roomsResult || roomsResult instanceof Error ? [] : roomsResult;
   const roomsLoading = roomsResult === undefined;
   const roomsFailed = roomsResult instanceof Error;
   const orgs = useQuery(api.organizations.listForCurrentUser, {}) || [];
@@ -58,15 +58,19 @@ export const useAdminController = ({
   }, [ensureUser, userEnsured]);
 
   const me = useQuery(api.users.me, userEnsured ? {} : 'skip') as any;
-  const billing = useQuery(api.billing.getForOrg, {}) as any;
-  const analyticsResult = useQueryResult(api.analytics.overview, {});
+  const tab = onRoomPage ? null : activeTab;
+  const billing = useQuery(api.billing.getForOrg, tab === 'SETTINGS' && settingsTab === 'BILLING' ? {} : 'skip');
+  const analyticsResult = useQueryResult(api.analytics.overview, tab === 'OVERVIEW' ? {} : 'skip');
   const analyticsFailed = analyticsResult instanceof Error;
   const analytics = (analyticsFailed ? undefined : analyticsResult) as any;
   const notesAvailability = useQuery(
     api.meetingDoc.listAvailabilityForRooms,
-    rooms.length > 0 ? { roomIds: rooms.map(room => room.id) } : 'skip'
+    (tab === 'OVERVIEW' || tab === 'ROOMS') && rooms.length > 0 ? { roomIds: rooms.map(room => room.id) } : 'skip'
   ) as Record<string, boolean> | undefined;
-  const recordingsResult = useQueryResult(api.recordings.listForOrg, {});
+  const recordingsResult = useQueryResult(
+    api.recordings.listForOrg,
+    tab === 'OVERVIEW' ? { recent: true } : tab === 'RECORDINGS' ? {} : 'skip',
+  );
   const recordingsFailed = recordingsResult instanceof Error;
   const recordings = (recordingsFailed ? undefined : recordingsResult) as any[] | undefined;
   const [selectedRecordingId, setSelectedRecordingId] = useState<string | null>(null);
@@ -360,6 +364,7 @@ export const useAdminController = ({
     setProfileAvatarUrl,
     profileSaving,
     activeOrg,
+    rooms,
     roomsLoading,
     roomsFailed,
     me,

@@ -25,11 +25,11 @@ export const list = query({
     const viewerId = await resolveParticipant(ctx, args.roomId, args.accessToken)
     // Guests read the chat of the meeting they are in; what earlier sessions wrote is for the room's members.
     const since = await visibleSince(ctx, args.roomId)
-    const rows = (await ctx.db
+    const rows = await ctx.db
       .query("chatMessages")
-      .withIndex("by_room", q => q.eq("roomId", args.roomId))
+      .withIndex("by_room", q => q.eq("roomId", args.roomId).gte("timestamp", since))
       .order("desc")
-      .take(100)).filter(r => r.timestamp >= since);
+      .take(100);
     const reactionRows = (await Promise.all(rows.map(r => ctx.db
       .query("chatReactions")
       .withIndex("by_message", q => q.eq("messageId", r._id))

@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+- Tavio loads meeting tools when you open them. The dashboard and room history read less data, and recordings in other workspaces no longer slow down your recordings list.
+
 ## 0.1.0 - 2026-11-20
 
 First public release: video meetings with lobby and access control, shared notes, a collaborative whiteboard with facilitation tools, chat, breakout rooms, recording with transcripts, an optional voice assistant, and an admin area. Licensed under the FSL-1.1-ALv2. The [README](README.md) lists the features. The entries below are the last changes before this release.

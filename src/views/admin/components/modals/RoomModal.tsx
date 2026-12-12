@@ -77,12 +77,12 @@ export const RoomModal: React.FC<RoomModalProps> = ({ isOpen, onClose, onSave, i
   const generateLogoUploadUrl = useMutation(api.uploads.generateLogoUploadUrl);
   const saveLogoImage = useMutation(api.uploads.saveLogoImage);
   const requestLogoDiscovery = useMutation(api.rooms.requestLogoDiscovery);
-  const subscription = useQuery(api.billing.getForOrg, {});
+  const subscription = useQuery(api.billing.getForOrg, isOpen && !initialData ? {} : 'skip');
   const normalizedSlug = (formData.slug || '').trim().toLowerCase();
   // Only a hint: the server checks the slug again on save, so a failed check must not take the form down.
   const slugAvailability = withoutError(useQueryResult(
     api.rooms.isSlugAvailable,
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)
+    isOpen && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug)
       ? { slug: normalizedSlug, excludeRoomId: initialData?.id as never }
       : 'skip',
   ));
@@ -341,7 +341,7 @@ export const RoomModal: React.FC<RoomModalProps> = ({ isOpen, onClose, onSave, i
       </div>
 
       <div className="panel__body">
-        {!initialData && (
+        {!initialData && subscription !== undefined && (
           <>
             <p className="dash-usage">
               <span>

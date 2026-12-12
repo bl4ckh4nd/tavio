@@ -44,6 +44,7 @@ const createCtx = (opts?: { room?: any; rows?: any[]; grants?: any[]; identity?:
         const conditions: Array<[string, unknown]> = [];
         const q: any = {
           eq: (field: string, value: unknown) => { conditions.push([field, value]); return q; },
+          gte: (field: string, value: any) => { conditions.push([field, (v: any) => v >= value]); return q; },
           lt: (field: string, value: any) => { conditions.push([field, (v: any) => v < value]); return q; },
         };
         cb?.(q);

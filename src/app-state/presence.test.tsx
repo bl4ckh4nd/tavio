@@ -12,9 +12,7 @@ const mocks = vi.hoisted(() => {
   const redeemHandoff = vi.fn()
 
   return {
-    rooms: [{ id: 'room-1', slug: 'room' }],
     me: null as any,
-    queryCall: 0,
     mutationCall: 0,
     actionCall: 0,
     mutations: [createRoom, updateRoom, deleteRoom, updatePresence, leavePresence],
@@ -26,10 +24,7 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('convex/react', () => ({
   useConvexAuth: () => ({ isAuthenticated: true }),
-  useQueries: () => {
-    const call = mocks.queryCall++
-    return { result: call % 2 === 0 ? mocks.rooms : mocks.me }
-  },
+  useQueries: () => ({ result: mocks.me }),
   useMutation: () => mocks.mutations[mocks.mutationCall++ % mocks.mutations.length],
   useAction: () => mocks.actions[mocks.actionCall++ % mocks.actions.length],
 }))
@@ -52,7 +47,6 @@ const JoinProbe = () => {
 describe('AppState presence', () => {
   beforeEach(() => {
     mocks.me = null
-    mocks.queryCall = 0
     mocks.mutationCall = 0
     mocks.actionCall = 0
     mocks.updatePresence.mockReset().mockResolvedValue(undefined)

@@ -73,13 +73,21 @@ export const createFakeDb = (seed: Record<string, Array<Record<string, any>>> = 
           return builder;
         };
       }
-      const run = () => table(name).filter((row) => matches(row, conditions));
+      let descending = false;
+      const run = () => {
+        const rows = table(name).filter((row) => matches(row, conditions));
+        if (name === 'roomSessions' || name === 'recordings') rows.sort((a, b) => a.startedAt - b.startedAt);
+        return descending ? rows.reverse() : rows;
+      };
       const result: any = {
         withIndex: (_index: string, cb?: (q: any) => any) => {
           cb?.(builder);
           return result;
         },
-        order: () => result,
+        order: (direction: string) => {
+          descending = direction === 'desc';
+          return result;
+        },
         collect: async () => run(),
         first: async () => run()[0] ?? null,
         take: async (n: number) => run().slice(0, n),

@@ -7,6 +7,7 @@ vi.mock('./lib/rateLimit', () => ({
 }));
 
 import { createFakeCtx } from '../tests/fakeConvexDb';
+import { listForOrg, _createRecordingReservation, currentForRoom } from './recordings';
 import { list as listChat } from './chat';
 import { restore, startNew, undoStartNew, list as listBoards, get as getBoard, rename } from './boards';
 import { hashRoomAccessToken } from './lib/roomAccess';
@@ -367,6 +368,44 @@ describe('the room history', () => {
       { _id: 'c-1', roomId: ROOM, elementId: 'a', resolved: true, replies: [{ author: 'a', name: 'Ada', text: 'Bigger?', at: T0 + 2 * MIN }] },
       { _id: 'c-2', roomId: ROOM, elementId: 'z', resolved: false, replies: [{ author: 'b', name: 'Ben', text: 'Elsewhere', at: T0 + 3 * MIN }] },
     ],
+  });
+
+  it('keeps the most recent 50 sessions and 20 closed chat boundaries, by start time', async () => {
+    const sessions = Array.from({ length: 60 }, (_, i) => closed('s-' + i, T0 + i * 60 * MIN));
+    const ctx = await makeCtx({ roomSessions: [...sessions.slice(30), ...sessions.slice(0, 30)] });
+    const listed = await call(listForRoom, ctx, { roomId: ROOM });
+    expect(listed.map((s: any) => s.id)).toEqual(sessions.slice(-50).reverse().map(s => s._id));
+    const result = await call(current, ctx, { roomId: ROOM });
+    expect(result.earlier.map((s: any) => s.id)).toEqual(sessions.slice(-20).map(s => s._id));
+    expect(result.currentFrom).toBe(sessions[59].endedAt + SESSION_IDLE_CLOSE_MS);
+  });
+
+  it('includes both edges of the session window without deleting neighbouring chat', async () => {
+    const until = T0 + 30 * MIN + SESSION_IDLE_CLOSE_MS;
+    const chatMessages = [T0 - 1, T0, until, until + 1].map((timestamp, i) => ({
+      ...seed().chatMessages[0], _id: 'm-' + i, timestamp,
+    }));
+    const ctx = await makeCtx({ ...seed(), chatMessages });
+    const session = await call(getSession, ctx, { sessionId: 's-1' });
+    expect(session.messages.map((m: any) => m.timestamp)).toEqual([T0, until]);
+    await call(remove, ctx, { sessionId: 's-1' });
+    expect(ctx.rows('chatMessages').map(m => m.timestamp)).toEqual([T0 - 1, until + 1]);
+  });
+
+  it('lists only the latest three workspace recordings on the dashboard and preserves an active reservation', async () => {
+    const recordings = [2, 1, 4, 3].map(i => ({
+      _id: 'r-' + i, orgId: ORG, roomId: ROOM, startedAt: T0 + i, status: i === 4 ? 'starting' : 'completed',
+    }));
+    const ctx = await makeCtx({
+      recordings: [...recordings, { ...recordings[0], _id: 'other', orgId: 'other', roomId: 'other', startedAt: T0 + 5 }],
+      transcripts: [{ recordingId: 'r-3', status: 'completed' }, { recordingId: 'other', status: 'failed' }],
+    });
+    const recent = await call(listForOrg, ctx, { recent: true });
+    expect(recent.map((r: any) => [r.id, r.transcriptStatus])).toEqual([['r-4', null], ['r-3', 'completed'], ['r-2', null]]);
+    expect(await call(listForOrg, ctx, {})).toHaveLength(4);
+    expect(await call(currentForRoom, ctx, { roomId: ROOM })).toMatchObject({ id: 'r-4' });
+    expect(await call(_createRecordingReservation, ctx, { roomId: ROOM, startedAt: T0 + 6, startedByUserId: 'a' }))
+      .toEqual({ id: 'r-4', created: false });
   });
 
   it('lists sessions newest first for members and refuses guests', async () => {

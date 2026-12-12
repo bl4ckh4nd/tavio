@@ -16,5 +16,7 @@ overrides:
   # Patched releases; the versions pulled in through @lingui have known advisories.
   browserslist: '>=4.28.7'
   baseline-browser-mapping: '>=2.11.0'
+  # Convex and Miniflare pin ws 8.21.0 (GHSA-37g9-w4hg-h9qr).
+  'ws@>=8.0.0 <8.23.0': 8.23.2
 patchedDependencies:
   '@livekit/track-processors@0.8.2': patches/@livekit__track-processors@0.8.2.patch

@@ -53,10 +53,9 @@ export const list = query({
     const rows = await ctx.db
       .query("whiteboardArchive")
       .withIndex("by_room", (q: any) => q.eq("roomId", String(args.roomId)).gte("filedAt", since))
-      .collect()
+      .order("desc")
+      .take(MAX_LISTED_BOARDS)
     return rows
-      .sort((a: any, b: any) => b.filedAt - a.filedAt)
-      .slice(0, MAX_LISTED_BOARDS)
       .map((b: any) => ({
         id: b._id,
         name: (b.name ?? null) as string | null,

@@ -1,5 +1,5 @@
 import {
-  PRESENCE_STALE_AFTER_MS,
+  recentPresence,
   ROOM_ACCESS_MODES,
   getRoomMembership,
   getRoomOrThrow,
@@ -21,19 +21,27 @@ export const getOpenSession = async (ctx: any, roomId: any) =>
     .withIndex("by_room_status", (q: any) => q.eq("roomId", roomId).eq("status", "open"))
     .first()
 
-export const getLastClosedSession = async (ctx: any, roomId: any) => {
-  const closed = await ctx.db
+export const closedSessions = (ctx: any, roomId: any) =>
+  ctx.db
     .query("roomSessions")
     .withIndex("by_room_status", (q: any) => q.eq("roomId", roomId).eq("status", "closed"))
-    .collect()
-  return closed.reduce((latest: any, row: any) => (!latest || row.startedAt > latest.startedAt ? row : latest), null)
-}
+    .order("desc")
+
+export const getLastClosedSession = (ctx: any, roomId: any) => closedSessions(ctx, roomId).first()
 
 /** A message belongs to a session from its start until the room has been empty long enough to close it. */
 export const sessionWindow = (session: any) => ({
   from: session.startedAt as number,
   until: ((session.endedAt ?? session.lastActiveAt) as number) + SESSION_IDLE_CLOSE_MS,
 })
+
+export const messagesOfSession = (ctx: any, session: any) => {
+  const { from, until } = sessionWindow(session)
+  return ctx.db
+    .query("chatMessages")
+    .withIndex("by_room", (q: any) => q.eq("roomId", String(session.roomId)).gte("timestamp", from).lte("timestamp", until))
+    .collect()
+}
 
 const firstByRoom = async (ctx: any, table: string, roomId: any) =>
   await ctx.db
@@ -44,12 +52,7 @@ const firstByRoom = async (ctx: any, table: string, roomId: any) =>
 /** Closes a session and files what the room held at that moment. */
 export const finalizeSession = async (ctx: any, session: any) => {
   const endedAt = session.lastActiveAt
-  const messages = await ctx.db
-    .query("chatMessages")
-    .withIndex("by_room", (q: any) => q.eq("roomId", String(session.roomId)))
-    .collect()
-  const window = sessionWindow(session)
-  const messageCount = messages.filter((m: any) => m.timestamp >= window.from && m.timestamp <= window.until).length
+  const messageCount = (await messagesOfSession(ctx, session)).length
 
   // Only what changed during the session belongs to its record.
   const board = await firstByRoom(ctx, "whiteboardSnapshots", session.roomId)
@@ -111,11 +114,7 @@ export const touchRoomSession = async (ctx: any, roomId: any, now = Date.now()) 
   const room = await ctx.db.get(roomId)
   if (!room) return null
 
-  const rows = await ctx.db
-    .query("roomPresence")
-    .withIndex("by_room", (q: any) => q.eq("roomId", roomId))
-    .collect()
-  const present = rows.filter((row: any) => row.lastSeen > now - PRESENCE_STALE_AFTER_MS)
+  const present = await recentPresence(ctx, roomId, now)
   if (present.length === 0) return null
 
   let open = await getOpenSession(ctx, roomId)

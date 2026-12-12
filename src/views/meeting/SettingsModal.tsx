@@ -11,7 +11,7 @@ const METER_BARS = [5, 8, 11, 14, 16];
 // Mic level meter using the active microphone track
 const MicLevelMeter: React.FC = () => {
   const { microphoneTrack } = useLocalParticipant();
-  const [level, setLevel] = useState(0);
+  const [litBars, setLitBars] = useState(0);
   const rafRef = useRef<number | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -34,7 +34,7 @@ const MicLevelMeter: React.FC = () => {
     const tick = () => {
       analyser.getByteFrequencyData(data);
       const avg = data.reduce((s, v) => s + v, 0) / data.length;
-      setLevel(Math.min(100, (avg / 128) * 100 * 2));
+      setLitBars(Math.ceil(Math.min(1, avg / 64) * METER_BARS.length));
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
@@ -52,11 +52,11 @@ const MicLevelMeter: React.FC = () => {
         <span className="muted"><Trans>Mic Level</Trans></span>
         <div className="meter" aria-hidden="true">
           {METER_BARS.map((height, index) => (
-            <i key={height} className={level > index * 20 ? 'on' : ''} style={{ height }} />
+            <i key={height} className={index < litBars ? 'on' : ''} style={{ height }} />
           ))}
         </div>
       </div>
-      {level === 0 && (
+      {litBars === 0 && (
         <p className="field__help">
           {microphoneTrack ? <Trans>No audio detected</Trans> : <Trans>Microphone not active</Trans>}
         </p>

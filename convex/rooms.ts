@@ -5,8 +5,7 @@ import { ensureDefaultOrgForUser } from "./organizations"
 import * as bcrypt from "bcryptjs"
 import { normalizeWebsiteUrl, validateHexColor, validateSlug, validateUrl } from "./lib/validation"
 import { checkRoomCreateRateLimit } from "./lib/rateLimit"
-import { getRoomMembership, getWorkspaceMembership, isRoomManagerRole, isWorkspaceAdminRole, PRESENCE_STALE_AFTER_MS, requireRoomManager, requireRoomResourceAccess, requireWorkspaceAdminForOrg } from "./lib/roomAccess"
-import type { Doc } from "./_generated/dataModel"
+import { getRoomMembership, getWorkspaceMembership, isRoomManagerRole, isWorkspaceAdminRole, recentPresence, requireRoomManager, requireRoomResourceAccess, requireWorkspaceAdminForOrg } from "./lib/roomAccess"
 import { livekitRoomNameFor } from "./lib/roomIdentity"
 import { deleteRoomHistory } from "./lib/sessions"
 import { refuse } from "./lib/refusal"
@@ -212,19 +211,8 @@ const deleteAccessGrants = async (ctx: any, roomId: any, shouldDelete: (grant: a
   await Promise.all(grants.filter(shouldDelete).map((grant: any) => ctx.db.delete(grant._id)))
 }
 
-const recentPresence = (presence: Doc<"roomPresence">[]) => {
-  const cutoff = Date.now() - PRESENCE_STALE_AFTER_MS
-  return presence.filter(row => row.lastSeen > cutoff)
-}
-
-/** People with a recent heartbeat in the room, read through the room's index. */
-export const countPresent = async (ctx: any, roomId: any) => {
-  const presence = await ctx.db
-    .query("roomPresence")
-    .withIndex("by_room", (q: any) => q.eq("roomId", roomId))
-    .collect()
-  return recentPresence(presence).length
-}
+export const countPresent = async (ctx: any, roomId: any) =>
+  (await recentPresence(ctx, roomId)).length
 
 const ROOM_ACCESS_VALUES: string[] = Object.values(RoomAccess)
 const ROOM_TYPE_VALUES: string[] = Object.values(RoomType)
@@ -352,31 +340,15 @@ export const list = query({
     const auth = (ctx as any).auth
     const identity = auth?.getUserIdentity ? await auth.getUserIdentity() : null
 
-    let docs
+    const membership = identity && await ctx.db
+      .query("orgMemberships")
+      .withIndex("by_user", q => q.eq("userId", identity.subject))
+      .first()
 
-    if (identity) {
-      const externalId = identity.subject
-      const memberships = await ctx.db
-        .query("orgMemberships")
-        .withIndex("by_user", q => q.eq("userId", externalId))
-        .collect()
-
-      const orgId = memberships[0]?.orgId
-      if (orgId) {
-        docs = await ctx.db
-          .query("rooms")
-          .withIndex("by_org", q => q.eq("orgId", orgId as any))
-          .collect()
-      } else {
-        // Authenticated but no org membership — only show OPEN rooms
-        docs = await ctx.db.query("rooms").collect()
-        docs = docs.filter(r => r.access === "OPEN")
-      }
-    } else {
-      // SECURITY: Anonymous users should only see OPEN rooms for privacy
-      docs = await ctx.db.query("rooms").collect()
-      docs = docs.filter(r => r.access === "OPEN")
-    }
+    // Both guests and signed-in people without a workspace can only list open rooms.
+    const docs = membership
+      ? await ctx.db.query("rooms").withIndex("by_org", q => q.eq("orgId", membership.orgId)).collect()
+      : await ctx.db.query("rooms").withIndex("by_access", q => q.eq("access", "OPEN")).collect()
     const filtered = args.filter?.access
       ? docs.filter(r => r.access === args.filter?.access)
       : docs
@@ -416,11 +388,7 @@ export const getBySlug = query({
       }
     }
 
-    const presence = await ctx.db
-      .query("roomPresence")
-      .withIndex("by_room", (q: any) => q.eq("roomId", room._id))
-      .collect()
-    const present = recentPresence(presence)
+    const present = await recentPresence(ctx, room._id)
     const result = { ...mapRoom(room), activeParticipants: present.length }
     if (room.access !== "OPEN") return result
 

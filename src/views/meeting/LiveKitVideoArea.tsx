@@ -25,13 +25,24 @@ import {
 } from '@livekit/components-react';
 import { Track } from 'livekit-client';
 import { Button, IconButton, Modal, Notice } from '../../components/ui';
-import { RoomBoard } from './boards/RoomBoard';
 import { isAssistant } from './assistant/assistantParticipant';
 import { WhiteboardElement } from '../../types';
 import type { BoardFocus } from '../../components/Whiteboard';
 import { usePinchZoom } from './pinchZoom';
 import { layoutTiles } from './tileLayout';
 import { useCameraSwitch, type CameraSwitch } from './useCameraSwitch';
+
+const BoardUnavailable = ({ onClose }: { onClose?: () => void }) => (
+  <div className="mquiet">
+    <Notice variant="error"><Trans>The whiteboard could not be loaded. Leave the meeting and join again to retry.</Trans></Notice>
+    <Button variant="secondary" onClick={onClose}><Trans>Close</Trans></Button>
+  </div>
+);
+
+const RoomBoard = React.lazy(() => import('./boards/RoomBoard').then(
+  module => ({ default: module.RoomBoard }),
+  () => ({ default: BoardUnavailable }),
+));
 
 export interface LiveKitVideoAreaProps {
   layout: 'grid' | 'speaker';
@@ -614,12 +625,11 @@ const VideoStage: React.FC<LiveKitVideoAreaProps & { camera: CameraSwitch }> = (
     return (
       <div className={`wbwrap mwb h-full w-full ${isMobile ? 'mwb--alone' : ''}`}>
         <div className="mwb__sheet">
-          {whiteboardFailed ? (
-            <div className="mquiet">
-              <Notice variant="error"><Trans>The whiteboard could not be loaded. Leave the meeting and join again to retry.</Trans></Notice>
-              <Button variant="secondary" onClick={onWhiteboardClose}><Trans>Close</Trans></Button>
-            </div>
-          ) : <RoomBoard onClose={onWhiteboardClose} elements={whiteboardElements} focus={whiteboardFocus} onCommit={onWhiteboardCommit} />}
+          <React.Suspense fallback={<p role="status" className="mquiet"><Trans>Loading...</Trans></p>}>
+            {whiteboardFailed ? <BoardUnavailable onClose={onWhiteboardClose} /> : (
+              <RoomBoard onClose={onWhiteboardClose} elements={whiteboardElements} focus={whiteboardFocus} onCommit={onWhiteboardCommit} />
+            )}
+          </React.Suspense>
         </div>
         {!isMobile && <TileStrip tracks={stripTracks} slots={STRIP_SLOTS_WHITEBOARD} className="strip mstrip--column" handRaisedByIdentity={handRaisedByIdentity} />}
       </div>

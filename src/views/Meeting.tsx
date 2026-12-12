@@ -16,7 +16,6 @@ import '@livekit/components-styles';
 import { useAction, useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { IconButton, Notice } from '../components/ui';
-import { MeetingDoc } from '../components/MeetingDoc';
 import { useColorMode } from '../hooks/useColorMode';
 import { MeetingFallback } from './MeetingFallback';
 import { MeetingEndReason, MeetingSummary, User, UserRole, type WhiteboardElement } from '../types';
@@ -67,8 +66,6 @@ import { useChat } from './meeting/chat/useChat';
 interface MeetingProps {
   currentUser: User;
   onLeave: (summary?: MeetingSummary) => void;
-  meetingNotes: string;
-  onUpdateNotes: (notes: string) => void;
   initialMuted?: boolean;
   initialCameraOff?: boolean;
   initialNoiseReductionEnabled?: boolean;
@@ -112,8 +109,6 @@ const E2ERoomHook: React.FC<{ onRoomNameChange?: (name: string) => void }> = ({ 
 export const Meeting: React.FC<MeetingProps> = ({
   currentUser,
   onLeave,
-  meetingNotes,
-  onUpdateNotes,
   initialMuted,
   initialCameraOff,
   initialNoiseReductionEnabled,
@@ -235,7 +230,7 @@ export const Meeting: React.FC<MeetingProps> = ({
   const currentRecording = withoutError(useMeetingQuery(api.recordings.currentForRoom, roomId ? { roomId: roomId as any, accessToken: roomAccessToken } : "skip"));
   const transcriptResult = useMeetingQuery(
     api.recordings.latestTranscriptForRoom,
-    roomId ? { roomId: roomId as any, accessToken: roomAccessToken } : 'skip',
+    activeTab === 'transcript' && roomId ? { roomId: roomId as any, accessToken: roomAccessToken } : 'skip',
   );
   const transcript = withoutError(transcriptResult) as any;
   const transcriptFailed = transcriptResult instanceof Error;
@@ -333,7 +328,8 @@ export const Meeting: React.FC<MeetingProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const docContent = doc?.contentHtml ?? meetingNotes;
+  const [localNotes, setLocalNotes] = useState('');
+  const docContent = doc?.contentHtml ?? localNotes;
   // The mutation can resolve before React renders its query update. Keep the local
   // draft until the query moves past the revision that this save replaced.
   const draft = notesDraft && notesDraft.roomId === roomId
@@ -473,8 +469,10 @@ export const Meeting: React.FC<MeetingProps> = ({
   useEffect(() => () => { void flushNotes(); }, [flushNotes]);
 
   const handleDocUpdate = (html: string, seenAssistantIds: string[], base: string | null) => {
-    onUpdateNotes(html);
-    if (!roomId) return null;
+    if (!roomId) {
+      setLocalNotes(html);
+      return null;
+    }
 
     const queued = notesPending.current?.edit;
     const failed = notesFailedBase.current;

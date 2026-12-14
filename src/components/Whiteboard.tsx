@@ -13,7 +13,7 @@ import { WHITEBOARD_MORE_SHAPES, WHITEBOARD_STAMPS, type WhiteboardElement, type
 import { IconButton } from './ui';
 import { BoardSvg } from './sessions/BoardThumb';
 import {
-  boundsOfAll, elementBounds, hitTest, linePath, outlinePath, pinchCamera, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect,
+  boundsOfAll, elementBounds, hitTest, clampZoom, linePath, outlinePath, pinchCamera, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect, zoomAround,
 } from './whiteboard/geometry';
 import {
   addMindmapNode, align, bindEnd, bindingAt, boardSignature, connectNew, distribute, fromTemplate, type TemplateColumn, duplicate, followBindings, group, layoutMindmap,
@@ -1324,10 +1324,7 @@ export const Whiteboard = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const cx = at?.x ?? canvas.width / 2, cy = at?.y ?? canvas.height / 2;
-    setCamera(prev => {
-      const next = Math.min(Math.max(z, 0.1), 10);
-      return { x: cx - ((cx - prev.x) / prev.z) * next, y: cy - ((cy - prev.y) / prev.z) * next, z: next };
-    });
+    setCamera(prev => zoomAround(prev, z, { x: cx, y: cy }));
   };
   const zoomIn = () => zoomTo(camera.z * 1.2);
   const zoomOut = () => zoomTo(camera.z / 1.2);
@@ -1337,7 +1334,7 @@ export const Whiteboard = ({
   const centerOn = (box: Rect, z: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const next = Math.min(Math.max(z, 0.1), 10);
+    const next = clampZoom(z);
     setCamera({ x: canvas.width / 2 - (box.x + box.width / 2) * next, y: (canvas.height + TOOLBAR_SPACE) / 2 - (box.y + box.height / 2) * next, z: next });
   };
   const fitZoom = (box: Rect) => {

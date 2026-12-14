@@ -5,13 +5,20 @@ export type Rect = { x: number; y: number; width: number; height: number };
 /** Where the board is drawn: a screen point is the board point times z, plus x and y. */
 export type Camera = { x: number; y: number; z: number };
 
+/** A zoom kept between 10 % and 1000 %. */
+export const clampZoom = (z: number) => Math.min(Math.max(z, 0.1), 10);
+/** The camera at zoom z, with the board point under the screen point `at` staying there. */
+export const zoomAround = (camera: Camera, z: number, at: WhiteboardPoint): Camera => {
+  const next = clampZoom(z);
+  return { x: at.x - ((at.x - camera.x) / camera.z) * next, y: at.y - ((at.y - camera.y) / camera.z) * next, z: next };
+};
 /** The camera after two fingers moved from one pair of screen points to another: the board point between them stays between them. */
 export const pinchCamera = (camera: Camera, from: [WhiteboardPoint, WhiteboardPoint], to: [WhiteboardPoint, WhiteboardPoint]): Camera => {
   const spread = ([a, b]: WhiteboardPoint[]) => Math.hypot(b.x - a.x, b.y - a.y);
   const middle = ([a, b]: WhiteboardPoint[]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-  const z = Math.min(Math.max(camera.z * (spread(to) / (spread(from) || 1)), 0.1), 10);
   const was = middle(from), now = middle(to);
-  return { x: now.x - ((was.x - camera.x) / camera.z) * z, y: now.y - ((was.y - camera.y) / camera.z) * z, z };
+  const zoomed = zoomAround(camera, camera.z * (spread(to) / (spread(from) || 1)), was);
+  return { ...zoomed, x: zoomed.x + now.x - was.x, y: zoomed.y + now.y - was.y };
 };
 
 const boxOfPoints = (points: WhiteboardPoint[]): Rect => {

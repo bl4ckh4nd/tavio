@@ -41,6 +41,10 @@ const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
 /** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
 const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
 /** Tools that put something on the board where the pointer goes down, rather than where a drag ends. */
+/** In the list of folded tools a menu opens in the list, maybe below what is in view. Stable, so it runs once per opening. */
+const intoList = (menu: HTMLElement | null) => {
+  if (menu?.closest('.is-more')) menu.scrollIntoView({ block: 'nearest' });
+};
 const PLACE_TOOLS: Tool[] = ['text', 'task', 'note', 'stamp', 'table', 'mindmap'];
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
@@ -1842,8 +1846,6 @@ export const Whiteboard = ({
       </ToolbarButton>
     );
   };
-  // In the list of folded tools a menu opens in the list, maybe below what is in view.
-  const intoView = (menu: HTMLElement | null) => menu?.scrollIntoView({ block: 'nearest' });
   // A folded tool in use shows on More tools, so the one row still says what a touch will do.
   const toolFolded = !ROW_TOOLS.includes(tool);
   const MoreIcon = !toolFolded ? Ellipsis : tool === 'shape' ? null : tool === 'stamp' ? Stamp : TOOL_ICONS[tool];
@@ -2079,7 +2081,7 @@ export const Whiteboard = ({
               {tool === 'shape' ? <ShapeGlyph kind={moreShape} /> : <Shapes className="icon" />}
             </ToolbarButton>
             {shapesOpen && (
-              <span ref={intoView} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
+              <span ref={intoList} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
                 {WHITEBOARD_MORE_SHAPES.map(kind => (
                   <button
                     key={kind}
@@ -2109,7 +2111,7 @@ export const Whiteboard = ({
               <Stamp className="icon" />
             </ToolbarButton>
             {stampsOpen && (
-              <span ref={intoView} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
+              <span ref={intoList} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
                 {WHITEBOARD_STAMPS.map(kind => (
                   <button
                     key={kind}
@@ -2130,7 +2132,7 @@ export const Whiteboard = ({
           <span className="wb__export wb__extra">
             <ToolbarButton label={t`Templates`} onClick={() => setTemplatesOpen(o => !o)} active={templatesOpen}><LayoutTemplate className="icon" /></ToolbarButton>
             {templatesOpen && (
-              <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
+              <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
                 {templates.map(template => (
                   <button key={template.name} type="button" className="menu__item" role="menuitem" onClick={() => placeTemplate(template)}>{template.name}</button>
                 ))}
@@ -2149,7 +2151,7 @@ export const Whiteboard = ({
           </>}
           {toolButton('eraser', t`Eraser`, 'E')}
           <span className="wb__props-toggle">
-            <ToolbarButton label={t`Style`} onClick={() => setPanelOpen(o => !o)} active={panelOpen && showPanel} disabled={!showPanel}><SlidersHorizontal className="icon" /></ToolbarButton>
+            <ToolbarButton label={t`Style`} onClick={() => { setPanelOpen(o => !o); setMoreOpen(false); }} active={panelOpen && showPanel} disabled={!showPanel} className="wb__style"><SlidersHorizontal className="icon" /></ToolbarButton>
           </span>
         </>}
 
@@ -2165,7 +2167,7 @@ export const Whiteboard = ({
           <span className="wb__export wb__extra">
             <ToolbarButton label={t`Sections`} onClick={() => setSectionsOpen(o => !o)} active={sectionsOpen}><LayoutPanelTop className="icon" /></ToolbarButton>
             {sectionsOpen && (
-              <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu">
+              <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu">
                 {sections.map(section => (
                   <button
                     key={section.id}
@@ -2190,7 +2192,7 @@ export const Whiteboard = ({
         <span className="wb__export wb__extra">
           <ToolbarButton label={t`Download`} onClick={() => setExportOpen(o => !o)} active={exportOpen} disabled={elements.length === 0}><Download className="icon" /></ToolbarButton>
           {exportOpen && (
-            <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu">
+            <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu">
               <button type="button" className="menu__item" role="menuitem" onClick={downloadPng}>
                 {selected.length > 0 ? <Trans>Selection as PNG</Trans> : <Trans>Board as PNG</Trans>}
               </button>

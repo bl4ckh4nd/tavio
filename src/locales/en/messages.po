@@ -287,11 +287,11 @@ msgstr "{start} to {end}"
 msgid "{voters, plural, one {# person has voted} other {# people have voted}}"
 msgstr "{voters, plural, one {# person has voted} other {# people have voted}}"
 
-#: src/components/Whiteboard.tsx:1936
+#: src/components/Whiteboard.tsx:1979
 msgid "+ Column"
 msgstr "+ Column"
 
-#: src/components/Whiteboard.tsx:1933
+#: src/components/Whiteboard.tsx:1976
 msgid "+ Row"
 msgstr "+ Row"
 
@@ -311,11 +311,11 @@ msgstr "<0>Meetings shouldn’t create more work.</0> The call happens in one to
 msgid "<0>OPEN</0> (default): anyone with the link. <1>MEMBERS</1>: workspace members only. <2>PASSWORD</2>: anyone with the link and the password."
 msgstr "<0>OPEN</0> (default): anyone with the link. <1>MEMBERS</1>: workspace members only. <2>PASSWORD</2>: anyone with the link and the password."
 
-#: src/components/Whiteboard.tsx:1937
+#: src/components/Whiteboard.tsx:1980
 msgid "− Column"
 msgstr "− Column"
 
-#: src/components/Whiteboard.tsx:1934
+#: src/components/Whiteboard.tsx:1977
 msgid "− Row"
 msgstr "− Row"
 
@@ -341,7 +341,7 @@ msgstr "A recording was made and is processing"
 msgid "A recording was made."
 msgstr "A recording was made."
 
-#: src/components/Whiteboard.tsx:1758
+#: src/components/Whiteboard.tsx:1803
 msgid "A task"
 msgstr "A task"
 
@@ -380,7 +380,7 @@ msgstr "Account"
 msgid "Action"
 msgstr "Action"
 
-#: src/components/Whiteboard.tsx:1755
+#: src/components/Whiteboard.tsx:1800
 #: src/components/whiteboard/StylePanel.tsx:328
 msgid "Actions"
 msgstr "Actions"
@@ -507,11 +507,11 @@ msgstr "Architecture"
 msgid "Are you sure you want to delete"
 msgstr "Are you sure you want to delete"
 
-#: src/components/Whiteboard.tsx:2060
+#: src/components/Whiteboard.tsx:2103
 msgid "Arrow"
 msgstr "Arrow"
 
-#: src/components/Whiteboard.tsx:1747
+#: src/components/Whiteboard.tsx:1792
 msgid "Arrow shape"
 msgstr "Arrow shape"
 
@@ -644,7 +644,7 @@ msgstr "Background Image"
 msgid "Background preview"
 msgstr "Background preview"
 
-#: src/components/Whiteboard.tsx:1759
+#: src/components/Whiteboard.tsx:1804
 msgid "Being worked on"
 msgstr "Being worked on"
 
@@ -660,7 +660,7 @@ msgstr "Billing"
 msgid "Billing portal coming soon"
 msgstr "Billing portal coming soon"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1786
 msgid "Blue"
 msgstr "Blue"
 
@@ -674,11 +674,11 @@ msgstr "Blur"
 msgid "Board"
 msgstr "Board"
 
-#: src/components/Whiteboard.tsx:2154
+#: src/components/Whiteboard.tsx:2197
 msgid "Board as PNG"
 msgstr "Board as PNG"
 
-#: src/components/Whiteboard.tsx:2157
+#: src/components/Whiteboard.tsx:2200
 msgid "Board as SVG"
 msgstr "Board as SVG"
 
@@ -700,7 +700,7 @@ msgstr "Boards of this room"
 msgid "Bold"
 msgstr "Bold"
 
-#: src/components/Whiteboard.tsx:1762
+#: src/components/Whiteboard.tsx:1807
 msgid "Brainstorming"
 msgstr "Brainstorming"
 
@@ -781,7 +781,7 @@ msgstr "Cancel link"
 msgid "Canceled"
 msgstr "Canceled"
 
-#: src/components/Whiteboard.tsx:1875
+#: src/components/Whiteboard.tsx:1918
 msgid "Cell"
 msgstr "Cell"
 
@@ -828,7 +828,7 @@ msgstr "Check permissions"
 msgid "Check your email"
 msgstr "Check your email"
 
-#: src/components/Whiteboard.tsx:2035
+#: src/components/Whiteboard.tsx:2078
 msgid "Circle"
 msgstr "Circle"
 
@@ -836,7 +836,7 @@ msgstr "Circle"
 msgid "Clear"
 msgstr "Clear"
 
-#: src/components/Whiteboard.tsx:2148
+#: src/components/Whiteboard.tsx:2191
 msgid "Clear canvas"
 msgstr "Clear canvas"
 
@@ -849,7 +849,7 @@ msgid "Click here to set up your first permanent meeting room with custom brandi
 msgstr "Click here to set up your first permanent meeting room with custom branding and permissions."
 
 #: src/components/ui.tsx:467
-#: src/components/Whiteboard.tsx:2167
+#: src/components/Whiteboard.tsx:2210
 #: src/views/admin/components/modals/NotesModal.tsx:26
 #: src/views/admin/components/modals/RoomModal.tsx:340
 #: src/views/meeting/chat/ChatPanel.tsx:257
@@ -890,7 +890,7 @@ msgstr "Close settings"
 msgid "Close tour"
 msgstr "Close tour"
 
-#: src/components/Whiteboard.tsx:1747
+#: src/components/Whiteboard.tsx:1792
 msgid "Cloud"
 msgstr "Cloud"
 
@@ -963,7 +963,7 @@ msgstr "Connection Lost"
 msgid "Connection poor"
 msgstr "Connection poor"
 
-#: src/components/Whiteboard.tsx:2061
+#: src/components/Whiteboard.tsx:2104
 msgid "Connector"
 msgstr "Connector"
 
@@ -1192,7 +1192,7 @@ msgstr "Dark Mode"
 msgid "Dashed"
 msgstr "Dashed"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1791
 msgid "Database"
 msgstr "Database"
 
@@ -1257,7 +1257,7 @@ msgstr "Description"
 msgid "msg_device_error"
 msgstr "Device error"
 
-#: src/components/Whiteboard.tsx:2034
+#: src/components/Whiteboard.tsx:2077
 msgid "Diamond"
 msgstr "Diamond"
 
@@ -1307,7 +1307,7 @@ msgstr "Docker"
 msgid "Docs"
 msgstr "Docs"
 
-#: src/components/Whiteboard.tsx:1759
+#: src/components/Whiteboard.tsx:1804
 msgid "Doing"
 msgstr "Doing"
 
@@ -1315,9 +1315,9 @@ msgstr "Doing"
 msgid "Don't have an account? "
 msgstr "Don't have an account? "
 
-#: src/components/Whiteboard.tsx:1743
-#: src/components/Whiteboard.tsx:1760
-#: src/components/Whiteboard.tsx:1906
+#: src/components/Whiteboard.tsx:1788
+#: src/components/Whiteboard.tsx:1805
+#: src/components/Whiteboard.tsx:1949
 #: src/components/whiteboard/BoardView.tsx:30
 #: src/views/admin/room/SessionPage.tsx:156
 #: src/views/Goodbye.tsx:55
@@ -1336,7 +1336,7 @@ msgstr "Dot vote"
 msgid "Dotted"
 msgstr "Dotted"
 
-#: src/components/Whiteboard.tsx:2150
+#: src/components/Whiteboard.tsx:2193
 #: src/views/admin/components/RecordingViewerModal.tsx:52
 msgid "Download"
 msgstr "Download"
@@ -1357,7 +1357,7 @@ msgstr "Drop here"
 msgid "Drop the image to share it"
 msgstr "Drop the image to share it"
 
-#: src/components/Whiteboard.tsx:1924
+#: src/components/Whiteboard.tsx:1967
 msgid "Due"
 msgstr "Due"
 
@@ -1443,7 +1443,7 @@ msgstr "Emoji could not be loaded."
 msgid "Empty"
 msgstr "Empty"
 
-#: src/components/Whiteboard.tsx:2004
+#: src/components/Whiteboard.tsx:2047
 msgid "Empty whiteboard"
 msgstr "Empty whiteboard"
 
@@ -1509,7 +1509,7 @@ msgstr "Enter your name"
 msgid "Enter your new password below"
 msgstr "Enter your new password below"
 
-#: src/components/Whiteboard.tsx:2109
+#: src/components/Whiteboard.tsx:2152
 msgid "Eraser"
 msgstr "Eraser"
 
@@ -1574,7 +1574,7 @@ msgstr "Failed to upload logo image. Please try again."
 msgid "Fast Everywhere"
 msgstr "Fast Everywhere"
 
-#: src/components/Whiteboard.tsx:1765
+#: src/components/Whiteboard.tsx:1810
 msgid "Favourites"
 msgstr "Favourites"
 
@@ -1617,7 +1617,7 @@ msgstr "Find Logo Automatically"
 msgid "Finish"
 msgstr "Finish"
 
-#: src/components/Whiteboard.tsx:1760
+#: src/components/Whiteboard.tsx:1805
 msgid "Finished"
 msgstr "Finished"
 
@@ -1658,7 +1658,7 @@ msgstr "Free"
 msgid "Free to use. Signing up asks for no payment details."
 msgstr "Free to use. Signing up asks for no payment details."
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Friday"
 msgstr "Friday"
 
@@ -1739,11 +1739,11 @@ msgstr "Google"
 msgid "Got it"
 msgstr "Got it"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1786
 msgid "Green"
 msgstr "Green"
 
-#: src/components/Whiteboard.tsx:2122
+#: src/components/Whiteboard.tsx:2165
 #: src/views/meeting/MeetingTopBar.tsx:105
 msgid "Grid"
 msgstr "Grid"
@@ -1791,7 +1791,7 @@ msgstr "Heading 1"
 msgid "Heading 2"
 msgstr "Heading 2"
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "Heart"
 msgstr "Heart"
 
@@ -1805,7 +1805,7 @@ msgstr "Help & Docs"
 msgid "Here"
 msgstr "Here"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1791
 msgid "Hexagon"
 msgstr "Hexagon"
 
@@ -1835,16 +1835,16 @@ msgstr "How do we control room access?"
 msgid "How should you appear in meetings?"
 msgstr "How should you appear in meetings?"
 
-#: src/components/Whiteboard.tsx:2100
+#: src/components/Whiteboard.tsx:2143
 msgid "HTML page"
 msgstr "HTML page"
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/Whiteboard.tsx:1754
-#: src/components/Whiteboard.tsx:1764
+#: src/components/Whiteboard.tsx:1799
+#: src/components/Whiteboard.tsx:1809
 msgid "Ideas"
 msgstr "Ideas"
 
@@ -1950,7 +1950,7 @@ msgstr "Joining…"
 msgid "Joining…"
 msgstr "Joining…"
 
-#: src/components/Whiteboard.tsx:1757
+#: src/components/Whiteboard.tsx:1802
 msgid "Kanban"
 msgstr "Kanban"
 
@@ -1962,7 +1962,7 @@ msgstr "Keep working"
 msgid "Keys"
 msgstr "Keys"
 
-#: src/components/Whiteboard.tsx:1875
+#: src/components/Whiteboard.tsx:1918
 msgid "Label"
 msgstr "Label"
 
@@ -1975,7 +1975,7 @@ msgstr "Language"
 msgid "language_switcher_label"
 msgstr "Language"
 
-#: src/components/Whiteboard.tsx:1960
+#: src/components/Whiteboard.tsx:2003
 msgid "Large"
 msgstr "Large"
 
@@ -2023,7 +2023,7 @@ msgstr "Light"
 msgid "Light Mode"
 msgstr "Light Mode"
 
-#: src/components/Whiteboard.tsx:2062
+#: src/components/Whiteboard.tsx:2105
 msgid "Line"
 msgstr "Line"
 
@@ -2172,7 +2172,7 @@ msgstr "Manage the rooms and settings that keep your meetings moving."
 msgid "Manual fallback if automatic discovery fails"
 msgstr "Manual fallback if automatic discovery fails"
 
-#: src/components/Whiteboard.tsx:2030
+#: src/components/Whiteboard.tsx:2073
 #: src/components/whiteboard/StylePanel.tsx:177
 msgid "Marker"
 msgstr "Marker"
@@ -2185,7 +2185,7 @@ msgstr "Marker {c}"
 msgid "Meaning"
 msgstr "Meaning"
 
-#: src/components/Whiteboard.tsx:1960
+#: src/components/Whiteboard.tsx:2003
 msgid "Medium"
 msgstr "Medium"
 
@@ -2290,7 +2290,7 @@ msgstr "Microphone not active"
 msgid "min"
 msgstr "min"
 
-#: src/components/Whiteboard.tsx:2065
+#: src/components/Whiteboard.tsx:2108
 msgid "Mind map"
 msgstr "Mind map"
 
@@ -2298,7 +2298,7 @@ msgstr "Mind map"
 msgid "Minimize your camera"
 msgstr "Minimize your camera"
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Monday"
 msgstr "Monday"
 
@@ -2317,16 +2317,16 @@ msgstr "More emoji"
 msgid "More room actions"
 msgstr "More room actions"
 
-#: src/components/Whiteboard.tsx:2037
-#: src/components/Whiteboard.tsx:2041
+#: src/components/Whiteboard.tsx:2080
+#: src/components/Whiteboard.tsx:2084
 msgid "More shapes"
 msgstr "More shapes"
 
-#: src/components/Whiteboard.tsx:2163
+#: src/components/Whiteboard.tsx:2206
 msgid "More tools"
 msgstr "More tools"
 
-#: src/components/Whiteboard.tsx:1765
+#: src/components/Whiteboard.tsx:1810
 msgid "Move the best ideas here"
 msgstr "Move the best ideas here"
 
@@ -2381,13 +2381,13 @@ msgstr "Never"
 msgid "New API key"
 msgstr "New API key"
 
-#: src/components/Whiteboard.tsx:2147
+#: src/components/Whiteboard.tsx:2190
 #: src/views/meeting/boards/RoomBoard.tsx:414
 #: src/views/meeting/boards/RoomBoard.tsx:452
 msgid "New board"
 msgstr "New board"
 
-#: src/components/Whiteboard.tsx:2147
+#: src/components/Whiteboard.tsx:2190
 #: src/views/meeting/boards/RoomBoard.tsx:414
 msgid "New board with the selection"
 msgstr "New board with the selection"
@@ -2423,7 +2423,7 @@ msgstr "Next page"
 msgid "Next Steps:"
 msgstr "Next Steps:"
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "No"
 msgstr "No"
 
@@ -2532,8 +2532,8 @@ msgstr "Not connected to the room yet."
 msgid "Not Found"
 msgstr "Not Found"
 
-#: src/components/Whiteboard.tsx:1942
-#: src/components/Whiteboard.tsx:2031
+#: src/components/Whiteboard.tsx:1985
+#: src/components/Whiteboard.tsx:2074
 msgid "Note"
 msgstr "Note"
 
@@ -2599,7 +2599,7 @@ msgstr "On the board"
 msgid "On this page"
 msgstr "On this page"
 
-#: src/components/Whiteboard.tsx:1764
+#: src/components/Whiteboard.tsx:1809
 msgid "One idea per note"
 msgstr "One idea per note"
 
@@ -2743,15 +2743,15 @@ msgstr "Owner"
 msgid "Owners and admins create keys in the dashboard under Settings, API keys. A key acts for its workspace and sees only that workspace's rooms. The dashboard shows a key once, when you create it. If a key gets out, revoke it there; requests with it stop at once."
 msgstr "Owners and admins create keys in the dashboard under Settings, API keys. A key acts for its workspace and sees only that workspace's rooms. The dashboard shows a key once, when you create it. If a key gets out, revoke it there; requests with it stop at once."
 
-#: src/components/Whiteboard.tsx:1494
+#: src/components/Whiteboard.tsx:1539
 msgid "Pages and uploaded images stay in their room: paste them there, or upload them here."
 msgstr "Pages and uploaded images stay in their room: paste them there, or upload them here."
 
-#: src/components/Whiteboard.tsx:2027
+#: src/components/Whiteboard.tsx:2070
 msgid "Pan"
 msgstr "Pan"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1791
 msgid "Parallelogram"
 msgstr "Parallelogram"
 
@@ -2815,7 +2815,7 @@ msgstr "Pause"
 msgid "Paused"
 msgstr "Paused"
 
-#: src/components/Whiteboard.tsx:2029
+#: src/components/Whiteboard.tsx:2072
 msgid "Pen"
 msgstr "Pen"
 
@@ -2836,7 +2836,7 @@ msgstr "Pin {name} for me"
 msgid "Pin for me"
 msgstr "Pin for me"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1786
 msgid "Pink"
 msgstr "Pink"
 
@@ -2862,7 +2862,7 @@ msgstr "Please enter your name to join"
 msgid "Please select an image file."
 msgstr "Please select an image file."
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "Plus one"
 msgstr "Plus one"
 
@@ -2947,8 +2947,8 @@ msgstr "Put an overview on the board"
 msgid "Put back on the board"
 msgstr "Put back on the board"
 
-#: src/components/Whiteboard.tsx:1743
-#: src/components/Whiteboard.tsx:1763
+#: src/components/Whiteboard.tsx:1788
+#: src/components/Whiteboard.tsx:1808
 msgid "Question"
 msgstr "Question"
 
@@ -3081,7 +3081,7 @@ msgstr "Recordings could not be loaded"
 msgid "Recordings from your workspace will appear here."
 msgstr "Recordings from your workspace will appear here."
 
-#: src/components/Whiteboard.tsx:2033
+#: src/components/Whiteboard.tsx:2076
 msgid "Rectangle"
 msgstr "Rectangle"
 
@@ -3090,7 +3090,7 @@ msgid "Redistribute"
 msgstr "Redistribute"
 
 #: src/components/MeetingDoc.tsx:340
-#: src/components/Whiteboard.tsx:2022
+#: src/components/Whiteboard.tsx:2065
 msgid "Redo"
 msgstr "Redo"
 
@@ -3181,7 +3181,7 @@ msgstr "Result"
 msgid "Resume"
 msgstr "Resume"
 
-#: src/components/Whiteboard.tsx:1751
+#: src/components/Whiteboard.tsx:1796
 msgid "Retrospective"
 msgstr "Retrospective"
 
@@ -3369,11 +3369,11 @@ msgstr "Saved in this room"
 msgid "Say “Vivo”, then what you need."
 msgstr "Say “Vivo”, then what you need."
 
-#: src/components/Whiteboard.tsx:1988
+#: src/components/Whiteboard.tsx:2031
 msgid "Say something"
 msgstr "Say something"
 
-#: src/components/Whiteboard.tsx:1987
+#: src/components/Whiteboard.tsx:2030
 msgid "Say something at your cursor"
 msgstr "Say something at your cursor"
 
@@ -3391,15 +3391,15 @@ msgstr "Search documentation..."
 msgid "Search GIFs"
 msgstr "Search GIFs"
 
-#: src/components/Whiteboard.tsx:2059
+#: src/components/Whiteboard.tsx:2102
 msgid "Section"
 msgstr "Section"
 
-#: src/components/Whiteboard.tsx:2136
+#: src/components/Whiteboard.tsx:2179
 msgid "Section without a name"
 msgstr "Section without a name"
 
-#: src/components/Whiteboard.tsx:2125
+#: src/components/Whiteboard.tsx:2168
 msgid "Sections"
 msgstr "Sections"
 
@@ -3420,7 +3420,7 @@ msgstr "See what a room looks like"
 msgid "Seek to {0}"
 msgstr "Seek to {0}"
 
-#: src/components/Whiteboard.tsx:2026
+#: src/components/Whiteboard.tsx:2069
 msgid "Select"
 msgstr "Select"
 
@@ -3433,11 +3433,11 @@ msgstr "Select an element on the board to give it a dot."
 msgid "Select user…"
 msgstr "Select user…"
 
-#: src/components/Whiteboard.tsx:2154
+#: src/components/Whiteboard.tsx:2197
 msgid "Selection as PNG"
 msgstr "Selection as PNG"
 
-#: src/components/Whiteboard.tsx:2157
+#: src/components/Whiteboard.tsx:2200
 msgid "Selection as SVG"
 msgstr "Selection as SVG"
 
@@ -3627,7 +3627,7 @@ msgstr "Slug (URL)"
 msgid "Slug is required"
 msgstr "Slug is required"
 
-#: src/components/Whiteboard.tsx:1960
+#: src/components/Whiteboard.tsx:2003
 msgid "Small"
 msgstr "Small"
 
@@ -3687,7 +3687,7 @@ msgstr "Speaker {0}"
 msgid "Speaker view"
 msgstr "Speaker view"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1791
 msgid "Speech bubble"
 msgstr "Speech bubble"
 
@@ -3696,16 +3696,16 @@ msgstr "Speech bubble"
 msgid "SSL & Domains"
 msgstr "SSL & Domains"
 
-#: src/components/Whiteboard.tsx:2067
+#: src/components/Whiteboard.tsx:2110
 msgid "Stamp"
 msgstr "Stamp"
 
-#: src/components/Whiteboard.tsx:2071
+#: src/components/Whiteboard.tsx:2114
 msgid "Stamps"
 msgstr "Stamps"
 
-#: src/components/Whiteboard.tsx:1743
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1788
+#: src/components/Whiteboard.tsx:1791
 msgid "Star"
 msgstr "Star"
 
@@ -3790,7 +3790,7 @@ msgstr "Stroke style"
 msgid "Stroke width"
 msgstr "Stroke width"
 
-#: src/components/Whiteboard.tsx:2111
+#: src/components/Whiteboard.tsx:2154
 #: src/components/whiteboard/StylePanel.tsx:165
 msgid "Style"
 msgstr "Style"
@@ -3826,8 +3826,8 @@ msgstr "Switch to light mode"
 msgid "System Default"
 msgstr "System Default"
 
-#: src/components/Whiteboard.tsx:1932
-#: src/components/Whiteboard.tsx:2064
+#: src/components/Whiteboard.tsx:1975
+#: src/components/Whiteboard.tsx:2107
 msgid "Table"
 msgstr "Table"
 
@@ -3843,12 +3843,12 @@ msgstr "Taken out of the notes"
 msgid "Talk, take shared notes, sketch on the whiteboard, share your screen and open breakout rooms, all in the same room."
 msgstr "Talk, take shared notes, sketch on the whiteboard, share your screen and open breakout rooms, all in the same room."
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "Tape"
 msgstr "Tape"
 
-#: src/components/Whiteboard.tsx:1903
-#: src/components/Whiteboard.tsx:2032
+#: src/components/Whiteboard.tsx:1946
+#: src/components/Whiteboard.tsx:2075
 msgid "Task"
 msgstr "Task"
 
@@ -3880,13 +3880,13 @@ msgstr "Tavio needs access to your camera and microphone."
 msgid "Team Members"
 msgstr "Team Members"
 
-#: src/components/Whiteboard.tsx:2090
-#: src/components/Whiteboard.tsx:2092
+#: src/components/Whiteboard.tsx:2133
+#: src/components/Whiteboard.tsx:2135
 msgid "Templates"
 msgstr "Templates"
 
-#: src/components/Whiteboard.tsx:1875
-#: src/components/Whiteboard.tsx:2063
+#: src/components/Whiteboard.tsx:1918
+#: src/components/Whiteboard.tsx:2106
 msgid "Text"
 msgstr "Text"
 
@@ -3895,7 +3895,7 @@ msgstr "Text"
 msgid "Text align"
 msgstr "Text align"
 
-#: src/components/Whiteboard.tsx:1875
+#: src/components/Whiteboard.tsx:1918
 msgid "Text in the shape"
 msgstr "Text in the shape"
 
@@ -3973,7 +3973,7 @@ msgstr "The meeting room with one person shown large, the others beside them and
 msgid "The page could not be added."
 msgstr "The page could not be added."
 
-#: src/components/Whiteboard.tsx:677
+#: src/components/Whiteboard.tsx:686
 msgid "The page is too large (at most 300 KB)."
 msgstr "The page is too large (at most 300 KB)."
 
@@ -4047,7 +4047,7 @@ msgid "Thin"
 msgstr "Thin"
 
 #: src/components/sessions/BoardThumb.tsx:296
-#: src/components/Whiteboard.tsx:2004
+#: src/components/Whiteboard.tsx:2047
 msgid "This board is empty"
 msgstr "This board is empty"
 
@@ -4109,11 +4109,11 @@ msgstr "This session is no longer in the history."
 msgid "This slug is already in use"
 msgstr "This slug is already in use"
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1788
 msgid "Thumbs up"
 msgstr "Thumbs up"
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Thursday"
 msgstr "Thursday"
 
@@ -4126,11 +4126,11 @@ msgstr "Time is up"
 msgid "Timer"
 msgstr "Timer"
 
-#: src/components/Whiteboard.tsx:1758
+#: src/components/Whiteboard.tsx:1803
 msgid "To do"
 msgstr "To do"
 
-#: src/components/Whiteboard.tsx:1753
+#: src/components/Whiteboard.tsx:1798
 msgid "To improve"
 msgstr "To improve"
 
@@ -4198,7 +4198,7 @@ msgstr "Transcription in progress"
 msgid "Trial"
 msgstr "Trial"
 
-#: src/components/Whiteboard.tsx:1747
+#: src/components/Whiteboard.tsx:1792
 msgid "Triangle"
 msgstr "Triangle"
 
@@ -4210,7 +4210,7 @@ msgstr "Triangle"
 msgid "Try Again"
 msgstr "Try Again"
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Tuesday"
 msgstr "Tuesday"
 
@@ -4278,7 +4278,7 @@ msgid "Unassigned"
 msgstr "Unassigned"
 
 #: src/components/MeetingDoc.tsx:333
-#: src/components/Whiteboard.tsx:2021
+#: src/components/Whiteboard.tsx:2064
 #: src/views/meeting/assistant/AssistantOverlay.tsx:172
 #: src/views/meeting/boards/RoomBoard.tsx:437
 msgid "Undo"
@@ -4409,7 +4409,7 @@ msgstr "View active sessions, create new permanent rooms, and manage access cont
 msgid "View your rooms"
 msgstr "View your rooms"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1786
 msgid "Violet"
 msgstr "Violet"
 
@@ -4440,11 +4440,11 @@ msgstr "We've sent a password reset link to <0>{email}</0>."
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Wednesday"
 msgstr "Wednesday"
 
-#: src/components/Whiteboard.tsx:1767
+#: src/components/Whiteboard.tsx:1812
 msgid "Week plan"
 msgstr "Week plan"
 
@@ -4464,19 +4464,19 @@ msgstr "Welcome to Tavio"
 msgid "Welcome to your Dashboard"
 msgstr "Welcome to your Dashboard"
 
-#: src/components/Whiteboard.tsx:1752
+#: src/components/Whiteboard.tsx:1797
 msgid "Went well"
 msgstr "Went well"
 
-#: src/components/Whiteboard.tsx:1754
+#: src/components/Whiteboard.tsx:1799
 msgid "What could we try?"
 msgstr "What could we try?"
 
-#: src/components/Whiteboard.tsx:1763
+#: src/components/Whiteboard.tsx:1808
 msgid "What do we want to solve?"
 msgstr "What do we want to solve?"
 
-#: src/components/Whiteboard.tsx:1753
+#: src/components/Whiteboard.tsx:1798
 msgid "What got in the way?"
 msgstr "What got in the way?"
 
@@ -4488,7 +4488,7 @@ msgstr "What is included in a room?"
 msgid "What stays after the meeting?"
 msgstr "What stays after the meeting?"
 
-#: src/components/Whiteboard.tsx:1752
+#: src/components/Whiteboard.tsx:1797
 msgid "What went well?"
 msgstr "What went well?"
 
@@ -4497,8 +4497,8 @@ msgid "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or 
 msgstr "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or its slug."
 
 #: src/components/sessions/BoardThumb.tsx:279
-#: src/components/Whiteboard.tsx:1824
-#: src/components/Whiteboard.tsx:2018
+#: src/components/Whiteboard.tsx:1867
+#: src/components/Whiteboard.tsx:2061
 #: src/views/admin/room/RoomPage.tsx:66
 #: src/views/admin/room/RoomPage.tsx:121
 #: src/views/admin/room/SessionPage.tsx:120
@@ -4513,8 +4513,8 @@ msgstr "Whiteboard"
 msgid "Whiteboard from {shortDate}"
 msgstr "Whiteboard from {shortDate}"
 
-#: src/components/Whiteboard.tsx:1912
-#: src/components/Whiteboard.tsx:1913
+#: src/components/Whiteboard.tsx:1955
+#: src/components/Whiteboard.tsx:1956
 msgid "Who"
 msgstr "Who"
 
@@ -4523,7 +4523,7 @@ msgstr "Who"
 msgid "Who can join?"
 msgstr "Who can join?"
 
-#: src/components/Whiteboard.tsx:1755
+#: src/components/Whiteboard.tsx:1800
 msgid "Who does what, by when?"
 msgstr "Who does what, by when?"
 
@@ -4565,7 +4565,7 @@ msgstr "Write a comment"
 msgid "Written into the notes"
 msgstr "Written into the notes"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1786
 msgid "Yellow"
 msgstr "Yellow"
 
@@ -4666,15 +4666,15 @@ msgstr "Your workspace has been created. You can now create rooms, invite team m
 msgid "Yours to run"
 msgstr "Yours to run"
 
-#: src/components/Whiteboard.tsx:2121
+#: src/components/Whiteboard.tsx:2164
 msgid "Zoom in"
 msgstr "Zoom in"
 
-#: src/components/Whiteboard.tsx:2117
+#: src/components/Whiteboard.tsx:2160
 msgid "Zoom out"
 msgstr "Zoom out"
 
-#: src/components/Whiteboard.tsx:2118
-#: src/components/Whiteboard.tsx:2118
+#: src/components/Whiteboard.tsx:2161
+#: src/components/Whiteboard.tsx:2161
 msgid "Zoom to fit"
 msgstr "Zoom to fit"

@@ -413,10 +413,12 @@ test.describe('Whiteboard on a phone', () => {
     expect(await oneRow()).toBe(true);
     await page.screenshot({ path: `${OUT}/board-phone-style.png` });
 
-    // The smallest phones fit the row too, as long as there is no style to set.
-    await tools.getByRole('button', { name: 'Select', exact: true }).click();
+    // The smallest phones keep one row too; Style moves into the list there.
     await page.setViewportSize({ width: 320, height: 568 });
     await expect.poll(oneRow).toBe(true);
+    await tools.getByRole('button', { name: 'More tools' }).click();
+    await tools.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeHidden();
     await page.screenshot({ path: `${OUT}/board-phone-320.png` });
   });
 
@@ -447,6 +449,7 @@ test.describe('Whiteboard on a phone', () => {
     // One finger still places a note.
     await page.touchscreen.tap(cx, cy);
     await expect(page.getByText('Empty whiteboard')).toBeHidden();
+    await expect(page.locator('.wb__edit')).toBeFocused();
   });
 });
 

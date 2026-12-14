@@ -402,8 +402,16 @@ test.describe('Whiteboard on a phone', () => {
     await expect.poll(() => page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(tools.getByRole('button', { name: 'Zoom to fit' })).toBeVisible();
     await page.screenshot({ path: `${OUT}/board-phone-more.png` });
-    // A keyboard pick takes the focus back to the button that opened the list.
-    await rectangle.focus();
+    // The keyboard goes from More tools to Close and then down the list; a pick takes the focus back to More tools.
+    await tools.getByRole('button', { name: 'More tools' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(tools.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(tools.getByRole('button', { name: 'Pan', exact: true })).toBeFocused();
+    for (const name of ['Marker', 'Task', 'Rectangle']) {
+      await page.keyboard.press('Tab');
+      await expect(tools.getByRole('button', { name, exact: true })).toBeFocused();
+    }
     await page.keyboard.press('Enter');
     await expect(rectangle).toBeHidden();
     await expect(tools.getByRole('button', { name: 'More tools' })).toHaveAttribute('aria-pressed', 'true');

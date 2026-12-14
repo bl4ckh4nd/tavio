@@ -40,6 +40,9 @@ const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
 };
 /** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
 const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
+/** The board folds its toolbar below this width, and on a phone held sideways; meeting-panels.css says the same. */
+const isCompactBoard = (board: HTMLElement | null) =>
+  (board?.clientWidth ?? Infinity) <= 600 || Boolean(window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches);
 /** Tools that put something on the board where the pointer goes down, rather than where a drag ends. */
 /** In the list of folded tools a menu opens in the list, maybe below what is in view. Stable, so it runs once per opening. */
 const intoList = (menu: HTMLElement | null) => {
@@ -284,10 +287,13 @@ export const Whiteboard = ({
   // On a narrow board the style card can be put away; it starts out open, so its controls are there when they are needed.
   // On a phone the card would cover half the board, so it waits for the Style button there.
   const [panelOpen, setPanelOpen] = useState(true);
-  // Where the toolbar folds (see meeting-panels.css), the style card would cover the board: it waits for Style.
+  // Where the toolbar folds, the row's tools come first in the tab order, and the style card, which would cover the
+  // board, waits for Style.
+  const [compact, setCompact] = useState(false);
   useLayoutEffect(() => {
-    const width = containerRef.current?.clientWidth ?? Infinity;
-    if (width <= 600 || window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches) setPanelOpen(false);
+    const folded = isCompactBoard(containerRef.current);
+    setCompact(folded);
+    if (folded) setPanelOpen(false);
   }, []);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [tool]);
@@ -887,6 +893,7 @@ export const Whiteboard = ({
     // The sheet also changes size when a panel opens beside it, without any window resize.
     const observer = new ResizeObserver(() => {
       handleResize();
+      setCompact(isCompactBoard(containerRef.current));
       const tools = toolsRef.current;
       if (tools) setPanelTop(tools.offsetTop + tools.offsetHeight + 8);
     });
@@ -1157,7 +1164,11 @@ export const Whiteboard = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const touches = touchesRef.current;
-    if (touches.has(e.pointerId)) touches.set(e.pointerId, canvasPoint(e));
+    // A finger beyond the first two is not followed.
+    if (e.pointerType === 'touch') {
+      if (!touches.has(e.pointerId)) return;
+      touches.set(e.pointerId, canvasPoint(e));
+    }
     const pinch = interactionRef.current;
     if (pinch.mode === 'pinch') {
       if (touches.size !== 2) return;
@@ -1870,7 +1881,9 @@ export const Whiteboard = ({
     commit(followBindings(elements.map(el => (el.id === selectedTable.id ? resizeTable(selectedTable, change) : el))));
   };
   const tableSize = selectedTable?.cells ? { rows: selectedTable.cells.length, columns: selectedTable.cells[0].length } : null;
-  const toolButton = (value: Exclude<Tool, 'shape' | 'stamp'>, label: string, key: string) => {
+  /** A row tool is drawn where the row is: in front of More tools on a folded toolbar (`inRow`), in its place otherwise. */
+  const toolButton = (value: Exclude<Tool, 'shape' | 'stamp'>, label: string, key: string, inRow = false) => {
+    if (ROW_TOOLS.includes(value) && compact !== inRow) return null;
     const Icon = TOOL_ICONS[value];
     return (
       <ToolbarButton label={label} onClick={() => { setTool(value); setSelection([]); }} active={tool === value} shortcut={key || undefined} className={ROW_TOOLS.includes(value) ? '' : 'wb__extra'}>
@@ -1880,6 +1893,12 @@ export const Whiteboard = ({
   };
   // A folded tool in use shows on More tools, so the one row still says what a touch will do.
   const toolFolded = !ROW_TOOLS.includes(tool);
+  const styleButton = (
+    <span className="wb__props-toggle">
+      <ToolbarButton label={t`Style`} onClick={() => { setPanelOpen(o => !o); setMoreOpen(false); }} active={panelOpen && showPanel} disabled={!showPanel} className="wb__style"><SlidersHorizontal className="icon" /></ToolbarButton>
+    </span>
+  );
+  const closeButton = onClose && <ToolbarButton label={t`Close`} onClick={onClose} className="wb__close"><X className="icon" /></ToolbarButton>;
   const MoreIcon = !toolFolded ? Ellipsis : tool === 'shape' ? null : tool === 'stamp' ? Stamp : TOOL_ICONS[tool];
 
   return (
@@ -1902,8 +1921,9 @@ export const Whiteboard = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={e => {
-          // A cancelled tap does nothing; whatever else was under way ends as on lifting.
-          if (interactionRef.current.mode === 'tap') interactionRef.current = { mode: 'none' };
+          // A cancelled pointer leaves nothing behind: what it was drawing, moving or placing is dropped unsaved.
+          interactionRef.current = { mode: 'none' };
+          previewRef.current = null;
           handlePointerUp(e);
         }}
         onPointerLeave={() => { if (!chat) onCursorRef.current?.({ hide: true }); }}
@@ -2099,12 +2119,21 @@ export const Whiteboard = ({
         {!readOnly && <>
           <ToolbarButton label={t`Undo`} onClick={undo} disabled={!canUndo} shortcut="Control+Z"><Undo className="icon" /></ToolbarButton>
         </>}
-        {/* Shown where the toolbar folds; it stands right of the row, and comes before the list it opens in the tab order. */}
+        {compact && <>
+          {toolButton('select', t`Select`, 'V', true)}
+          {!readOnly && <>
+            {toolButton('pen', t`Pen`, 'P', true)}
+            {toolButton('note', t`Note`, 'N', true)}
+            {styleButton}
+          </>}
+        </>}
+        {/* Shown where the toolbar folds: the row, then More tools and Close, then the list it opens. */}
         <span ref={moreRef} className="wb__more-toggle">
           <ToolbarButton label={t`More tools`} onClick={() => setMoreOpen(o => !o)} active={moreOpen || toolFolded} expanded={moreOpen}>
             {MoreIcon ? <MoreIcon className="icon" /> : <ShapeGlyph kind={moreShape} />}
           </ToolbarButton>
         </span>
+        {compact && closeButton}
         {!readOnly && <>
           <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z" className="wb__extra"><Redo className="icon" /></ToolbarButton>
           <span className="fmt__sep hidden sm:block" />
@@ -2194,9 +2223,7 @@ export const Whiteboard = ({
             />
           </>}
           {toolButton('eraser', t`Eraser`, 'E')}
-          <span className="wb__props-toggle">
-            <ToolbarButton label={t`Style`} onClick={() => { setPanelOpen(o => !o); setMoreOpen(false); }} active={panelOpen && showPanel} disabled={!showPanel} className="wb__style"><SlidersHorizontal className="icon" /></ToolbarButton>
-          </span>
+          {!compact && styleButton}
         </>}
 
         <span className="fmt__sep hidden sm:block" />
@@ -2247,7 +2274,7 @@ export const Whiteboard = ({
             </span>
           )}
         </span>
-        {onClose && <ToolbarButton label={t`Close`} onClick={onClose} className="wb__close"><X className="icon" /></ToolbarButton>}
+        {!compact && closeButton}
       </div>
 
       {children}

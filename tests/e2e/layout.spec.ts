@@ -419,6 +419,35 @@ test.describe('Whiteboard on a phone', () => {
     await expect.poll(oneRow).toBe(true);
     await page.screenshot({ path: `${OUT}/board-phone-320.png` });
   });
+
+  test('two fingers zoom and move the board, even with a tool that places on touch', async ({ page }) => {
+    await page.goto('/meeting/e2e-sim?e2eSim=1');
+    await simulateParticipants(page, 2, { selfWindow: true });
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Whiteboard' }).click();
+    await page.getByRole('toolbar', { name: 'Whiteboard' }).getByRole('button', { name: 'Note', exact: true }).click();
+
+    // Playwright has no second finger; Chrome's touch input makes the pointer events a phone sends.
+    const box = (await page.locator('canvas[aria-label="Whiteboard"]').boundingBox())!;
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const fingers = (spread: number) => [{ x: cx - spread, y: cy, id: 1 }, { x: cx + spread, y: cy, id: 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [fingers(40)[0]] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) });
+    for (const spread of [60, 80, 100, 120]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    // The zoom figure is folded away on a phone, but still counts.
+    const zoom = page.locator('.wb__zoom');
+    await expect.poll(async () => parseInt((await zoom.textContent()) ?? '0', 10)).toBeGreaterThanOrEqual(250);
+    // The first finger of the pinch did not leave a note behind.
+    await expect(page.getByText('Empty whiteboard')).toBeVisible();
+    await expect(page.locator('.wb__edit')).toHaveCount(0);
+
+    // One finger still places a note.
+    await page.touchscreen.tap(cx, cy);
+    await expect(page.getByText('Empty whiteboard')).toBeHidden();
+  });
 });
 
 test('open notes show another participant’s edits without closing the panel', async ({ page, browser, baseURL }, testInfo) => {

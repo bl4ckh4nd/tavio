@@ -2,6 +2,17 @@
 import { WHITEBOARD_MORE_SHAPES, type WhiteboardBinding, type WhiteboardElement, type WhiteboardLine, type WhiteboardMoreShape, type WhiteboardPoint } from '../../types';
 
 export type Rect = { x: number; y: number; width: number; height: number };
+/** Where the board is drawn: a screen point is the board point times z, plus x and y. */
+export type Camera = { x: number; y: number; z: number };
+
+/** The camera after two fingers moved from one pair of screen points to another: the board point between them stays between them. */
+export const pinchCamera = (camera: Camera, from: [WhiteboardPoint, WhiteboardPoint], to: [WhiteboardPoint, WhiteboardPoint]): Camera => {
+  const spread = ([a, b]: WhiteboardPoint[]) => Math.hypot(b.x - a.x, b.y - a.y);
+  const middle = ([a, b]: WhiteboardPoint[]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const z = Math.min(Math.max(camera.z * (spread(to) / (spread(from) || 1)), 0.1), 10);
+  const was = middle(from), now = middle(to);
+  return { x: now.x - ((was.x - camera.x) / camera.z) * z, y: now.y - ((was.y - camera.y) / camera.z) * z, z };
+};
 
 const boxOfPoints = (points: WhiteboardPoint[]): Rect => {
   if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 };

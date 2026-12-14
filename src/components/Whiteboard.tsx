@@ -13,7 +13,7 @@ import { WHITEBOARD_MORE_SHAPES, WHITEBOARD_STAMPS, type WhiteboardElement, type
 import { IconButton } from './ui';
 import { BoardSvg } from './sessions/BoardThumb';
 import {
-  boundsOfAll, elementBounds, hitTest, linePath, outlinePath, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect,
+  boundsOfAll, elementBounds, hitTest, linePath, outlinePath, pinchCamera, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect,
 } from './whiteboard/geometry';
 import {
   addMindmapNode, align, bindEnd, bindingAt, boardSignature, connectNew, distribute, fromTemplate, type TemplateColumn, duplicate, followBindings, group, layoutMindmap,
@@ -40,6 +40,8 @@ const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
 };
 /** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
 const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
+/** Tools that put something on the board where the pointer goes down, rather than where a drag ends. */
+const PLACE_TOOLS: Tool[] = ['text', 'task', 'note', 'stamp', 'table', 'mindmap'];
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 const HANDLE_SIZE = 8;
@@ -199,7 +201,10 @@ type Interaction =
   | { mode: 'resize'; handle: Handle; from: WhiteboardPoint; ids: string[]; base: WhiteboardElement[]; box: Rect }
   | { mode: 'point'; index: number; id: string; base: WhiteboardElement[] }
   | { mode: 'draw'; draft: WhiteboardElement; from: WhiteboardPoint }
-  | { mode: 'erase'; path: WhiteboardPoint[]; hits: Set<string> };
+  | { mode: 'erase'; path: WhiteboardPoint[]; hits: Set<string> }
+  /** A finger down with a tool that places something: it places on lifting, unless a second finger made it a pinch. */
+  | { mode: 'tap'; at: WhiteboardPoint }
+  | { mode: 'pinch'; from: [WhiteboardPoint, WhiteboardPoint] };
 
 const DEFAULT_STYLE: Style = {
   strokeColor: '#18181b', fillColor: 'transparent', strokeWidth: 2, strokeStyle: 'solid', fillStyle: 'solid', roundness: 'round',
@@ -896,9 +901,96 @@ export const Whiteboard = ({
   };
 
   const pointerPos = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY });
+  /** Fingers on the board, in the canvas's own pixels, as the camera counts them. */
+  const touchesRef = useRef(new Map<number, WhiteboardPoint>());
+  const canvasPoint = (e: React.PointerEvent) => {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  /** Puts what the tool makes at a board point: a text, a task, a note, a stamp, a table or a mind map. */
+  const placeAt = (world: WhiteboardPoint) => {
+    if (tool === 'text') {
+      const hit = topmostAt(world);
+      startEditing(hit?.type === 'text' ? hit : null, world);
+      return;
+    }
+    if (tool === 'task') {
+      const at = snap({ x: world.x - TASK_SIZE.width / 2, y: world.y - TASK_SIZE.height / 2 });
+      const task: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'task', ...at, ...TASK_SIZE, strokeColor: 'transparent', fillColor: '#ffffff', strokeWidth: 0,
+        by: me || undefined,
+      };
+      commit([...elements, task]);
+      setSelection([task.id]);
+      setEditing({ id: task.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+      return;
+    }
+    if (tool === 'note') {
+      const size = NOTE_SIZES[noteSize];
+      const at = snap({ x: world.x - size / 2, y: world.y - size / 2 });
+      const note: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'note', ...at, width: size, height: size,
+        strokeColor: 'transparent', fillColor: noteColor, strokeWidth: 0, by: me || undefined,
+      };
+      commit([...elements, note]);
+      setSelection([note.id]);
+      setEditing({ id: note.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+      return;
+    }
+    if (tool === 'stamp') {
+      // Stamps stay in hand: one click per reaction. Tape is a strip, not a badge.
+      const id = newId();
+      const size = stampKind === 'tape' ? TAPE_SIZE : { width: STAMP_SIZE, height: STAMP_SIZE };
+      commit([...elements, {
+        id, type: 'stamp', stamp: stampKind, x: world.x - size.width / 2, y: world.y - size.height / 2, ...size,
+        by: stampKind === 'tape' ? undefined : me || undefined, on: bindingAt(elements, world, id, tolerance()),
+      }]);
+      return;
+    }
+    if (tool === 'table') {
+      const columns = 3, rows = 3;
+      const at = snap({ x: world.x - (columns * TABLE_CELL.width) / 2, y: world.y - (rows * TABLE_CELL.height) / 2 });
+      const table: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'table', ...at, width: columns * TABLE_CELL.width, height: rows * TABLE_CELL.height,
+        cells: Array.from({ length: rows }, () => Array.from({ length: columns }, () => '')),
+        strokeColor: style.strokeColor, fillColor: style.fillColor === 'transparent' ? TABLE_HEAD_FILL : style.fillColor, strokeWidth: 1.5,
+        opacity: style.opacity < 1 ? style.opacity : undefined,
+      };
+      commit([...elements, table]);
+      setTool('select');
+      startEditing(table);
+      return;
+    }
+    if (tool === 'mindmap') {
+      const at = snap({ x: world.x - MINDMAP_NODE.width / 2, y: world.y - MINDMAP_NODE.height / 2 });
+      const root: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'mindmap', ...at, ...MINDMAP_NODE, strokeColor: style.strokeColor, fillColor: '#ffffff', strokeWidth: 2,
+        by: me || undefined, opacity: style.opacity < 1 ? style.opacity : undefined,
+      };
+      commit([...elements, root]);
+      setSelection([root.id]);
+      setEditing({ id: root.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+    }
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current || e.button === 2) return;
+    if (e.pointerType === 'touch') {
+      const touches = touchesRef.current;
+      touches.set(e.pointerId, canvasPoint(e));
+      if (touches.size > 2) return;
+      if (touches.size === 2) {
+        // A second finger: the board follows both, and what the first one began is dropped unsaved.
+        previewRef.current = null;
+        interactionRef.current = { mode: 'pinch', from: [...touches.values()] as [WhiteboardPoint, WhiteboardPoint] };
+        setFrame(f => f + 1);
+        return;
+      }
+    }
     if (editing) { finishEditing(); return; }
     setExportOpen(false);
     setMoreOpen(false);
@@ -972,81 +1064,16 @@ export const Whiteboard = ({
     if (readOnly) return;
     setSelection([]);
 
-    if (tool === 'text') {
-      // Keeps the focus in the text field that opens now.
+    if (PLACE_TOOLS.includes(tool)) {
+      // Keeps the focus in the text field that opens.
       e.preventDefault();
-      const hit = topmostAt(world);
-      startEditing(hit?.type === 'text' ? hit : null, world);
+      if (e.pointerType === 'touch') interactionRef.current = { mode: 'tap', at: world };
+      else placeAt(world);
       return;
     }
     if (tool === 'eraser') {
       interactionRef.current = { mode: 'erase', path: [world], hits: new Set(touchedByPath(elements, [world], tolerance())) };
       setFrame(f => f + 1);
-      return;
-    }
-    if (tool === 'task') {
-      e.preventDefault();
-      const at = snap({ x: world.x - TASK_SIZE.width / 2, y: world.y - TASK_SIZE.height / 2 });
-      const task: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'task', ...at, ...TASK_SIZE, strokeColor: 'transparent', fillColor: '#ffffff', strokeWidth: 0,
-        by: me || undefined,
-      };
-      commit([...elements, task]);
-      setSelection([task.id]);
-      setEditing({ id: task.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
-      return;
-    }
-    if (tool === 'note') {
-      e.preventDefault();
-      const size = NOTE_SIZES[noteSize];
-      const at = snap({ x: world.x - size / 2, y: world.y - size / 2 });
-      const note: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'note', ...at, width: size, height: size,
-        strokeColor: 'transparent', fillColor: noteColor, strokeWidth: 0, by: me || undefined,
-      };
-      commit([...elements, note]);
-      setSelection([note.id]);
-      setEditing({ id: note.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
-      return;
-    }
-    if (tool === 'stamp') {
-      // Stamps stay in hand: one click per reaction. Tape is a strip, not a badge.
-      const id = newId();
-      const size = stampKind === 'tape' ? TAPE_SIZE : { width: STAMP_SIZE, height: STAMP_SIZE };
-      commit([...elements, {
-        id, type: 'stamp', stamp: stampKind, x: world.x - size.width / 2, y: world.y - size.height / 2, ...size,
-        by: stampKind === 'tape' ? undefined : me || undefined, on: bindingAt(elements, world, id, tolerance()),
-      }]);
-      return;
-    }
-    if (tool === 'table') {
-      e.preventDefault();
-      const columns = 3, rows = 3;
-      const at = snap({ x: world.x - (columns * TABLE_CELL.width) / 2, y: world.y - (rows * TABLE_CELL.height) / 2 });
-      const table: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'table', ...at, width: columns * TABLE_CELL.width, height: rows * TABLE_CELL.height,
-        cells: Array.from({ length: rows }, () => Array.from({ length: columns }, () => '')),
-        strokeColor: style.strokeColor, fillColor: style.fillColor === 'transparent' ? TABLE_HEAD_FILL : style.fillColor, strokeWidth: 1.5,
-        opacity: style.opacity < 1 ? style.opacity : undefined,
-      };
-      commit([...elements, table]);
-      setTool('select');
-      startEditing(table);
-      return;
-    }
-    if (tool === 'mindmap') {
-      e.preventDefault();
-      const at = snap({ x: world.x - MINDMAP_NODE.width / 2, y: world.y - MINDMAP_NODE.height / 2 });
-      const root: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'mindmap', ...at, ...MINDMAP_NODE, strokeColor: style.strokeColor, fillColor: '#ffffff', strokeWidth: 2,
-        by: me || undefined, opacity: style.opacity < 1 ? style.opacity : undefined,
-      };
-      commit([...elements, root]);
-      setSelection([root.id]);
-      setEditing({ id: root.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
       return;
     }
 
@@ -1090,6 +1117,16 @@ export const Whiteboard = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const touches = touchesRef.current;
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, canvasPoint(e));
+    const pinch = interactionRef.current;
+    if (pinch.mode === 'pinch') {
+      if (touches.size !== 2) return;
+      const to = [...touches.values()] as [WhiteboardPoint, WhiteboardPoint];
+      setCamera(prev => pinchCamera(prev, pinch.from, to));
+      interactionRef.current = { mode: 'pinch', from: to };
+      return;
+    }
     const screen = pointerPos(e);
     const world = screenToWorld(screen.x, screen.y);
     const action = interactionRef.current;
@@ -1169,7 +1206,8 @@ export const Whiteboard = ({
     setFrame(f => f + 1);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    touchesRef.current.delete(e.pointerId);
     const action = interactionRef.current;
     interactionRef.current = { mode: 'none' };
     setSettled(n => n + 1);
@@ -1243,6 +1281,9 @@ export const Whiteboard = ({
       }
       case 'erase':
         deleteIds([...action.hits]);
+        break;
+      case 'tap':
+        placeAt(action.at);
         break;
     }
     setFrame(f => f + 1);

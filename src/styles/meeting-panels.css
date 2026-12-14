@@ -27,6 +27,42 @@
   .wb__props.is-closed { display: none; }
   .wb__props-toggle { display: contents; }
 }
+/* A phone-sized board, upright or sideways: the tools used most on one row, the others folded under More tools as a list with their names */
+.wb__more-toggle, .wb__more-break, .wb__tool-name { display: none; }
+@container (max-width: 600px) {
+  .wb > .wb__tools { max-width: calc(100% - var(--space-xs)); padding-inline: var(--space-2xs); }
+  .wb__tools .wb__extra, .wb__props-toggle > :disabled { display: none; }
+  .wb__more-toggle { display: contents; }
+  .wb__more-toggle > *, .wb__tools > .wb__close { order: 1; }
+  .wb > .wb__tools.is-more { z-index: 4; width: min(100% - var(--space-md), 560px); max-height: calc(100% - 2 * var(--space-sm) - var(--control-work-s) - var(--space-xs)); overflow-y: auto; }
+  .wb__tools.is-more .wb__more-break { display: block; flex-basis: 100%; order: 2; }
+  .wb__tools.is-more .wb__extra { display: flex; flex: 1 1 calc(50% - var(--space-3xs)); flex-wrap: wrap; order: 2; min-width: 0; }
+  .wb__tools.is-more .wb__extra .icon-btn, .wb__tools.is-more button.wb__extra { justify-content: flex-start; gap: var(--space-xs); width: 100%; min-width: 0; padding-inline: var(--space-xs); }
+  .wb__tools.is-more .wb__extra .wb__tool-name { display: block; min-width: 0; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+  .wb__tools.is-more .wb__extra > .menu { position: static; width: 100%; transform: none; box-shadow: none; }
+  .wb__tools.is-more .wb__zoom { align-items: center; color: var(--color-ink-2); }
+  .wb__tools.is-more .wb__zoom .wb__tool-name { font-family: var(--font-body); }
+}
+@media (max-width: 60rem) and (max-height: 30rem) {
+  .wb > .wb__tools { max-width: calc(100% - var(--space-xs)); padding-inline: var(--space-2xs); }
+  .wb__tools .wb__extra, .wb__props-toggle > :disabled { display: none; }
+  .wb__more-toggle { display: contents; }
+  .wb__more-toggle > *, .wb__tools > .wb__close { order: 1; }
+  .wb > .wb__tools.is-more { z-index: 4; width: min(100% - var(--space-md), 560px); max-height: calc(100% - 2 * var(--space-sm) - var(--control-work-s) - var(--space-xs)); overflow-y: auto; }
+  .wb__tools.is-more .wb__more-break { display: block; flex-basis: 100%; order: 2; }
+  .wb__tools.is-more .wb__extra { display: flex; flex: 1 1 calc(50% - var(--space-3xs)); flex-wrap: wrap; order: 2; min-width: 0; }
+  .wb__tools.is-more .wb__extra .icon-btn, .wb__tools.is-more button.wb__extra { justify-content: flex-start; gap: var(--space-xs); width: 100%; min-width: 0; padding-inline: var(--space-xs); }
+  .wb__tools.is-more .wb__extra .wb__tool-name { display: block; min-width: 0; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+  .wb__tools.is-more .wb__extra > .menu { position: static; width: 100%; transform: none; box-shadow: none; }
+  .wb__tools.is-more .wb__zoom { align-items: center; color: var(--color-ink-2); }
+  .wb__tools.is-more .wb__zoom .wb__tool-name { font-family: var(--font-body); }
+}
+/* The smallest phones have room for six tools in the row: Style goes into the list */
+@container (max-width: 340px) {
+  .wb__tools .wb__style { display: none; }
+  .wb__tools.is-more .wb__style:not(:disabled) { display: flex; flex: 1 1 calc(50% - var(--space-3xs)); order: 2; justify-content: flex-start; gap: var(--space-xs); min-width: 0; padding-inline: var(--space-xs); }
+  .wb__tools.is-more .wb__style .wb__tool-name { display: block; min-width: 0; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+}
 /* Writing on the board: the text sits where it will be drawn, in the board's own type. */
 .wb__edit { position: absolute; z-index: 3; margin: 0; padding: 0; border: 0; outline: 1px dashed var(--color-muted); outline-offset: 2px; background: transparent; color: var(--ink-black); resize: none; overflow: hidden; white-space: pre; }
 .wb__export { position: relative; display: inline-flex; }
@@ -54,6 +90,7 @@
 @media (pointer: coarse) {
   .wb__acts .icon-btn { width: var(--hit-target); height: var(--hit-target); }
   .wb__tools .icon-btn { width: var(--hit-target); height: var(--hit-target); }
+  .wb__zoom { height: var(--hit-target); }
   .wb__size, .wb__stamp { min-width: var(--hit-target); height: var(--hit-target); }
   .wb__stamps { grid-template-columns: repeat(4, var(--hit-target)); }
 }

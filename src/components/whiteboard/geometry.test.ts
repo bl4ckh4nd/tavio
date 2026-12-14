@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WHITEBOARD_MORE_SHAPES, type WhiteboardElement } from '../../types';
-import { elementBounds, hitTest, linePath, moveElement, outlinePath, resizeElement, touchedByPath } from './geometry';
+import { elementBounds, hitTest, linePath, moveElement, outlinePath, pinchCamera, resizeElement, touchedByPath } from './geometry';
 
 const rect = (over: Partial<Extract<WhiteboardElement, { type: 'shape' }>> = {}): WhiteboardElement => ({
   id: 'r', type: 'shape', shapeType: 'rectangle', x: 0, y: 0, width: 100, height: 50,
@@ -107,5 +107,16 @@ describe('whiteboard geometry', () => {
   it('hits a task card, a table and a mind map node anywhere in their box, corners included', () => {
     for (const shapeType of ['task', 'table', 'mindmap'] as const) expect(hitTest(rect({ shapeType }), { x: 2, y: 2 }, 0)).toBe(true);
     expect(hitTest(rect({ shapeType: 'diamond' }), { x: 2, y: 2 }, 0)).toBe(false);
+  });
+
+  it('follows two fingers: spreading them zooms around their middle, moving them together pans', () => {
+    // The board point between the fingers stays between them.
+    expect(pinchCamera({ x: 0, y: 0, z: 1 }, [{ x: 100, y: 100 }, { x: 200, y: 100 }], [{ x: 50, y: 100 }, { x: 250, y: 100 }]))
+      .toEqual({ x: -150, y: -100, z: 2 });
+    expect(pinchCamera({ x: 30, y: -40, z: 1.5 }, [{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 10, y: 20 }, { x: 110, y: 20 }]))
+      .toEqual({ x: 40, y: -20, z: 1.5 });
+    // Zoom stays between 10 % and 1000 %, like the buttons and the wheel.
+    expect(pinchCamera({ x: 0, y: 0, z: 8 }, [{ x: 0, y: 0 }, { x: 10, y: 0 }], [{ x: 0, y: 0 }, { x: 100, y: 0 }]).z).toBe(10);
+    expect(pinchCamera({ x: 0, y: 0, z: 0.2 }, [{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 0, y: 0 }, { x: 10, y: 0 }]).z).toBe(0.1);
   });
 });

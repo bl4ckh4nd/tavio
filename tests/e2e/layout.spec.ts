@@ -375,6 +375,116 @@ test.describe('Meeting layout', () => {
   // Active-speaker E2E coverage is skipped: simulated tracks do not emit speaking events.
 });
 
+test.describe('Whiteboard on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('keeps the board’s tools on one row and names the folded ones', async ({ page }) => {
+    await page.goto('/meeting/e2e-sim?e2eSim=1');
+    await simulateParticipants(page, 2, { selfWindow: true });
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Whiteboard' }).click();
+
+    const tools = page.getByRole('toolbar', { name: 'Whiteboard' });
+    const oneRow = () => tools.evaluate((bar) => {
+      const shown = [...bar.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width > 0);
+      return new Set(shown.map((b) => Math.round(b.getBoundingClientRect().top))).size === 1;
+    });
+    for (const name of ['Undo', 'Select', 'Pen', 'Note', 'More tools', 'Close']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(tools.getByRole('button', { name: 'Rectangle', exact: true })).toBeHidden();
+    expect(await oneRow()).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone.png` });
+
+    // The folded tools open as a list with their names; picking one folds it again and marks More tools.
+    await tools.getByRole('button', { name: 'More tools' }).click();
+    const rectangle = tools.getByRole('button', { name: 'Rectangle', exact: true });
+    await expect(rectangle).toBeVisible();
+    await expect(rectangle).toContainText('Rectangle');
+    await expect.poll(() => page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(tools.getByRole('button', { name: 'Zoom to fit' })).toBeVisible();
+    await page.screenshot({ path: `${OUT}/board-phone-more.png` });
+    // The keyboard goes from More tools to Close and then down the list; a pick takes the focus back to More tools.
+    await tools.getByRole('button', { name: 'More tools' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(tools.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(tools.getByRole('button', { name: 'Pan', exact: true })).toBeFocused();
+    for (const name of ['Marker', 'Task', 'Rectangle']) {
+      await page.keyboard.press('Tab');
+      await expect(tools.getByRole('button', { name, exact: true })).toBeFocused();
+    }
+    await page.keyboard.press('Enter');
+    await expect(rectangle).toBeHidden();
+    await expect(tools.getByRole('button', { name: 'More tools' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(tools.getByRole('button', { name: 'More tools' })).toBeFocused();
+
+    // While drawing, the style card waits for the Style button instead of covering half the board.
+    await tools.getByRole('button', { name: 'Pen', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeHidden();
+    await tools.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeVisible();
+    expect(await oneRow()).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone-style.png` });
+
+    // The smallest phones keep one row too; Style moves into the list there.
+    await page.setViewportSize({ width: 342, height: 640 });
+    await expect.poll(oneRow).toBe(true);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect.poll(oneRow).toBe(true);
+    await tools.getByRole('button', { name: 'More tools' }).click();
+    // In the list, Style also comes after More tools for the keyboard.
+    const more = await tools.getByRole('button', { name: 'More tools' }).elementHandle();
+    expect(await tools.getByRole('button', { name: 'Style', exact: true }).evaluate((style, toggle) => Boolean(toggle!.compareDocumentPosition(style) & Node.DOCUMENT_POSITION_FOLLOWING), more)).toBe(true);
+    await tools.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeHidden();
+    await page.screenshot({ path: `${OUT}/board-phone-320.png` });
+  });
+
+  test('two fingers zoom and move the board, even with a tool that places on touch', async ({ page }) => {
+    await page.goto('/meeting/e2e-sim?e2eSim=1');
+    await simulateParticipants(page, 2, { selfWindow: true });
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Whiteboard' }).click();
+    await page.getByRole('toolbar', { name: 'Whiteboard' }).getByRole('button', { name: 'Note', exact: true }).click();
+
+    // Playwright has no second finger; Chrome's touch input makes the pointer events a phone sends.
+    const box = (await page.locator('canvas[aria-label="Whiteboard"]').boundingBox())!;
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const fingers = (spread: number) => [{ x: cx - spread, y: cy, id: 1 }, { x: cx + spread, y: cy, id: 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [fingers(40)[0]] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) });
+    for (const spread of [60, 80, 100, 120]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(spread) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    // The zoom figure is folded away on a phone, but still counts.
+    const zoom = page.locator('.wb__zoom');
+    await expect.poll(async () => parseInt((await zoom.textContent()) ?? '0', 10)).toBeGreaterThanOrEqual(250);
+    // The first finger of the pinch did not leave a note behind.
+    await expect(page.getByText('Empty whiteboard')).toBeVisible();
+    await expect(page.locator('.wb__edit')).toHaveCount(0);
+
+    // One finger still places a note.
+    await page.touchscreen.tap(cx, cy);
+    await expect(page.getByText('Empty whiteboard')).toBeHidden();
+    await expect(page.locator('.wb__edit')).toBeFocused();
+    await page.keyboard.type('Plan');
+    await page.keyboard.press('Escape');
+
+    // Two fingers moved together move the board with them: the selected note's bar follows.
+    const noteBar = page.getByRole('toolbar', { name: 'Note' });
+    const before = (await noteBar.boundingBox())!;
+    const pair = (dx: number, dy: number) => [{ x: cx - 20 + dx, y: cy + dy, id: 3 }, { x: cx + 20 + dx, y: cy + dy, id: 4 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pair(0, 0)[0]] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(0, 0) });
+    for (const step of [1, 2, 3]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(20 * step, 15 * step) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(async () => {
+      const after = (await noteBar.boundingBox())!;
+      return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
+    }).toEqual([60, 45]);
+  });
+});
+
 test('open notes show another participant’s edits without closing the panel', async ({ page, browser, baseURL }, testInfo) => {
   test.setTimeout(90_000);
   const openNotes = async (client: Page) => {

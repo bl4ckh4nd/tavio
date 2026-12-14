@@ -1,18 +1,19 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {
   PenTool, Eraser, Trash2, Download, Plus, MousePointer2, ZoomIn, ZoomOut, Hand, X,
   Square, Circle, Diamond, MoveUpRight, Minus, Type, Undo, Redo, Grid3x3, SlidersHorizontal,
-  StickyNote, Frame, Stamp, CornerDownRight, LayoutPanelTop, FileCode, Shapes, LayoutTemplate, SquareCheck, Highlighter, Table2, Network,
+  StickyNote, Frame, Stamp, CornerDownRight, LayoutPanelTop, FileCode, Shapes, LayoutTemplate, SquareCheck, Highlighter, Table2, Network, Ellipsis,
+  type LucideIcon,
 } from 'lucide-react';
 import { WHITEBOARD_MORE_SHAPES, WHITEBOARD_STAMPS, type WhiteboardElement, type WhiteboardHtml, type WhiteboardMoreShape, type WhiteboardPoint, type WhiteboardStampKind } from '../types';
 import { IconButton } from './ui';
 import { BoardSvg } from './sessions/BoardThumb';
 import {
-  boundsOfAll, elementBounds, hitTest, linePath, outlinePath, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect,
+  boundsOfAll, elementBounds, hitTest, clampZoom, linePath, outlinePath, pinchCamera, rectsTouch, resizeElement, SECTION_TAB_HEIGHT, SECTION_TAB_MAX_WIDTH, tableCellAt, tableCellBox, touchedByPath, type Rect, zoomAround,
 } from './whiteboard/geometry';
 import {
   addMindmapNode, align, bindEnd, bindingAt, boardSignature, connectNew, distribute, fromTemplate, type TemplateColumn, duplicate, followBindings, group, layoutMindmap,
@@ -32,6 +33,29 @@ import {
 
 type Tool = 'select' | 'hand' | 'pen' | 'marker' | 'note' | 'task' | 'rectangle' | 'diamond' | 'circle' | 'shape' | 'section' | 'arrow' | 'connector' | 'line' | 'text'
   | 'stamp' | 'table' | 'mindmap' | 'eraser';
+const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
+  select: MousePointer2, hand: Hand, pen: PenTool, marker: Highlighter, note: StickyNote, task: SquareCheck,
+  rectangle: Square, diamond: Diamond, circle: Circle, section: Frame, arrow: MoveUpRight, connector: CornerDownRight,
+  line: Minus, text: Type, table: Table2, mindmap: Network, eraser: Eraser,
+};
+/** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
+const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
+/**
+ * How far the toolbar folds, with the same limits as meeting-panels.css: up to 600 px wide, and on a phone held
+ * sideways, into one row and a list (`row`); up to 340 px also Style goes into the list (`tiny`).
+ */
+type Fold = 'none' | 'row' | 'tiny';
+const foldOf = (board: HTMLElement | null): Fold => {
+  const width = board?.clientWidth ?? Infinity;
+  if (width <= 340) return 'tiny';
+  return width <= 600 || window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches ? 'row' : 'none';
+};
+/** Tools that put something on the board where the pointer goes down, rather than where a drag ends. */
+/** In the list of folded tools a menu opens in the list, maybe below what is in view. Stable, so it runs once per opening. */
+const intoList = (menu: HTMLElement | null) => {
+  if (menu?.closest('.is-more')) menu.scrollIntoView({ block: 'nearest' });
+};
+const PLACE_TOOLS: Tool[] = ['text', 'task', 'note', 'stamp', 'table', 'mindmap'];
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 const HANDLE_SIZE = 8;
@@ -121,10 +145,14 @@ const ToolbarButton: React.FC<{
   active?: boolean;
   disabled?: boolean;
   shortcut?: string;
+  expanded?: boolean;
+  className?: string;
   children: React.ReactNode;
-}> = ({ label, onClick, active, disabled, shortcut, children }) => (
-  <IconButton label={label} onClick={onClick} disabled={disabled} isOn={active} aria-pressed={active} aria-keyshortcuts={shortcut}>
+}> = ({ label, onClick, active, disabled, shortcut, expanded, className, children }) => (
+  <IconButton label={label} onClick={onClick} disabled={disabled} isOn={active} aria-pressed={active} aria-keyshortcuts={shortcut} aria-expanded={expanded} className={className}>
     {children}
+    {/* Shown where the tool is folded into a list; the label names the button everywhere. */}
+    <span className="wb__tool-name" aria-hidden="true">{label}</span>
   </IconButton>
 );
 
@@ -187,7 +215,10 @@ type Interaction =
   | { mode: 'resize'; handle: Handle; from: WhiteboardPoint; ids: string[]; base: WhiteboardElement[]; box: Rect }
   | { mode: 'point'; index: number; id: string; base: WhiteboardElement[] }
   | { mode: 'draw'; draft: WhiteboardElement; from: WhiteboardPoint }
-  | { mode: 'erase'; path: WhiteboardPoint[]; hits: Set<string> };
+  | { mode: 'erase'; path: WhiteboardPoint[]; hits: Set<string> }
+  /** A finger down with a tool that places something: it places on lifting, unless a second finger made it a pinch. */
+  | { mode: 'tap'; at: WhiteboardPoint }
+  | { mode: 'pinch'; from: [WhiteboardPoint, WhiteboardPoint] };
 
 const DEFAULT_STYLE: Style = {
   strokeColor: '#18181b', fillColor: 'transparent', strokeWidth: 2, strokeStyle: 'solid', fillStyle: 'solid', roundness: 'round',
@@ -261,7 +292,32 @@ export const Whiteboard = ({
   const [grid, setGrid] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
   // On a narrow board the style card can be put away; it starts out open, so its controls are there when they are needed.
+  // On a phone the card would cover half the board, so it waits for the Style button there.
   const [panelOpen, setPanelOpen] = useState(true);
+  // Where the toolbar folds, the row's tools come first in the tab order, and the style card, which would cover the
+  // board, waits for Style.
+  const [fold, setFold] = useState<Fold>('none');
+  const compact = fold !== 'none';
+  useLayoutEffect(() => {
+    const folded = foldOf(containerRef.current);
+    setFold(folded);
+    if (folded !== 'none') setPanelOpen(false);
+  }, []);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => setMoreOpen(false), [tool]);
+  const moreRef = useRef<HTMLSpanElement>(null);
+  /** The list was closed by pressing the board: the focus stays where that put it. */
+  const closedByBoard = useRef(false);
+  const wasMore = useRef(false);
+  useEffect(() => {
+    const closed = wasMore.current && !moreOpen;
+    wasMore.current = moreOpen;
+    if (!closed || closedByBoard.current) { closedByBoard.current = false; return; }
+    // A pick in the list hides or removes what had the focus: it goes back to the button that opened the list.
+    const focused = document.activeElement;
+    const lost = focused === document.body || (focused instanceof HTMLElement && toolsRef.current?.contains(focused) && focused.offsetParent === null);
+    if (lost) moreRef.current?.querySelector('button')?.focus();
+  }, [moreOpen]);
   const toolsRef = useRef<HTMLDivElement>(null);
   /** Below the toolbar, which wraps onto more rows on a narrow board. */
   const [panelTop, setPanelTop] = useState<number | undefined>(undefined);
@@ -845,6 +901,7 @@ export const Whiteboard = ({
     // The sheet also changes size when a panel opens beside it, without any window resize.
     const observer = new ResizeObserver(() => {
       handleResize();
+      setFold(foldOf(containerRef.current));
       const tools = toolsRef.current;
       if (tools) setPanelTop(tools.offsetTop + tools.offsetHeight + 8);
     });
@@ -881,11 +938,134 @@ export const Whiteboard = ({
   };
 
   const pointerPos = (e: React.PointerEvent) => ({ x: e.clientX, y: e.clientY });
+  /** Fingers on the board, in the canvas's own pixels, as the camera counts them. */
+  const touchesRef = useRef(new Map<number, WhiteboardPoint>());
+  const canvasPoint = (e: React.PointerEvent) => {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  /**
+   * In Select, what a tap does before any drag: the tick box of a task card ticks it off or opens it again, and a plus
+   * beside the selected shape grows a new one. Changes the board only with `act`; says whether the tap hits either.
+   */
+  const selectTap = (world: WhiteboardPoint, act: boolean) => {
+    const ticked = readOnly ? undefined : topmostAt(world);
+    if (ticked && isTask(ticked) && !ticked.locked) {
+      const b = elementBounds(ticked);
+      const inBox = (v: number, from: number) => v >= from - 4 && v <= from + TASK_BOX.size + 4;
+      if (inBox(world.x, b.x + TASK_BOX.x) && inBox(world.y, b.y + TASK_BOX.y)) {
+        if (act) commit(elements.map(el => (el.id === ticked.id ? { ...ticked, done: !ticked.done || undefined } : el)));
+        return true;
+      }
+    }
+    const owner = plusOwner();
+    const plus = owner && plusesOf(owner).find(q => Math.hypot(q.x - world.x, q.y - world.y) <= (PLUS_RADIUS + 3) / camera.z);
+    if (!owner || !plus) return false;
+    if (act) {
+      const made = connectNew(elements, owner.id, plus.side);
+      const [shapeId] = made.added;
+      const next = isNote(owner) ? made.elements.map(el => (el.id === shapeId ? { ...el, by: me || undefined } : el)) : made.elements;
+      commit(next);
+      const b = elementBounds(next.find(el => el.id === shapeId)!);
+      setSelection([shapeId]);
+      setEditing({ id: shapeId, kind: 'shape', x: b.x, y: b.y, value: '' });
+    }
+    return true;
+  };
+
+  /** What a tap does where it lands: in Select a tick box or a plus, otherwise what the tool makes (a text, task, note, stamp, table or mind map). */
+  const tapAt = (world: WhiteboardPoint) => {
+    if (tool === 'select') {
+      selectTap(world, true);
+      return;
+    }
+    if (tool === 'text') {
+      const hit = topmostAt(world);
+      startEditing(hit?.type === 'text' ? hit : null, world);
+      return;
+    }
+    if (tool === 'task') {
+      const at = snap({ x: world.x - TASK_SIZE.width / 2, y: world.y - TASK_SIZE.height / 2 });
+      const task: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'task', ...at, ...TASK_SIZE, strokeColor: 'transparent', fillColor: '#ffffff', strokeWidth: 0,
+        by: me || undefined,
+      };
+      commit([...elements, task]);
+      setSelection([task.id]);
+      setEditing({ id: task.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+      return;
+    }
+    if (tool === 'note') {
+      const size = NOTE_SIZES[noteSize];
+      const at = snap({ x: world.x - size / 2, y: world.y - size / 2 });
+      const note: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'note', ...at, width: size, height: size,
+        strokeColor: 'transparent', fillColor: noteColor, strokeWidth: 0, by: me || undefined,
+      };
+      commit([...elements, note]);
+      setSelection([note.id]);
+      setEditing({ id: note.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+      return;
+    }
+    if (tool === 'stamp') {
+      // Stamps stay in hand: one click per reaction. Tape is a strip, not a badge.
+      const id = newId();
+      const size = stampKind === 'tape' ? TAPE_SIZE : { width: STAMP_SIZE, height: STAMP_SIZE };
+      commit([...elements, {
+        id, type: 'stamp', stamp: stampKind, x: world.x - size.width / 2, y: world.y - size.height / 2, ...size,
+        by: stampKind === 'tape' ? undefined : me || undefined, on: bindingAt(elements, world, id, tolerance()),
+      }]);
+      return;
+    }
+    if (tool === 'table') {
+      const columns = 3, rows = 3;
+      const at = snap({ x: world.x - (columns * TABLE_CELL.width) / 2, y: world.y - (rows * TABLE_CELL.height) / 2 });
+      const table: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'table', ...at, width: columns * TABLE_CELL.width, height: rows * TABLE_CELL.height,
+        cells: Array.from({ length: rows }, () => Array.from({ length: columns }, () => '')),
+        strokeColor: style.strokeColor, fillColor: style.fillColor === 'transparent' ? TABLE_HEAD_FILL : style.fillColor, strokeWidth: 1.5,
+        opacity: style.opacity < 1 ? style.opacity : undefined,
+      };
+      commit([...elements, table]);
+      setTool('select');
+      startEditing(table);
+      return;
+    }
+    if (tool === 'mindmap') {
+      const at = snap({ x: world.x - MINDMAP_NODE.width / 2, y: world.y - MINDMAP_NODE.height / 2 });
+      const root: WhiteboardElement = {
+        id: newId(), type: 'shape', shapeType: 'mindmap', ...at, ...MINDMAP_NODE, strokeColor: style.strokeColor, fillColor: '#ffffff', strokeWidth: 2,
+        by: me || undefined, opacity: style.opacity < 1 ? style.opacity : undefined,
+      };
+      commit([...elements, root]);
+      setSelection([root.id]);
+      setEditing({ id: root.id, kind: 'shape', x: at.x, y: at.y, value: '' });
+      setTool('select');
+    }
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current || e.button === 2) return;
+    if (e.pointerType === 'touch') {
+      const touches = touchesRef.current;
+      // A third finger is not followed; the pinch stays with the first two.
+      if (touches.size === 2) return;
+      touches.set(e.pointerId, canvasPoint(e));
+      if (touches.size === 2) {
+        // A second finger: the board follows both, and what the first one began is dropped unsaved.
+        previewRef.current = null;
+        interactionRef.current = { mode: 'pinch', from: [...touches.values()] as [WhiteboardPoint, WhiteboardPoint] };
+        setFrame(f => f + 1);
+        return;
+      }
+    }
     if (editing) { finishEditing(); return; }
     setExportOpen(false);
+    closedByBoard.current = moreOpen;
+    setMoreOpen(false);
     setActivePage(null);
     canvasRef.current.setPointerCapture(e.pointerId);
     const screen = pointerPos(e);
@@ -897,29 +1077,11 @@ export const Whiteboard = ({
     }
 
     if (tool === 'select') {
-      // The tick box of a task card ticks it off, or opens it again.
-      const ticked = readOnly ? undefined : topmostAt(world);
-      if (ticked && isTask(ticked) && !ticked.locked) {
-        const b = elementBounds(ticked);
-        const inBox = (v: number, from: number) => v >= from - 4 && v <= from + TASK_BOX.size + 4;
-        if (inBox(world.x, b.x + TASK_BOX.x) && inBox(world.y, b.y + TASK_BOX.y)) {
-          e.preventDefault();
-          commit(elements.map(el => (el.id === ticked.id ? { ...ticked, done: !ticked.done || undefined } : el)));
-          return;
-        }
-      }
-      const owner = plusOwner();
-      const plus = owner && plusesOf(owner).find(q => Math.hypot(q.x - world.x, q.y - world.y) <= (PLUS_RADIUS + 3) / camera.z);
-      if (owner && plus) {
-        // Keeps the focus in the text field of the new shape.
+      if (selectTap(world, false)) {
+        // Keeps the focus in the text field of a new shape. A finger acts on lifting, unless it became a pinch.
         e.preventDefault();
-        const made = connectNew(elements, owner.id, plus.side);
-        const [shapeId] = made.added;
-        const next = isNote(owner) ? made.elements.map(el => (el.id === shapeId ? { ...el, by: me || undefined } : el)) : made.elements;
-        commit(next);
-        const b = elementBounds(next.find(el => el.id === shapeId)!);
-        setSelection([shapeId]);
-        setEditing({ id: shapeId, kind: 'shape', x: b.x, y: b.y, value: '' });
+        if (e.pointerType === 'touch') interactionRef.current = { mode: 'tap', at: world };
+        else selectTap(world, true);
         return;
       }
       const handle = handleAt(world);
@@ -956,81 +1118,16 @@ export const Whiteboard = ({
     if (readOnly) return;
     setSelection([]);
 
-    if (tool === 'text') {
-      // Keeps the focus in the text field that opens now.
+    if (PLACE_TOOLS.includes(tool)) {
+      // Keeps the focus in the text field that opens.
       e.preventDefault();
-      const hit = topmostAt(world);
-      startEditing(hit?.type === 'text' ? hit : null, world);
+      if (e.pointerType === 'touch') interactionRef.current = { mode: 'tap', at: world };
+      else tapAt(world);
       return;
     }
     if (tool === 'eraser') {
       interactionRef.current = { mode: 'erase', path: [world], hits: new Set(touchedByPath(elements, [world], tolerance())) };
       setFrame(f => f + 1);
-      return;
-    }
-    if (tool === 'task') {
-      e.preventDefault();
-      const at = snap({ x: world.x - TASK_SIZE.width / 2, y: world.y - TASK_SIZE.height / 2 });
-      const task: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'task', ...at, ...TASK_SIZE, strokeColor: 'transparent', fillColor: '#ffffff', strokeWidth: 0,
-        by: me || undefined,
-      };
-      commit([...elements, task]);
-      setSelection([task.id]);
-      setEditing({ id: task.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
-      return;
-    }
-    if (tool === 'note') {
-      e.preventDefault();
-      const size = NOTE_SIZES[noteSize];
-      const at = snap({ x: world.x - size / 2, y: world.y - size / 2 });
-      const note: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'note', ...at, width: size, height: size,
-        strokeColor: 'transparent', fillColor: noteColor, strokeWidth: 0, by: me || undefined,
-      };
-      commit([...elements, note]);
-      setSelection([note.id]);
-      setEditing({ id: note.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
-      return;
-    }
-    if (tool === 'stamp') {
-      // Stamps stay in hand: one click per reaction. Tape is a strip, not a badge.
-      const id = newId();
-      const size = stampKind === 'tape' ? TAPE_SIZE : { width: STAMP_SIZE, height: STAMP_SIZE };
-      commit([...elements, {
-        id, type: 'stamp', stamp: stampKind, x: world.x - size.width / 2, y: world.y - size.height / 2, ...size,
-        by: stampKind === 'tape' ? undefined : me || undefined, on: bindingAt(elements, world, id, tolerance()),
-      }]);
-      return;
-    }
-    if (tool === 'table') {
-      e.preventDefault();
-      const columns = 3, rows = 3;
-      const at = snap({ x: world.x - (columns * TABLE_CELL.width) / 2, y: world.y - (rows * TABLE_CELL.height) / 2 });
-      const table: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'table', ...at, width: columns * TABLE_CELL.width, height: rows * TABLE_CELL.height,
-        cells: Array.from({ length: rows }, () => Array.from({ length: columns }, () => '')),
-        strokeColor: style.strokeColor, fillColor: style.fillColor === 'transparent' ? TABLE_HEAD_FILL : style.fillColor, strokeWidth: 1.5,
-        opacity: style.opacity < 1 ? style.opacity : undefined,
-      };
-      commit([...elements, table]);
-      setTool('select');
-      startEditing(table);
-      return;
-    }
-    if (tool === 'mindmap') {
-      e.preventDefault();
-      const at = snap({ x: world.x - MINDMAP_NODE.width / 2, y: world.y - MINDMAP_NODE.height / 2 });
-      const root: WhiteboardElement = {
-        id: newId(), type: 'shape', shapeType: 'mindmap', ...at, ...MINDMAP_NODE, strokeColor: style.strokeColor, fillColor: '#ffffff', strokeWidth: 2,
-        by: me || undefined, opacity: style.opacity < 1 ? style.opacity : undefined,
-      };
-      commit([...elements, root]);
-      setSelection([root.id]);
-      setEditing({ id: root.id, kind: 'shape', x: at.x, y: at.y, value: '' });
-      setTool('select');
       return;
     }
 
@@ -1074,6 +1171,20 @@ export const Whiteboard = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const touches = touchesRef.current;
+    // A finger beyond the first two is not followed.
+    if (e.pointerType === 'touch') {
+      if (!touches.has(e.pointerId)) return;
+      touches.set(e.pointerId, canvasPoint(e));
+    }
+    const pinch = interactionRef.current;
+    if (pinch.mode === 'pinch') {
+      if (touches.size !== 2) return;
+      const to = [...touches.values()] as [WhiteboardPoint, WhiteboardPoint];
+      setCamera(prev => pinchCamera(prev, pinch.from, to));
+      interactionRef.current = { mode: 'pinch', from: to };
+      return;
+    }
     const screen = pointerPos(e);
     const world = screenToWorld(screen.x, screen.y);
     const action = interactionRef.current;
@@ -1153,7 +1264,8 @@ export const Whiteboard = ({
     setFrame(f => f + 1);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!touchesRef.current.delete(e.pointerId) && e.pointerType === 'touch') return;
     const action = interactionRef.current;
     interactionRef.current = { mode: 'none' };
     setSettled(n => n + 1);
@@ -1228,6 +1340,9 @@ export const Whiteboard = ({
       case 'erase':
         deleteIds([...action.hits]);
         break;
+      case 'tap':
+        tapAt(action.at);
+        break;
     }
     setFrame(f => f + 1);
   };
@@ -1263,10 +1378,7 @@ export const Whiteboard = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const cx = at?.x ?? canvas.width / 2, cy = at?.y ?? canvas.height / 2;
-    setCamera(prev => {
-      const next = Math.min(Math.max(z, 0.1), 10);
-      return { x: cx - ((cx - prev.x) / prev.z) * next, y: cy - ((cy - prev.y) / prev.z) * next, z: next };
-    });
+    setCamera(prev => zoomAround(prev, z, { x: cx, y: cy }));
   };
   const zoomIn = () => zoomTo(camera.z * 1.2);
   const zoomOut = () => zoomTo(camera.z / 1.2);
@@ -1276,7 +1388,7 @@ export const Whiteboard = ({
   const centerOn = (box: Rect, z: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const next = Math.min(Math.max(z, 0.1), 10);
+    const next = clampZoom(z);
     setCamera({ x: canvas.width / 2 - (box.x + box.width / 2) * next, y: (canvas.height + TOOLBAR_SPACE) / 2 - (box.y + box.height / 2) * next, z: next });
   };
   const fitZoom = (box: Rect) => {
@@ -1366,6 +1478,7 @@ export const Whiteboard = ({
         setShapesOpen(false);
         setTemplatesOpen(false);
         setSectionsOpen(false);
+        setMoreOpen(false);
         setTool(prev => (prev === 'stamp' ? 'select' : prev));
       } else if (e.key === '/' && !mod && onCursorRef.current && lastPointerRef.current) {
         e.preventDefault();
@@ -1562,6 +1675,7 @@ export const Whiteboard = ({
   };
   const downloadPng = () => {
     setExportOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     const items = exported();
     const box = boundsOfAll(items);
@@ -1581,6 +1695,7 @@ export const Whiteboard = ({
   };
   const downloadSvg = () => {
     setExportOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     if (!canvas || !boundsOfAll(exported())) return;
     const { board, ink, font } = paintFor(canvas);
@@ -1749,6 +1864,7 @@ export const Whiteboard = ({
   ];
   const placeTemplate = (template: typeof templates[number]) => {
     setTemplatesOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -1773,9 +1889,25 @@ export const Whiteboard = ({
     commit(followBindings(elements.map(el => (el.id === selectedTable.id ? resizeTable(selectedTable, change) : el))));
   };
   const tableSize = selectedTable?.cells ? { rows: selectedTable.cells.length, columns: selectedTable.cells[0].length } : null;
-  const toolButton = (value: Tool, label: string, icon: React.ReactNode, key: string) => (
-    <ToolbarButton label={label} onClick={() => { setTool(value); setSelection([]); }} active={tool === value} shortcut={key || undefined}>{icon}</ToolbarButton>
+  /** A row tool is drawn where the row is: in front of More tools on a folded toolbar (`inRow`), in its place otherwise. */
+  const toolButton = (value: Exclude<Tool, 'shape' | 'stamp'>, label: string, key: string, inRow = false) => {
+    if (ROW_TOOLS.includes(value) && compact !== inRow) return null;
+    const Icon = TOOL_ICONS[value];
+    return (
+      <ToolbarButton label={label} onClick={() => { setTool(value); setSelection([]); }} active={tool === value} shortcut={key || undefined} className={ROW_TOOLS.includes(value) ? '' : 'wb__extra'}>
+        <Icon className="icon" />
+      </ToolbarButton>
+    );
+  };
+  // A folded tool in use shows on More tools, so the one row still says what a touch will do.
+  const toolFolded = !ROW_TOOLS.includes(tool);
+  const styleButton = (
+    <span className="wb__props-toggle">
+      <ToolbarButton label={t`Style`} onClick={() => { setPanelOpen(o => !o); setMoreOpen(false); }} active={panelOpen && showPanel} disabled={!showPanel} className="wb__style"><SlidersHorizontal className="icon" /></ToolbarButton>
+    </span>
   );
+  const closeButton = onClose && <ToolbarButton label={t`Close`} onClick={onClose} className="wb__close"><X className="icon" /></ToolbarButton>;
+  const MoreIcon = !toolFolded ? Ellipsis : tool === 'shape' ? null : tool === 'stamp' ? Stamp : TOOL_ICONS[tool];
 
   return (
     <div
@@ -1796,7 +1928,14 @@ export const Whiteboard = ({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={e => {
+          // A finger beyond the first two never took part.
+          if (e.pointerType === 'touch' && !touchesRef.current.has(e.pointerId)) return;
+          // A cancelled pointer leaves nothing behind: what it was drawing, moving or placing is dropped unsaved.
+          interactionRef.current = { mode: 'none' };
+          previewRef.current = null;
+          handlePointerUp(e);
+        }}
         onPointerLeave={() => { if (!chat) onCursorRef.current?.({ hide: true }); }}
         onDoubleClick={handleDoubleClick}
         onContextMenu={e => e.preventDefault()}
@@ -1985,29 +2124,47 @@ export const Whiteboard = ({
         />
       )}
 
-      <div ref={toolsRef} className="wb__tools stock stock--lift" role="toolbar" aria-label={t`Whiteboard`}>
+      <div ref={toolsRef} className={`wb__tools stock stock--lift ${moreOpen ? 'is-more' : ''}`} role="toolbar" aria-label={t`Whiteboard`}>
+        <span className="wb__more-break" />
         {!readOnly && <>
           <ToolbarButton label={t`Undo`} onClick={undo} disabled={!canUndo} shortcut="Control+Z"><Undo className="icon" /></ToolbarButton>
-          <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z"><Redo className="icon" /></ToolbarButton>
+        </>}
+        {compact && <>
+          {toolButton('select', t`Select`, 'V', true)}
+          {!readOnly && <>
+            {toolButton('pen', t`Pen`, 'P', true)}
+            {toolButton('note', t`Note`, 'N', true)}
+            {fold === 'row' && styleButton}
+          </>}
+        </>}
+        {/* Shown where the toolbar folds: the row, then More tools and Close, then the list it opens. */}
+        <span ref={moreRef} className="wb__more-toggle">
+          <ToolbarButton label={t`More tools`} onClick={() => setMoreOpen(o => !o)} active={moreOpen || toolFolded} expanded={moreOpen}>
+            {MoreIcon ? <MoreIcon className="icon" /> : <ShapeGlyph kind={moreShape} />}
+          </ToolbarButton>
+        </span>
+        {compact && closeButton}
+        {!readOnly && <>
+          <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z" className="wb__extra"><Redo className="icon" /></ToolbarButton>
           <span className="fmt__sep hidden sm:block" />
         </>}
 
-        {toolButton('select', t`Select`, <MousePointer2 className="icon" />, 'V')}
-        {toolButton('hand', t`Pan`, <Hand className="icon" />, 'H')}
+        {toolButton('select', t`Select`, 'V')}
+        {toolButton('hand', t`Pan`, 'H')}
         {!readOnly && <>
-          {toolButton('pen', t`Pen`, <PenTool className="icon" />, 'P')}
-          {toolButton('marker', t`Marker`, <Highlighter className="icon" />, 'M')}
-          {toolButton('note', t`Note`, <StickyNote className="icon" />, 'N')}
-          {toolButton('task', t`Task`, <SquareCheck className="icon" />, 'Shift+T')}
-          {toolButton('rectangle', t`Rectangle`, <Square className="icon" />, 'R')}
-          {toolButton('diamond', t`Diamond`, <Diamond className="icon" />, 'D')}
-          {toolButton('circle', t`Circle`, <Circle className="icon" />, 'O')}
-          <span className="wb__export">
+          {toolButton('pen', t`Pen`, 'P')}
+          {toolButton('marker', t`Marker`, 'M')}
+          {toolButton('note', t`Note`, 'N')}
+          {toolButton('task', t`Task`, 'Shift+T')}
+          {toolButton('rectangle', t`Rectangle`, 'R')}
+          {toolButton('diamond', t`Diamond`, 'D')}
+          {toolButton('circle', t`Circle`, 'O')}
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`More shapes`} onClick={() => { setShapesOpen(o => !o); setSelection([]); }} active={tool === 'shape' || shapesOpen}>
               {tool === 'shape' ? <ShapeGlyph kind={moreShape} /> : <Shapes className="icon" />}
             </ToolbarButton>
             {shapesOpen && (
-              <span className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
+              <span ref={intoList} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
                 {WHITEBOARD_MORE_SHAPES.map(kind => (
                   <button
                     key={kind}
@@ -2025,19 +2182,19 @@ export const Whiteboard = ({
               </span>
             )}
           </span>
-          {toolButton('section', t`Section`, <Frame className="icon" />, 'S')}
-          {toolButton('arrow', t`Arrow`, <MoveUpRight className="icon" />, 'A')}
-          {toolButton('connector', t`Connector`, <CornerDownRight className="icon" />, 'C')}
-          {toolButton('line', t`Line`, <Minus className="icon" />, 'L')}
-          {toolButton('text', t`Text`, <Type className="icon" />, 'T')}
-          {toolButton('table', t`Table`, <Table2 className="icon" />, '')}
-          {toolButton('mindmap', t`Mind map`, <Network className="icon" />, '')}
-          <span className="wb__export">
+          {toolButton('section', t`Section`, 'S')}
+          {toolButton('arrow', t`Arrow`, 'A')}
+          {toolButton('connector', t`Connector`, 'C')}
+          {toolButton('line', t`Line`, 'L')}
+          {toolButton('text', t`Text`, 'T')}
+          {toolButton('table', t`Table`, '')}
+          {toolButton('mindmap', t`Mind map`, '')}
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Stamp`} onClick={() => { setStampsOpen(o => !o); setSelection([]); }} active={tool === 'stamp' || stampsOpen} shortcut="K">
               <Stamp className="icon" />
             </ToolbarButton>
             {stampsOpen && (
-              <span className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
+              <span ref={intoList} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
                 {WHITEBOARD_STAMPS.map(kind => (
                   <button
                     key={kind}
@@ -2055,10 +2212,10 @@ export const Whiteboard = ({
               </span>
             )}
           </span>
-          <span className="wb__export">
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Templates`} onClick={() => setTemplatesOpen(o => !o)} active={templatesOpen}><LayoutTemplate className="icon" /></ToolbarButton>
             {templatesOpen && (
-              <span className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
+              <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
                 {templates.map(template => (
                   <button key={template.name} type="button" className="menu__item" role="menuitem" onClick={() => placeTemplate(template)}>{template.name}</button>
                 ))}
@@ -2066,41 +2223,40 @@ export const Whiteboard = ({
             )}
           </span>
           {addPage && <>
-            <ToolbarButton label={t`HTML page`} onClick={() => pageInputRef.current?.click()}><FileCode className="icon" /></ToolbarButton>
+            <ToolbarButton label={t`HTML page`} onClick={() => pageInputRef.current?.click()} className="wb__extra"><FileCode className="icon" /></ToolbarButton>
             <input
               ref={pageInputRef}
               type="file"
               accept=".html,.htm,text/html"
               hidden
-              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void placePage(file); }}
+              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; setMoreOpen(false); if (file) void placePage(file); }}
             />
           </>}
-          {toolButton('eraser', t`Eraser`, <Eraser className="icon" />, 'E')}
-          <span className="wb__props-toggle">
-            <ToolbarButton label={t`Style`} onClick={() => setPanelOpen(o => !o)} active={panelOpen && showPanel} disabled={!showPanel}><SlidersHorizontal className="icon" /></ToolbarButton>
-          </span>
+          {toolButton('eraser', t`Eraser`, 'E')}
+          {fold !== 'row' && styleButton}
         </>}
 
         <span className="fmt__sep hidden sm:block" />
 
-        <ToolbarButton label={t`Zoom out`} onClick={zoomOut}><ZoomOut className="icon" /></ToolbarButton>
-        <button type="button" className="wb__zoom fig hidden sm:block" onClick={zoomToFit} title={t`Zoom to fit`} aria-label={t`Zoom to fit`} aria-keyshortcuts="Shift+1">
+        <ToolbarButton label={t`Zoom out`} onClick={zoomOut} className="wb__extra"><ZoomOut className="icon" /></ToolbarButton>
+        <button type="button" className="wb__zoom wb__extra fig" onClick={zoomToFit} title={t`Zoom to fit`} aria-label={t`Zoom to fit`} aria-keyshortcuts="Shift+1">
           {Math.round(camera.z * 100)}%
+          <span className="wb__tool-name" aria-hidden="true">{t`Zoom to fit`}</span>
         </button>
-        <ToolbarButton label={t`Zoom in`} onClick={zoomIn}><ZoomIn className="icon" /></ToolbarButton>
-        <ToolbarButton label={t`Grid`} onClick={() => setGrid(g => !g)} active={grid} shortcut="Control+'"><Grid3x3 className="icon" /></ToolbarButton>
+        <ToolbarButton label={t`Zoom in`} onClick={zoomIn} className="wb__extra"><ZoomIn className="icon" /></ToolbarButton>
+        <ToolbarButton label={t`Grid`} onClick={() => setGrid(g => !g)} active={grid} shortcut="Control+'" className="wb__extra"><Grid3x3 className="icon" /></ToolbarButton>
         {sections.length > 0 && (
-          <span className="wb__export">
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Sections`} onClick={() => setSectionsOpen(o => !o)} active={sectionsOpen}><LayoutPanelTop className="icon" /></ToolbarButton>
             {sectionsOpen && (
-              <span className="menu wb__export-menu stock stock--lift" role="menu">
+              <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu">
                 {sections.map(section => (
                   <button
                     key={section.id}
                     type="button"
                     className="menu__item"
                     role="menuitem"
-                    onClick={() => { setSectionsOpen(false); const b = elementBounds(section); centerOn({ ...b, y: b.y - SECTION_TAB_HEIGHT, height: b.height + SECTION_TAB_HEIGHT }, fitZoom(b)); }}
+                    onClick={() => { setSectionsOpen(false); setMoreOpen(false); const b = elementBounds(section); centerOn({ ...b, y: b.y - SECTION_TAB_HEIGHT, height: b.height + SECTION_TAB_HEIGHT }, fitZoom(b)); }}
                   >
                     {(section.type === 'shape' && section.text?.trim()) || t`Section without a name`}
                   </button>
@@ -2113,12 +2269,12 @@ export const Whiteboard = ({
         <span className="fmt__sep hidden sm:block" />
 
         {!readOnly && (onNewBoard
-          ? <ToolbarButton label={selection.length > 0 ? t`New board with the selection` : t`New board`} onClick={onNewBoard} disabled={elements.length === 0}><Plus className="icon" /></ToolbarButton>
-          : <ToolbarButton label={t`Clear canvas`} onClick={clearCanvas}><Trash2 className="icon" /></ToolbarButton>)}
-        <span className="wb__export">
+          ? <ToolbarButton label={selection.length > 0 ? t`New board with the selection` : t`New board`} onClick={onNewBoard} disabled={elements.length === 0} className="wb__extra"><Plus className="icon" /></ToolbarButton>
+          : <ToolbarButton label={t`Clear canvas`} onClick={clearCanvas} className="wb__extra"><Trash2 className="icon" /></ToolbarButton>)}
+        <span className="wb__export wb__extra">
           <ToolbarButton label={t`Download`} onClick={() => setExportOpen(o => !o)} active={exportOpen} disabled={elements.length === 0}><Download className="icon" /></ToolbarButton>
           {exportOpen && (
-            <span className="menu wb__export-menu stock stock--lift" role="menu">
+            <span ref={intoList} className="menu wb__export-menu stock stock--lift" role="menu">
               <button type="button" className="menu__item" role="menuitem" onClick={downloadPng}>
                 {selected.length > 0 ? <Trans>Selection as PNG</Trans> : <Trans>Board as PNG</Trans>}
               </button>
@@ -2128,7 +2284,7 @@ export const Whiteboard = ({
             </span>
           )}
         </span>
-        {onClose && <ToolbarButton label={t`Close`} onClick={onClose}><X className="icon" /></ToolbarButton>}
+        {!compact && closeButton}
       </div>
 
       {children}

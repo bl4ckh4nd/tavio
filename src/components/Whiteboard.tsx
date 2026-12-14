@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import {
@@ -283,9 +283,27 @@ export const Whiteboard = ({
   const [editing, setEditing] = useState<Editing | null>(null);
   // On a narrow board the style card can be put away; it starts out open, so its controls are there when they are needed.
   // On a phone the card would cover half the board, so it waits for the Style button there.
-  const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia?.('(max-width: 40rem), (max-width: 60rem) and (max-height: 30rem)').matches);
+  const [panelOpen, setPanelOpen] = useState(true);
+  // Where the toolbar folds (see meeting-panels.css), the style card would cover the board: it waits for Style.
+  useLayoutEffect(() => {
+    const width = containerRef.current?.clientWidth ?? Infinity;
+    if (width <= 600 || window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches) setPanelOpen(false);
+  }, []);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [tool]);
+  const moreRef = useRef<HTMLSpanElement>(null);
+  /** The list was closed by pressing the board: the focus stays where that put it. */
+  const closedByBoard = useRef(false);
+  const wasMore = useRef(false);
+  useEffect(() => {
+    const closed = wasMore.current && !moreOpen;
+    wasMore.current = moreOpen;
+    if (!closed || closedByBoard.current) { closedByBoard.current = false; return; }
+    // A pick in the list hides or removes what had the focus: it goes back to the button that opened the list.
+    const focused = document.activeElement;
+    const lost = focused === document.body || (focused instanceof HTMLElement && toolsRef.current?.contains(focused) && focused.offsetParent === null);
+    if (lost) moreRef.current?.querySelector('button')?.focus();
+  }, [moreOpen]);
   const toolsRef = useRef<HTMLDivElement>(null);
   /** Below the toolbar, which wraps onto more rows on a narrow board. */
   const [panelTop, setPanelTop] = useState<number | undefined>(undefined);
@@ -912,8 +930,41 @@ export const Whiteboard = ({
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
-  /** Puts what the tool makes at a board point: a text, a task, a note, a stamp, a table or a mind map. */
-  const placeAt = (world: WhiteboardPoint) => {
+  /**
+   * In Select, what a tap does before any drag: the tick box of a task card ticks it off or opens it again, and a plus
+   * beside the selected shape grows a new one. Changes the board only with `act`; says whether the tap hits either.
+   */
+  const selectTap = (world: WhiteboardPoint, act: boolean) => {
+    const ticked = readOnly ? undefined : topmostAt(world);
+    if (ticked && isTask(ticked) && !ticked.locked) {
+      const b = elementBounds(ticked);
+      const inBox = (v: number, from: number) => v >= from - 4 && v <= from + TASK_BOX.size + 4;
+      if (inBox(world.x, b.x + TASK_BOX.x) && inBox(world.y, b.y + TASK_BOX.y)) {
+        if (act) commit(elements.map(el => (el.id === ticked.id ? { ...ticked, done: !ticked.done || undefined } : el)));
+        return true;
+      }
+    }
+    const owner = plusOwner();
+    const plus = owner && plusesOf(owner).find(q => Math.hypot(q.x - world.x, q.y - world.y) <= (PLUS_RADIUS + 3) / camera.z);
+    if (!owner || !plus) return false;
+    if (act) {
+      const made = connectNew(elements, owner.id, plus.side);
+      const [shapeId] = made.added;
+      const next = isNote(owner) ? made.elements.map(el => (el.id === shapeId ? { ...el, by: me || undefined } : el)) : made.elements;
+      commit(next);
+      const b = elementBounds(next.find(el => el.id === shapeId)!);
+      setSelection([shapeId]);
+      setEditing({ id: shapeId, kind: 'shape', x: b.x, y: b.y, value: '' });
+    }
+    return true;
+  };
+
+  /** What a tap does where it lands: in Select a tick box or a plus, otherwise what the tool makes (a text, task, note, stamp, table or mind map). */
+  const tapAt = (world: WhiteboardPoint) => {
+    if (tool === 'select') {
+      selectTap(world, true);
+      return;
+    }
     if (tool === 'text') {
       const hit = topmostAt(world);
       startEditing(hit?.type === 'text' ? hit : null, world);
@@ -985,8 +1036,9 @@ export const Whiteboard = ({
     if (!canvasRef.current || e.button === 2) return;
     if (e.pointerType === 'touch') {
       const touches = touchesRef.current;
+      // A third finger is not followed; the pinch stays with the first two.
+      if (touches.size === 2) return;
       touches.set(e.pointerId, canvasPoint(e));
-      if (touches.size > 2) return;
       if (touches.size === 2) {
         // A second finger: the board follows both, and what the first one began is dropped unsaved.
         previewRef.current = null;
@@ -997,6 +1049,7 @@ export const Whiteboard = ({
     }
     if (editing) { finishEditing(); return; }
     setExportOpen(false);
+    closedByBoard.current = moreOpen;
     setMoreOpen(false);
     setActivePage(null);
     canvasRef.current.setPointerCapture(e.pointerId);
@@ -1009,29 +1062,11 @@ export const Whiteboard = ({
     }
 
     if (tool === 'select') {
-      // The tick box of a task card ticks it off, or opens it again.
-      const ticked = readOnly ? undefined : topmostAt(world);
-      if (ticked && isTask(ticked) && !ticked.locked) {
-        const b = elementBounds(ticked);
-        const inBox = (v: number, from: number) => v >= from - 4 && v <= from + TASK_BOX.size + 4;
-        if (inBox(world.x, b.x + TASK_BOX.x) && inBox(world.y, b.y + TASK_BOX.y)) {
-          e.preventDefault();
-          commit(elements.map(el => (el.id === ticked.id ? { ...ticked, done: !ticked.done || undefined } : el)));
-          return;
-        }
-      }
-      const owner = plusOwner();
-      const plus = owner && plusesOf(owner).find(q => Math.hypot(q.x - world.x, q.y - world.y) <= (PLUS_RADIUS + 3) / camera.z);
-      if (owner && plus) {
-        // Keeps the focus in the text field of the new shape.
+      if (selectTap(world, false)) {
+        // Keeps the focus in the text field of a new shape. A finger acts on lifting, unless it became a pinch.
         e.preventDefault();
-        const made = connectNew(elements, owner.id, plus.side);
-        const [shapeId] = made.added;
-        const next = isNote(owner) ? made.elements.map(el => (el.id === shapeId ? { ...el, by: me || undefined } : el)) : made.elements;
-        commit(next);
-        const b = elementBounds(next.find(el => el.id === shapeId)!);
-        setSelection([shapeId]);
-        setEditing({ id: shapeId, kind: 'shape', x: b.x, y: b.y, value: '' });
+        if (e.pointerType === 'touch') interactionRef.current = { mode: 'tap', at: world };
+        else selectTap(world, true);
         return;
       }
       const handle = handleAt(world);
@@ -1072,7 +1107,7 @@ export const Whiteboard = ({
       // Keeps the focus in the text field that opens.
       e.preventDefault();
       if (e.pointerType === 'touch') interactionRef.current = { mode: 'tap', at: world };
-      else placeAt(world);
+      else tapAt(world);
       return;
     }
     if (tool === 'eraser') {
@@ -1211,7 +1246,7 @@ export const Whiteboard = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    touchesRef.current.delete(e.pointerId);
+    if (!touchesRef.current.delete(e.pointerId) && e.pointerType === 'touch') return;
     const action = interactionRef.current;
     interactionRef.current = { mode: 'none' };
     setSettled(n => n + 1);
@@ -1287,7 +1322,7 @@ export const Whiteboard = ({
         deleteIds([...action.hits]);
         break;
       case 'tap':
-        placeAt(action.at);
+        tapAt(action.at);
         break;
     }
     setFrame(f => f + 1);
@@ -1866,7 +1901,11 @@ export const Whiteboard = ({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={e => {
+          // A cancelled tap does nothing; whatever else was under way ends as on lifting.
+          if (interactionRef.current.mode === 'tap') interactionRef.current = { mode: 'none' };
+          handlePointerUp(e);
+        }}
         onPointerLeave={() => { if (!chat) onCursorRef.current?.({ hide: true }); }}
         onDoubleClick={handleDoubleClick}
         onContextMenu={e => e.preventDefault()}
@@ -2059,6 +2098,14 @@ export const Whiteboard = ({
         <span className="wb__more-break" />
         {!readOnly && <>
           <ToolbarButton label={t`Undo`} onClick={undo} disabled={!canUndo} shortcut="Control+Z"><Undo className="icon" /></ToolbarButton>
+        </>}
+        {/* Shown where the toolbar folds; it stands right of the row, and comes before the list it opens in the tab order. */}
+        <span ref={moreRef} className="wb__more-toggle">
+          <ToolbarButton label={t`More tools`} onClick={() => setMoreOpen(o => !o)} active={moreOpen || toolFolded} expanded={moreOpen}>
+            {MoreIcon ? <MoreIcon className="icon" /> : <ShapeGlyph kind={moreShape} />}
+          </ToolbarButton>
+        </span>
+        {!readOnly && <>
           <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z" className="wb__extra"><Redo className="icon" /></ToolbarButton>
           <span className="fmt__sep hidden sm:block" />
         </>}
@@ -2155,8 +2202,9 @@ export const Whiteboard = ({
         <span className="fmt__sep hidden sm:block" />
 
         <ToolbarButton label={t`Zoom out`} onClick={zoomOut} className="wb__extra"><ZoomOut className="icon" /></ToolbarButton>
-        <button type="button" className="wb__zoom fig hidden sm:block" onClick={zoomToFit} title={t`Zoom to fit`} aria-label={t`Zoom to fit`} aria-keyshortcuts="Shift+1">
+        <button type="button" className="wb__zoom wb__extra fig" onClick={zoomToFit} title={t`Zoom to fit`} aria-label={t`Zoom to fit`} aria-keyshortcuts="Shift+1">
           {Math.round(camera.z * 100)}%
+          <span className="wb__tool-name" aria-hidden="true">{t`Zoom to fit`}</span>
         </button>
         <ToolbarButton label={t`Zoom in`} onClick={zoomIn} className="wb__extra"><ZoomIn className="icon" /></ToolbarButton>
         <ToolbarButton label={t`Grid`} onClick={() => setGrid(g => !g)} active={grid} shortcut="Control+'" className="wb__extra"><Grid3x3 className="icon" /></ToolbarButton>
@@ -2199,12 +2247,7 @@ export const Whiteboard = ({
             </span>
           )}
         </span>
-        <span className="wb__more-toggle">
-          <ToolbarButton label={t`More tools`} onClick={() => setMoreOpen(o => !o)} active={moreOpen || toolFolded} expanded={moreOpen}>
-            {MoreIcon ? <MoreIcon className="icon" /> : <ShapeGlyph kind={moreShape} />}
-          </ToolbarButton>
-        </span>
-        {onClose && <ToolbarButton label={t`Close`} onClick={onClose}><X className="icon" /></ToolbarButton>}
+        {onClose && <ToolbarButton label={t`Close`} onClick={onClose} className="wb__close"><X className="icon" /></ToolbarButton>}
       </div>
 
       {children}

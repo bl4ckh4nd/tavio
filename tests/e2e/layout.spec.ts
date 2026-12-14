@@ -400,10 +400,14 @@ test.describe('Whiteboard on a phone', () => {
     await expect(rectangle).toBeVisible();
     await expect(rectangle).toContainText('Rectangle');
     await expect.poll(() => page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(tools.getByRole('button', { name: 'Zoom to fit' })).toBeVisible();
     await page.screenshot({ path: `${OUT}/board-phone-more.png` });
-    await rectangle.click();
+    // A keyboard pick takes the focus back to the button that opened the list.
+    await rectangle.focus();
+    await page.keyboard.press('Enter');
     await expect(rectangle).toBeHidden();
     await expect(tools.getByRole('button', { name: 'More tools' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(tools.getByRole('button', { name: 'More tools' })).toBeFocused();
 
     // While drawing, the style card waits for the Style button instead of covering half the board.
     await tools.getByRole('button', { name: 'Pen', exact: true }).click();
@@ -414,6 +418,8 @@ test.describe('Whiteboard on a phone', () => {
     await page.screenshot({ path: `${OUT}/board-phone-style.png` });
 
     // The smallest phones keep one row too; Style moves into the list there.
+    await page.setViewportSize({ width: 342, height: 640 });
+    await expect.poll(oneRow).toBe(true);
     await page.setViewportSize({ width: 320, height: 568 });
     await expect.poll(oneRow).toBe(true);
     await tools.getByRole('button', { name: 'More tools' }).click();
@@ -450,6 +456,21 @@ test.describe('Whiteboard on a phone', () => {
     await page.touchscreen.tap(cx, cy);
     await expect(page.getByText('Empty whiteboard')).toBeHidden();
     await expect(page.locator('.wb__edit')).toBeFocused();
+    await page.keyboard.type('Plan');
+    await page.keyboard.press('Escape');
+
+    // Two fingers moved together move the board with them: the selected note's bar follows.
+    const noteBar = page.getByRole('toolbar', { name: 'Note' });
+    const before = (await noteBar.boundingBox())!;
+    const pair = (dx: number, dy: number) => [{ x: cx - 20 + dx, y: cy + dy, id: 3 }, { x: cx + 20 + dx, y: cy + dy, id: 4 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pair(0, 0)[0]] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(0, 0) });
+    for (const step of [1, 2, 3]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(20 * step, 15 * step) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(async () => {
+      const after = (await noteBar.boundingBox())!;
+      return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
+    }).toEqual([60, 45]);
   });
 });
 

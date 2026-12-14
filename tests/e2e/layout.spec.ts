@@ -431,6 +431,9 @@ test.describe('Whiteboard on a phone', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await expect.poll(oneRow).toBe(true);
     await tools.getByRole('button', { name: 'More tools' }).click();
+    // In the list, Style also comes after More tools for the keyboard.
+    const more = await tools.getByRole('button', { name: 'More tools' }).elementHandle();
+    expect(await tools.getByRole('button', { name: 'Style', exact: true }).evaluate((style, toggle) => Boolean(toggle!.compareDocumentPosition(style) & Node.DOCUMENT_POSITION_FOLLOWING), more)).toBe(true);
     await tools.getByRole('button', { name: 'Style', exact: true }).click();
     await expect(page.getByText('Stroke width')).toBeHidden();
     await page.screenshot({ path: `${OUT}/board-phone-320.png` });

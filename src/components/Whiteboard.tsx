@@ -40,9 +40,16 @@ const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
 };
 /** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
 const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
-/** The board folds its toolbar below this width, and on a phone held sideways; meeting-panels.css says the same. */
-const isCompactBoard = (board: HTMLElement | null) =>
-  (board?.clientWidth ?? Infinity) <= 600 || Boolean(window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches);
+/**
+ * How far the toolbar folds, with the same limits as meeting-panels.css: up to 600 px wide, and on a phone held
+ * sideways, into one row and a list (`row`); up to 340 px also Style goes into the list (`tiny`).
+ */
+type Fold = 'none' | 'row' | 'tiny';
+const foldOf = (board: HTMLElement | null): Fold => {
+  const width = board?.clientWidth ?? Infinity;
+  if (width <= 340) return 'tiny';
+  return width <= 600 || window.matchMedia?.('(max-width: 60rem) and (max-height: 30rem)').matches ? 'row' : 'none';
+};
 /** Tools that put something on the board where the pointer goes down, rather than where a drag ends. */
 /** In the list of folded tools a menu opens in the list, maybe below what is in view. Stable, so it runs once per opening. */
 const intoList = (menu: HTMLElement | null) => {
@@ -289,11 +296,12 @@ export const Whiteboard = ({
   const [panelOpen, setPanelOpen] = useState(true);
   // Where the toolbar folds, the row's tools come first in the tab order, and the style card, which would cover the
   // board, waits for Style.
-  const [compact, setCompact] = useState(false);
+  const [fold, setFold] = useState<Fold>('none');
+  const compact = fold !== 'none';
   useLayoutEffect(() => {
-    const folded = isCompactBoard(containerRef.current);
-    setCompact(folded);
-    if (folded) setPanelOpen(false);
+    const folded = foldOf(containerRef.current);
+    setFold(folded);
+    if (folded !== 'none') setPanelOpen(false);
   }, []);
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [tool]);
@@ -893,7 +901,7 @@ export const Whiteboard = ({
     // The sheet also changes size when a panel opens beside it, without any window resize.
     const observer = new ResizeObserver(() => {
       handleResize();
-      setCompact(isCompactBoard(containerRef.current));
+      setFold(foldOf(containerRef.current));
       const tools = toolsRef.current;
       if (tools) setPanelTop(tools.offsetTop + tools.offsetHeight + 8);
     });
@@ -1921,6 +1929,8 @@ export const Whiteboard = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={e => {
+          // A finger beyond the first two never took part.
+          if (e.pointerType === 'touch' && !touchesRef.current.has(e.pointerId)) return;
           // A cancelled pointer leaves nothing behind: what it was drawing, moving or placing is dropped unsaved.
           interactionRef.current = { mode: 'none' };
           previewRef.current = null;
@@ -2124,7 +2134,7 @@ export const Whiteboard = ({
           {!readOnly && <>
             {toolButton('pen', t`Pen`, 'P', true)}
             {toolButton('note', t`Note`, 'N', true)}
-            {styleButton}
+            {fold === 'row' && styleButton}
           </>}
         </>}
         {/* Shown where the toolbar folds: the row, then More tools and Close, then the list it opens. */}
@@ -2223,7 +2233,7 @@ export const Whiteboard = ({
             />
           </>}
           {toolButton('eraser', t`Eraser`, 'E')}
-          {!compact && styleButton}
+          {fold !== 'row' && styleButton}
         </>}
 
         <span className="fmt__sep hidden sm:block" />

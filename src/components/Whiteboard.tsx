@@ -6,7 +6,8 @@ import { flushSync } from 'react-dom';
 import {
   PenTool, Eraser, Trash2, Download, Plus, MousePointer2, ZoomIn, ZoomOut, Hand, X,
   Square, Circle, Diamond, MoveUpRight, Minus, Type, Undo, Redo, Grid3x3, SlidersHorizontal,
-  StickyNote, Frame, Stamp, CornerDownRight, LayoutPanelTop, FileCode, Shapes, LayoutTemplate, SquareCheck, Highlighter, Table2, Network,
+  StickyNote, Frame, Stamp, CornerDownRight, LayoutPanelTop, FileCode, Shapes, LayoutTemplate, SquareCheck, Highlighter, Table2, Network, Ellipsis,
+  type LucideIcon,
 } from 'lucide-react';
 import { WHITEBOARD_MORE_SHAPES, WHITEBOARD_STAMPS, type WhiteboardElement, type WhiteboardHtml, type WhiteboardMoreShape, type WhiteboardPoint, type WhiteboardStampKind } from '../types';
 import { IconButton } from './ui';
@@ -32,6 +33,13 @@ import {
 
 type Tool = 'select' | 'hand' | 'pen' | 'marker' | 'note' | 'task' | 'rectangle' | 'diamond' | 'circle' | 'shape' | 'section' | 'arrow' | 'connector' | 'line' | 'text'
   | 'stamp' | 'table' | 'mindmap' | 'eraser';
+const TOOL_ICONS: Record<Exclude<Tool, 'shape' | 'stamp'>, LucideIcon> = {
+  select: MousePointer2, hand: Hand, pen: PenTool, marker: Highlighter, note: StickyNote, task: SquareCheck,
+  rectangle: Square, diamond: Diamond, circle: Circle, section: Frame, arrow: MoveUpRight, connector: CornerDownRight,
+  line: Minus, text: Type, table: Table2, mindmap: Network, eraser: Eraser,
+};
+/** On a phone-sized board these stay on the toolbar's one row; the other tools fold under More tools. */
+const ROW_TOOLS: Tool[] = ['select', 'pen', 'note'];
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 const HANDLE_SIZE = 8;
@@ -121,10 +129,14 @@ const ToolbarButton: React.FC<{
   active?: boolean;
   disabled?: boolean;
   shortcut?: string;
+  expanded?: boolean;
+  className?: string;
   children: React.ReactNode;
-}> = ({ label, onClick, active, disabled, shortcut, children }) => (
-  <IconButton label={label} onClick={onClick} disabled={disabled} isOn={active} aria-pressed={active} aria-keyshortcuts={shortcut}>
+}> = ({ label, onClick, active, disabled, shortcut, expanded, className, children }) => (
+  <IconButton label={label} onClick={onClick} disabled={disabled} isOn={active} aria-pressed={active} aria-keyshortcuts={shortcut} aria-expanded={expanded} className={className}>
     {children}
+    {/* Shown where the tool is folded into a list; the label names the button everywhere. */}
+    <span className="wb__tool-name" aria-hidden="true">{label}</span>
   </IconButton>
 );
 
@@ -261,7 +273,10 @@ export const Whiteboard = ({
   const [grid, setGrid] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
   // On a narrow board the style card can be put away; it starts out open, so its controls are there when they are needed.
-  const [panelOpen, setPanelOpen] = useState(true);
+  // On a phone the card would cover half the board, so it waits for the Style button there.
+  const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia?.('(max-width: 40rem), (max-width: 60rem) and (max-height: 30rem)').matches);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => setMoreOpen(false), [tool]);
   const toolsRef = useRef<HTMLDivElement>(null);
   /** Below the toolbar, which wraps onto more rows on a narrow board. */
   const [panelTop, setPanelTop] = useState<number | undefined>(undefined);
@@ -886,6 +901,7 @@ export const Whiteboard = ({
     if (!canvasRef.current || e.button === 2) return;
     if (editing) { finishEditing(); return; }
     setExportOpen(false);
+    setMoreOpen(false);
     setActivePage(null);
     canvasRef.current.setPointerCapture(e.pointerId);
     const screen = pointerPos(e);
@@ -1366,6 +1382,7 @@ export const Whiteboard = ({
         setShapesOpen(false);
         setTemplatesOpen(false);
         setSectionsOpen(false);
+        setMoreOpen(false);
         setTool(prev => (prev === 'stamp' ? 'select' : prev));
       } else if (e.key === '/' && !mod && onCursorRef.current && lastPointerRef.current) {
         e.preventDefault();
@@ -1562,6 +1579,7 @@ export const Whiteboard = ({
   };
   const downloadPng = () => {
     setExportOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     const items = exported();
     const box = boundsOfAll(items);
@@ -1581,6 +1599,7 @@ export const Whiteboard = ({
   };
   const downloadSvg = () => {
     setExportOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     if (!canvas || !boundsOfAll(exported())) return;
     const { board, ink, font } = paintFor(canvas);
@@ -1749,6 +1768,7 @@ export const Whiteboard = ({
   ];
   const placeTemplate = (template: typeof templates[number]) => {
     setTemplatesOpen(false);
+    setMoreOpen(false);
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -1773,9 +1793,19 @@ export const Whiteboard = ({
     commit(followBindings(elements.map(el => (el.id === selectedTable.id ? resizeTable(selectedTable, change) : el))));
   };
   const tableSize = selectedTable?.cells ? { rows: selectedTable.cells.length, columns: selectedTable.cells[0].length } : null;
-  const toolButton = (value: Tool, label: string, icon: React.ReactNode, key: string) => (
-    <ToolbarButton label={label} onClick={() => { setTool(value); setSelection([]); }} active={tool === value} shortcut={key || undefined}>{icon}</ToolbarButton>
-  );
+  const toolButton = (value: Exclude<Tool, 'shape' | 'stamp'>, label: string, key: string) => {
+    const Icon = TOOL_ICONS[value];
+    return (
+      <ToolbarButton label={label} onClick={() => { setTool(value); setSelection([]); }} active={tool === value} shortcut={key || undefined} className={ROW_TOOLS.includes(value) ? '' : 'wb__extra'}>
+        <Icon className="icon" />
+      </ToolbarButton>
+    );
+  };
+  // In the list of folded tools a menu opens in the list, maybe below what is in view.
+  const intoView = (menu: HTMLElement | null) => menu?.scrollIntoView({ block: 'nearest' });
+  // A folded tool in use shows on More tools, so the one row still says what a touch will do.
+  const toolFolded = !ROW_TOOLS.includes(tool);
+  const MoreIcon = !toolFolded ? Ellipsis : tool === 'shape' ? null : tool === 'stamp' ? Stamp : TOOL_ICONS[tool];
 
   return (
     <div
@@ -1985,29 +2015,30 @@ export const Whiteboard = ({
         />
       )}
 
-      <div ref={toolsRef} className="wb__tools stock stock--lift" role="toolbar" aria-label={t`Whiteboard`}>
+      <div ref={toolsRef} className={`wb__tools stock stock--lift ${moreOpen ? 'is-more' : ''}`} role="toolbar" aria-label={t`Whiteboard`}>
+        <span className="wb__more-break" />
         {!readOnly && <>
           <ToolbarButton label={t`Undo`} onClick={undo} disabled={!canUndo} shortcut="Control+Z"><Undo className="icon" /></ToolbarButton>
-          <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z"><Redo className="icon" /></ToolbarButton>
+          <ToolbarButton label={t`Redo`} onClick={redo} disabled={!canRedo} shortcut="Control+Shift+Z" className="wb__extra"><Redo className="icon" /></ToolbarButton>
           <span className="fmt__sep hidden sm:block" />
         </>}
 
-        {toolButton('select', t`Select`, <MousePointer2 className="icon" />, 'V')}
-        {toolButton('hand', t`Pan`, <Hand className="icon" />, 'H')}
+        {toolButton('select', t`Select`, 'V')}
+        {toolButton('hand', t`Pan`, 'H')}
         {!readOnly && <>
-          {toolButton('pen', t`Pen`, <PenTool className="icon" />, 'P')}
-          {toolButton('marker', t`Marker`, <Highlighter className="icon" />, 'M')}
-          {toolButton('note', t`Note`, <StickyNote className="icon" />, 'N')}
-          {toolButton('task', t`Task`, <SquareCheck className="icon" />, 'Shift+T')}
-          {toolButton('rectangle', t`Rectangle`, <Square className="icon" />, 'R')}
-          {toolButton('diamond', t`Diamond`, <Diamond className="icon" />, 'D')}
-          {toolButton('circle', t`Circle`, <Circle className="icon" />, 'O')}
-          <span className="wb__export">
+          {toolButton('pen', t`Pen`, 'P')}
+          {toolButton('marker', t`Marker`, 'M')}
+          {toolButton('note', t`Note`, 'N')}
+          {toolButton('task', t`Task`, 'Shift+T')}
+          {toolButton('rectangle', t`Rectangle`, 'R')}
+          {toolButton('diamond', t`Diamond`, 'D')}
+          {toolButton('circle', t`Circle`, 'O')}
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`More shapes`} onClick={() => { setShapesOpen(o => !o); setSelection([]); }} active={tool === 'shape' || shapesOpen}>
               {tool === 'shape' ? <ShapeGlyph kind={moreShape} /> : <Shapes className="icon" />}
             </ToolbarButton>
             {shapesOpen && (
-              <span className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
+              <span ref={intoView} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`More shapes`}>
                 {WHITEBOARD_MORE_SHAPES.map(kind => (
                   <button
                     key={kind}
@@ -2025,19 +2056,19 @@ export const Whiteboard = ({
               </span>
             )}
           </span>
-          {toolButton('section', t`Section`, <Frame className="icon" />, 'S')}
-          {toolButton('arrow', t`Arrow`, <MoveUpRight className="icon" />, 'A')}
-          {toolButton('connector', t`Connector`, <CornerDownRight className="icon" />, 'C')}
-          {toolButton('line', t`Line`, <Minus className="icon" />, 'L')}
-          {toolButton('text', t`Text`, <Type className="icon" />, 'T')}
-          {toolButton('table', t`Table`, <Table2 className="icon" />, '')}
-          {toolButton('mindmap', t`Mind map`, <Network className="icon" />, '')}
-          <span className="wb__export">
+          {toolButton('section', t`Section`, 'S')}
+          {toolButton('arrow', t`Arrow`, 'A')}
+          {toolButton('connector', t`Connector`, 'C')}
+          {toolButton('line', t`Line`, 'L')}
+          {toolButton('text', t`Text`, 'T')}
+          {toolButton('table', t`Table`, '')}
+          {toolButton('mindmap', t`Mind map`, '')}
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Stamp`} onClick={() => { setStampsOpen(o => !o); setSelection([]); }} active={tool === 'stamp' || stampsOpen} shortcut="K">
               <Stamp className="icon" />
             </ToolbarButton>
             {stampsOpen && (
-              <span className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
+              <span ref={intoView} className="menu wb__stamps stock stock--lift" role="menu" aria-label={t`Stamps`}>
                 {WHITEBOARD_STAMPS.map(kind => (
                   <button
                     key={kind}
@@ -2055,10 +2086,10 @@ export const Whiteboard = ({
               </span>
             )}
           </span>
-          <span className="wb__export">
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Templates`} onClick={() => setTemplatesOpen(o => !o)} active={templatesOpen}><LayoutTemplate className="icon" /></ToolbarButton>
             {templatesOpen && (
-              <span className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
+              <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu" aria-label={t`Templates`}>
                 {templates.map(template => (
                   <button key={template.name} type="button" className="menu__item" role="menuitem" onClick={() => placeTemplate(template)}>{template.name}</button>
                 ))}
@@ -2066,16 +2097,16 @@ export const Whiteboard = ({
             )}
           </span>
           {addPage && <>
-            <ToolbarButton label={t`HTML page`} onClick={() => pageInputRef.current?.click()}><FileCode className="icon" /></ToolbarButton>
+            <ToolbarButton label={t`HTML page`} onClick={() => pageInputRef.current?.click()} className="wb__extra"><FileCode className="icon" /></ToolbarButton>
             <input
               ref={pageInputRef}
               type="file"
               accept=".html,.htm,text/html"
               hidden
-              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void placePage(file); }}
+              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; setMoreOpen(false); if (file) void placePage(file); }}
             />
           </>}
-          {toolButton('eraser', t`Eraser`, <Eraser className="icon" />, 'E')}
+          {toolButton('eraser', t`Eraser`, 'E')}
           <span className="wb__props-toggle">
             <ToolbarButton label={t`Style`} onClick={() => setPanelOpen(o => !o)} active={panelOpen && showPanel} disabled={!showPanel}><SlidersHorizontal className="icon" /></ToolbarButton>
           </span>
@@ -2083,24 +2114,24 @@ export const Whiteboard = ({
 
         <span className="fmt__sep hidden sm:block" />
 
-        <ToolbarButton label={t`Zoom out`} onClick={zoomOut}><ZoomOut className="icon" /></ToolbarButton>
+        <ToolbarButton label={t`Zoom out`} onClick={zoomOut} className="wb__extra"><ZoomOut className="icon" /></ToolbarButton>
         <button type="button" className="wb__zoom fig hidden sm:block" onClick={zoomToFit} title={t`Zoom to fit`} aria-label={t`Zoom to fit`} aria-keyshortcuts="Shift+1">
           {Math.round(camera.z * 100)}%
         </button>
-        <ToolbarButton label={t`Zoom in`} onClick={zoomIn}><ZoomIn className="icon" /></ToolbarButton>
-        <ToolbarButton label={t`Grid`} onClick={() => setGrid(g => !g)} active={grid} shortcut="Control+'"><Grid3x3 className="icon" /></ToolbarButton>
+        <ToolbarButton label={t`Zoom in`} onClick={zoomIn} className="wb__extra"><ZoomIn className="icon" /></ToolbarButton>
+        <ToolbarButton label={t`Grid`} onClick={() => setGrid(g => !g)} active={grid} shortcut="Control+'" className="wb__extra"><Grid3x3 className="icon" /></ToolbarButton>
         {sections.length > 0 && (
-          <span className="wb__export">
+          <span className="wb__export wb__extra">
             <ToolbarButton label={t`Sections`} onClick={() => setSectionsOpen(o => !o)} active={sectionsOpen}><LayoutPanelTop className="icon" /></ToolbarButton>
             {sectionsOpen && (
-              <span className="menu wb__export-menu stock stock--lift" role="menu">
+              <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu">
                 {sections.map(section => (
                   <button
                     key={section.id}
                     type="button"
                     className="menu__item"
                     role="menuitem"
-                    onClick={() => { setSectionsOpen(false); const b = elementBounds(section); centerOn({ ...b, y: b.y - SECTION_TAB_HEIGHT, height: b.height + SECTION_TAB_HEIGHT }, fitZoom(b)); }}
+                    onClick={() => { setSectionsOpen(false); setMoreOpen(false); const b = elementBounds(section); centerOn({ ...b, y: b.y - SECTION_TAB_HEIGHT, height: b.height + SECTION_TAB_HEIGHT }, fitZoom(b)); }}
                   >
                     {(section.type === 'shape' && section.text?.trim()) || t`Section without a name`}
                   </button>
@@ -2113,12 +2144,12 @@ export const Whiteboard = ({
         <span className="fmt__sep hidden sm:block" />
 
         {!readOnly && (onNewBoard
-          ? <ToolbarButton label={selection.length > 0 ? t`New board with the selection` : t`New board`} onClick={onNewBoard} disabled={elements.length === 0}><Plus className="icon" /></ToolbarButton>
-          : <ToolbarButton label={t`Clear canvas`} onClick={clearCanvas}><Trash2 className="icon" /></ToolbarButton>)}
-        <span className="wb__export">
+          ? <ToolbarButton label={selection.length > 0 ? t`New board with the selection` : t`New board`} onClick={onNewBoard} disabled={elements.length === 0} className="wb__extra"><Plus className="icon" /></ToolbarButton>
+          : <ToolbarButton label={t`Clear canvas`} onClick={clearCanvas} className="wb__extra"><Trash2 className="icon" /></ToolbarButton>)}
+        <span className="wb__export wb__extra">
           <ToolbarButton label={t`Download`} onClick={() => setExportOpen(o => !o)} active={exportOpen} disabled={elements.length === 0}><Download className="icon" /></ToolbarButton>
           {exportOpen && (
-            <span className="menu wb__export-menu stock stock--lift" role="menu">
+            <span ref={intoView} className="menu wb__export-menu stock stock--lift" role="menu">
               <button type="button" className="menu__item" role="menuitem" onClick={downloadPng}>
                 {selected.length > 0 ? <Trans>Selection as PNG</Trans> : <Trans>Board as PNG</Trans>}
               </button>
@@ -2127,6 +2158,11 @@ export const Whiteboard = ({
               </button>
             </span>
           )}
+        </span>
+        <span className="wb__more-toggle">
+          <ToolbarButton label={t`More tools`} onClick={() => setMoreOpen(o => !o)} active={moreOpen || toolFolded} expanded={moreOpen}>
+            {MoreIcon ? <MoreIcon className="icon" /> : <ShapeGlyph kind={moreShape} />}
+          </ToolbarButton>
         </span>
         {onClose && <ToolbarButton label={t`Close`} onClick={onClose}><X className="icon" /></ToolbarButton>}
       </div>

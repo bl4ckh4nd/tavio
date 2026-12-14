@@ -375,6 +375,52 @@ test.describe('Meeting layout', () => {
   // Active-speaker E2E coverage is skipped: simulated tracks do not emit speaking events.
 });
 
+test.describe('Whiteboard on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('keeps the board’s tools on one row and names the folded ones', async ({ page }) => {
+    await page.goto('/meeting/e2e-sim?e2eSim=1');
+    await simulateParticipants(page, 2, { selfWindow: true });
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Whiteboard' }).click();
+
+    const tools = page.getByRole('toolbar', { name: 'Whiteboard' });
+    const oneRow = () => tools.evaluate((bar) => {
+      const shown = [...bar.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width > 0);
+      return new Set(shown.map((b) => Math.round(b.getBoundingClientRect().top))).size === 1;
+    });
+    for (const name of ['Undo', 'Select', 'Pen', 'Note', 'More tools', 'Close']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(tools.getByRole('button', { name: 'Rectangle', exact: true })).toBeHidden();
+    expect(await oneRow()).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone.png` });
+
+    // The folded tools open as a list with their names; picking one folds it again and marks More tools.
+    await tools.getByRole('button', { name: 'More tools' }).click();
+    const rectangle = tools.getByRole('button', { name: 'Rectangle', exact: true });
+    await expect(rectangle).toBeVisible();
+    await expect(rectangle).toContainText('Rectangle');
+    await expect.poll(() => page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone-more.png` });
+    await rectangle.click();
+    await expect(rectangle).toBeHidden();
+    await expect(tools.getByRole('button', { name: 'More tools' })).toHaveAttribute('aria-pressed', 'true');
+
+    // While drawing, the style card waits for the Style button instead of covering half the board.
+    await tools.getByRole('button', { name: 'Pen', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeHidden();
+    await tools.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.getByText('Stroke width')).toBeVisible();
+    expect(await oneRow()).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone-style.png` });
+
+    // The smallest phones fit the row too, as long as there is no style to set.
+    await tools.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect.poll(oneRow).toBe(true);
+    await page.screenshot({ path: `${OUT}/board-phone-320.png` });
+  });
+});
+
 test('open notes show another participant’s edits without closing the panel', async ({ page, browser, baseURL }, testInfo) => {
   test.setTimeout(90_000);
   const openNotes = async (client: Page) => {

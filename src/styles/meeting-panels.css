@@ -27,6 +27,30 @@
   .wb__props.is-closed { display: none; }
   .wb__props-toggle { display: contents; }
 }
+/* A phone-sized board, upright or sideways: the tools used most on one row, the others folded under More tools as a list with their names */
+.wb__more-toggle, .wb__more-break, .wb__tool-name { display: none; }
+@container (max-width: 600px) {
+  .wb > .wb__tools { padding-inline: var(--space-2xs); }
+  .wb__tools .wb__extra, .wb__props-toggle > :disabled { display: none; }
+  .wb__more-toggle { display: contents; }
+  .wb > .wb__tools.is-more { z-index: 4; width: min(100% - var(--space-md), 560px); max-height: calc(100% - 2 * var(--space-sm) - var(--control-work-s) - var(--space-xs)); overflow-y: auto; }
+  .wb__tools.is-more .wb__more-break { display: block; flex-basis: 100%; order: 1; }
+  .wb__tools.is-more .wb__extra { display: flex; flex: 1 1 calc(50% - var(--space-3xs)); flex-wrap: wrap; order: 1; }
+  .wb__tools.is-more .wb__extra .icon-btn, .wb__tools.is-more .icon-btn.wb__extra { justify-content: flex-start; gap: var(--space-xs); width: 100%; padding-inline: var(--space-xs); }
+  .wb__tools.is-more .wb__extra .wb__tool-name { display: inline; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; }
+  .wb__tools.is-more .wb__extra > .menu { position: static; width: 100%; transform: none; box-shadow: none; }
+}
+@media (max-width: 60rem) and (max-height: 30rem) {
+  .wb > .wb__tools { padding-inline: var(--space-2xs); }
+  .wb__tools .wb__extra, .wb__props-toggle > :disabled { display: none; }
+  .wb__more-toggle { display: contents; }
+  .wb > .wb__tools.is-more { z-index: 4; width: min(100% - var(--space-md), 560px); max-height: calc(100% - 2 * var(--space-sm) - var(--control-work-s) - var(--space-xs)); overflow-y: auto; }
+  .wb__tools.is-more .wb__more-break { display: block; flex-basis: 100%; order: 1; }
+  .wb__tools.is-more .wb__extra { display: flex; flex: 1 1 calc(50% - var(--space-3xs)); flex-wrap: wrap; order: 1; }
+  .wb__tools.is-more .wb__extra .icon-btn, .wb__tools.is-more .icon-btn.wb__extra { justify-content: flex-start; gap: var(--space-xs); width: 100%; padding-inline: var(--space-xs); }
+  .wb__tools.is-more .wb__extra .wb__tool-name { display: inline; overflow: hidden; font-size: var(--text-sm); text-overflow: ellipsis; }
+  .wb__tools.is-more .wb__extra > .menu { position: static; width: 100%; transform: none; box-shadow: none; }
+}
 /* Writing on the board: the text sits where it will be drawn, in the board's own type. */
 .wb__edit { position: absolute; z-index: 3; margin: 0; padding: 0; border: 0; outline: 1px dashed var(--color-muted); outline-offset: 2px; background: transparent; color: var(--ink-black); resize: none; overflow: hidden; white-space: pre; }
 .wb__export { position: relative; display: inline-flex; }

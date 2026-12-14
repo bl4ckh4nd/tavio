@@ -4,6 +4,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+- On a phone the whiteboard shows its most used tools in one row. The others open under More tools as a list with their names, and the style card waits for the Style button instead of covering half the board.
 - Tavio loads meeting tools when you open them. The dashboard and room history read less data, and recordings in other workspaces no longer slow down your recordings list.
 
 ## 0.1.0 - 2026-11-20

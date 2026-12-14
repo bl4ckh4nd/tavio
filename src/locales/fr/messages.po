@@ -16,7 +16,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/views/Auth.tsx:67
 #: src/views/Goodbye.tsx:85
-#: src/views/Lobby.tsx:616
+#: src/views/Lobby.tsx:619
 msgid "Tavio home"
 msgstr "Accueil Tavio"
 
@@ -207,7 +207,7 @@ msgid "{0, plural, one {# dot} other {# dots}}"
 msgstr "{0, plural, one {# point} other {# points}}"
 
 #. placeholder {0}: room.activeParticipants
-#: src/views/Lobby.tsx:896
+#: src/views/Lobby.tsx:899
 msgid "{0} participants already in the room"
 msgstr "{0} participants déjà dans la salle"
 
@@ -267,7 +267,7 @@ msgstr "Il reste {left} points sur {0}"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:482
+#: src/views/meeting/LiveKitVideoArea.tsx:493
 msgid "{more} more"
 msgstr "{more} de plus"
 
@@ -287,11 +287,11 @@ msgstr "{start} à {end}"
 msgid "{voters, plural, one {# person has voted} other {# people have voted}}"
 msgstr "{voters, plural, one {# personne a voté} other {# personnes ont voté}}"
 
-#: src/components/Whiteboard.tsx:1906
+#: src/components/Whiteboard.tsx:1936
 msgid "+ Column"
 msgstr "+ Colonne"
 
-#: src/components/Whiteboard.tsx:1903
+#: src/components/Whiteboard.tsx:1933
 msgid "+ Row"
 msgstr "+ Ligne"
 
@@ -311,15 +311,15 @@ msgstr "<0>Une réunion ne devrait pas créer plus de travail.</0> L’appel a l
 msgid "<0>OPEN</0> (default): anyone with the link. <1>MEMBERS</1>: workspace members only. <2>PASSWORD</2>: anyone with the link and the password."
 msgstr "<0>OPEN</0> (par défaut) : toute personne ayant le lien. <1>MEMBERS</1> : membres de l'espace de travail uniquement. <2>PASSWORD</2> : toute personne ayant le lien et le mot de passe."
 
-#: src/components/Whiteboard.tsx:1907
+#: src/components/Whiteboard.tsx:1937
 msgid "− Column"
 msgstr "− Colonne"
 
-#: src/components/Whiteboard.tsx:1904
+#: src/components/Whiteboard.tsx:1934
 msgid "− Row"
 msgstr "− Ligne"
 
-#: src/views/Lobby.tsx:895
+#: src/views/Lobby.tsx:898
 msgid "1 participant already in the room"
 msgstr "1 participant déjà dans la salle"
 
@@ -341,7 +341,7 @@ msgstr "Un enregistrement a été réalisé et est en cours de traitement"
 msgid "A recording was made."
 msgstr "Un enregistrement a été réalisé."
 
-#: src/components/Whiteboard.tsx:1739
+#: src/components/Whiteboard.tsx:1758
 msgid "A task"
 msgstr "Une tâche"
 
@@ -356,7 +356,7 @@ msgstr "Abstrait"
 msgid "Access"
 msgstr "Accès"
 
-#: src/views/Lobby.tsx:802
+#: src/views/Lobby.tsx:805
 #: src/views/Onboarding.tsx:136
 msgid "Access Denied"
 msgstr "Accès refusé"
@@ -380,7 +380,7 @@ msgstr "Compte"
 msgid "Action"
 msgstr "Action"
 
-#: src/components/Whiteboard.tsx:1736
+#: src/components/Whiteboard.tsx:1755
 #: src/components/whiteboard/StylePanel.tsx:328
 msgid "Actions"
 msgstr "Actions"
@@ -507,11 +507,11 @@ msgstr "Architecture"
 msgid "Are you sure you want to delete"
 msgstr "Etes-vous sur de vouloir supprimer"
 
-#: src/components/Whiteboard.tsx:2029
+#: src/components/Whiteboard.tsx:2060
 msgid "Arrow"
 msgstr "Flèche"
 
-#: src/components/Whiteboard.tsx:1728
+#: src/components/Whiteboard.tsx:1747
 msgid "Arrow shape"
 msgstr "Forme de flèche"
 
@@ -570,7 +570,7 @@ msgid "Awaiting source"
 msgstr "Source en attente"
 
 #: src/components/OnboardingTour.tsx:323
-#: src/views/Lobby.tsx:775
+#: src/views/Lobby.tsx:778
 #: src/views/Onboarding.tsx:173
 msgid "Back"
 msgstr "Retour"
@@ -579,7 +579,7 @@ msgstr "Retour"
 msgid "Back to App"
 msgstr "Retour a l'application"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:671
+#: src/views/meeting/LiveKitVideoArea.tsx:681
 msgid "Back to grid"
 msgstr "Retour à la grille"
 
@@ -602,7 +602,7 @@ msgstr "Retour aux salles"
 msgid "Back to Sign In"
 msgstr "Retour à la connexion"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:671
+#: src/views/meeting/LiveKitVideoArea.tsx:681
 msgid "Back to speaker view"
 msgstr "Retour à la vue intervenant"
 
@@ -631,7 +631,7 @@ msgid "Background effects are not supported in this browser. Filters are still a
 msgstr "Les effets d'arriere-plan ne sont pas pris en charge dans ce navigateur. Les filtres restent disponibles."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:456
+#: src/views/Lobby.tsx:459
 msgid "bg_effect_engine_missing"
 msgstr "Le moteur d'arriere-plan n'a pas pu etre charge. Essayez d'actualiser la page."
 
@@ -644,7 +644,7 @@ msgstr "Image d'arrière-plan"
 msgid "Background preview"
 msgstr "Aperçu de l’arrière-plan"
 
-#: src/components/Whiteboard.tsx:1740
+#: src/components/Whiteboard.tsx:1759
 msgid "Being worked on"
 msgstr "En cours"
 
@@ -660,7 +660,7 @@ msgstr "Facturation"
 msgid "Billing portal coming soon"
 msgstr "Portail de facturation bientôt disponible"
 
-#: src/components/Whiteboard.tsx:1722
+#: src/components/Whiteboard.tsx:1741
 msgid "Blue"
 msgstr "Bleu"
 
@@ -674,11 +674,11 @@ msgstr "Flou"
 msgid "Board"
 msgstr "Tableau"
 
-#: src/components/Whiteboard.tsx:2123
+#: src/components/Whiteboard.tsx:2154
 msgid "Board as PNG"
 msgstr "Tableau en PNG"
 
-#: src/components/Whiteboard.tsx:2126
+#: src/components/Whiteboard.tsx:2157
 msgid "Board as SVG"
 msgstr "Tableau en SVG"
 
@@ -695,12 +695,12 @@ msgstr "Nom du tableau"
 msgid "Boards of this room"
 msgstr "Tableaux de cette salle"
 
-#: src/components/MeetingDoc.tsx:258
+#: src/components/MeetingDoc.tsx:267
 #: src/components/whiteboard/StylePanel.tsx:216
 msgid "Bold"
 msgstr "Gras"
 
-#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1762
 msgid "Brainstorming"
 msgstr "Brainstorming"
 
@@ -708,8 +708,8 @@ msgstr "Brainstorming"
 msgid "Branding & Theme"
 msgstr "Marque et thème"
 
-#: src/views/Meeting.tsx:754
-#: src/views/Meeting.tsx:766
+#: src/views/Meeting.tsx:752
+#: src/views/Meeting.tsx:764
 #: src/views/meeting/LKControls.tsx:354
 msgid "Breakout Rooms"
 msgstr "Salles de sous-groupes"
@@ -739,7 +739,7 @@ msgstr "Build"
 msgid "Build settings go into <0>.env.local</0> and backend settings are set with <1>npx convex env set</1>. <2>.env.example</2> lists all of them."
 msgstr "Les réglages de build vont dans <0>.env.local</0> et ceux du backend se définissent avec <1>npx convex env set</1>. <2>.env.example</2> les liste tous."
 
-#: src/components/MeetingDoc.tsx:299
+#: src/components/MeetingDoc.tsx:308
 msgid "Bullet List"
 msgstr "Liste à puces"
 
@@ -748,7 +748,7 @@ msgid "Cafe"
 msgstr "Café"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:925
+#: src/views/Lobby.tsx:928
 msgid "lobby_camera_label"
 msgstr "Camera"
 
@@ -763,12 +763,12 @@ msgid "Can we run Tavio ourselves?"
 msgstr "Pouvons-nous héberger Tavio nous-mêmes ?"
 
 #: src/components/BreakoutRooms.tsx:306
-#: src/router.tsx:437
+#: src/router.tsx:438
 #: src/views/admin/components/modals/DeleteConfirmModal.tsx:22
 #: src/views/admin/components/modals/RoomModal.tsx:669
 #: src/views/admin/components/settings/ApiKeysPanel.tsx:158
 #: src/views/admin/room/SessionPage.tsx:216
-#: src/views/Lobby.tsx:1006
+#: src/views/Lobby.tsx:1009
 #: src/views/meeting/LeaveMeetingDialog.tsx:28
 msgid "Cancel"
 msgstr "Annuler"
@@ -781,7 +781,7 @@ msgstr "Annuler le lien"
 msgid "Canceled"
 msgstr "Annulé"
 
-#: src/components/Whiteboard.tsx:1845
+#: src/components/Whiteboard.tsx:1875
 msgid "Cell"
 msgstr "Cellule"
 
@@ -803,8 +803,8 @@ msgid "changed"
 msgstr "modifié"
 
 #: src/views/admin/room/SessionPage.tsx:179
-#: src/views/Meeting.tsx:750
-#: src/views/Meeting.tsx:762
+#: src/views/Meeting.tsx:748
+#: src/views/Meeting.tsx:760
 #: src/views/meeting/LKControls.tsx:289
 msgid "Chat"
 msgstr "Chat"
@@ -820,7 +820,7 @@ msgstr "Impossible de charger le chat. Quittez la réunion et rejoignez-la pour 
 msgid "Chat messages"
 msgstr "Messages du chat"
 
-#: src/views/Lobby.tsx:934
+#: src/views/Lobby.tsx:937
 msgid "Check permissions"
 msgstr "Vérifier les autorisations"
 
@@ -828,7 +828,7 @@ msgstr "Vérifier les autorisations"
 msgid "Check your email"
 msgstr "Vérifiez votre email"
 
-#: src/components/Whiteboard.tsx:2004
+#: src/components/Whiteboard.tsx:2035
 msgid "Circle"
 msgstr "Cercle"
 
@@ -836,7 +836,7 @@ msgstr "Cercle"
 msgid "Clear"
 msgstr "Effacer"
 
-#: src/components/Whiteboard.tsx:2117
+#: src/components/Whiteboard.tsx:2148
 msgid "Clear canvas"
 msgstr "Effacer le tableau"
 
@@ -849,19 +849,20 @@ msgid "Click here to set up your first permanent meeting room with custom brandi
 msgstr "Cliquez ici pour configurer votre première salle permanente avec votre image de marque et vos autorisations."
 
 #: src/components/ui.tsx:467
-#: src/components/Whiteboard.tsx:2131
+#: src/components/Whiteboard.tsx:2167
 #: src/views/admin/components/modals/NotesModal.tsx:26
 #: src/views/admin/components/modals/RoomModal.tsx:340
 #: src/views/meeting/chat/ChatPanel.tsx:257
 #: src/views/meeting/ConnectionStatusOverlay.tsx:125
 #: src/views/meeting/DeviceHandoffDialog.tsx:65
-#: src/views/meeting/LiveKitVideoArea.tsx:217
-#: src/views/meeting/LiveKitVideoArea.tsx:620
+#: src/views/meeting/LiveKitVideoArea.tsx:38
+#: src/views/meeting/LiveKitVideoArea.tsx:228
+#: src/views/meeting/sessions/SessionNotes.tsx:16
 msgid "Close"
 msgstr "Fermer"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:689
+#: src/views/Lobby.tsx:692
 msgid "close_meeting_settings"
 msgstr "Fermer les paramètres de la réunion"
 
@@ -869,11 +870,11 @@ msgstr "Fermer les paramètres de la réunion"
 msgid "Close menu"
 msgstr "Fermer le menu"
 
-#: src/components/MeetingDoc.tsx:246
+#: src/components/MeetingDoc.tsx:255
 msgid "Close notes"
 msgstr "Fermer les notes"
 
-#: src/views/Meeting.tsx:771
+#: src/views/Meeting.tsx:769
 msgid "Close panel"
 msgstr "Fermer le panneau"
 
@@ -889,7 +890,7 @@ msgstr "Fermer les paramètres"
 msgid "Close tour"
 msgstr "Fermer la visite"
 
-#: src/components/Whiteboard.tsx:1728
+#: src/components/Whiteboard.tsx:1747
 msgid "Cloud"
 msgstr "Nuage"
 
@@ -904,7 +905,7 @@ msgstr "Nuage"
 msgid "Code"
 msgstr "Code"
 
-#: src/components/MeetingDoc.tsx:241
+#: src/components/MeetingDoc.tsx:250
 msgid "Collapse to sidebar"
 msgstr "Réduire dans la barre latérale"
 
@@ -934,15 +935,15 @@ msgstr "Terminé"
 msgid "Configuration"
 msgstr "Configuration"
 
-#: src/router.tsx:438
+#: src/router.tsx:439
 msgid "Confirm and join"
 msgstr "Confirmer et rejoindre"
 
-#: src/router.tsx:432
+#: src/router.tsx:433
 msgid "Confirm device handoff"
 msgstr "Confirmer le changement d’appareil"
 
-#: src/router.tsx:438
+#: src/router.tsx:439
 msgid "Connecting…"
 msgstr "Connexion…"
 
@@ -962,7 +963,7 @@ msgstr "Connexion perdue"
 msgid "Connection poor"
 msgstr "Connexion faible"
 
-#: src/components/Whiteboard.tsx:2030
+#: src/components/Whiteboard.tsx:2061
 msgid "Connector"
 msgstr "Connecteur"
 
@@ -970,7 +971,7 @@ msgstr "Connecteur"
 msgid "Continue"
 msgstr "Continuer"
 
-#: src/router.tsx:434
+#: src/router.tsx:435
 msgid "Continue on this device?"
 msgstr "Continuer sur cet appareil ?"
 
@@ -992,7 +993,7 @@ msgid "Copied"
 msgstr "Copie"
 
 #. placeholder {0}: room.slug
-#: src/views/admin/hooks/useAdminController.ts:257
+#: src/views/admin/hooks/useAdminController.ts:261
 msgid "Copied /room/{0}"
 msgstr "/room/{0} copié"
 
@@ -1018,7 +1019,7 @@ msgstr "Copier la sélection sur le tableau actuel"
 msgid "Copy the key now. You will not see it again."
 msgstr "Copiez la clé maintenant. Vous ne la reverrez plus."
 
-#: src/views/admin/hooks/useAdminController.ts:259
+#: src/views/admin/hooks/useAdminController.ts:263
 msgid "Could not copy room link"
 msgstr "Impossible de copier le lien de la salle"
 
@@ -1035,7 +1036,7 @@ msgstr "Copie impossible. Sélectionnez le texte."
 msgid "Could not create the key."
 msgstr "Impossible de créer la clé."
 
-#: src/views/Meeting.tsx:391
+#: src/views/Meeting.tsx:387
 msgid "Could not end the meeting for everyone."
 msgstr "Impossible de terminer la réunion pour tout le monde."
 
@@ -1059,11 +1060,11 @@ msgstr "Impossible de révoquer la clé."
 msgid "Could not save membership"
 msgstr "Impossible d’enregistrer l’adhésion"
 
-#: src/views/admin/hooks/useAdminController.ts:219
+#: src/views/admin/hooks/useAdminController.ts:223
 msgid "Could not save room"
 msgstr "Impossible d'enregistrer la salle"
 
-#: src/views/admin/hooks/useAdminController.ts:281
+#: src/views/admin/hooks/useAdminController.ts:285
 msgid "Could not sign out. Please try again."
 msgstr "Impossible de se déconnecter. Veuillez réessayer."
 
@@ -1132,7 +1133,7 @@ msgstr "Créer une salle"
 msgid "Create your first permanent room"
 msgstr "Creez votre premiere salle permanente"
 
-#: src/views/admin/hooks/useAdminController.ts:160
+#: src/views/admin/hooks/useAdminController.ts:164
 #: src/views/Landing.tsx:185
 #: src/views/Landing.tsx:276
 msgid "Create your first room"
@@ -1162,7 +1163,7 @@ msgstr "La création de la salle lancera automatiquement la découverte en arri�
 msgid "Crossed"
 msgstr "Croisé"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:275
+#: src/views/meeting/LiveKitVideoArea.tsx:286
 msgid "Current page"
 msgstr "Page actuelle"
 
@@ -1174,7 +1175,7 @@ msgstr "Plan actuel"
 msgid "Customize your lobby branding"
 msgstr "Personnalisez l'image de marque de votre lobby"
 
-#: src/views/admin/hooks/useAdminController.ts:166
+#: src/views/admin/hooks/useAdminController.ts:170
 msgid "Customize your profile"
 msgstr "Personnalisez votre profil"
 
@@ -1191,7 +1192,7 @@ msgstr "Mode sombre"
 msgid "Dashed"
 msgstr "Tirets"
 
-#: src/components/Whiteboard.tsx:1727
+#: src/components/Whiteboard.tsx:1746
 msgid "Database"
 msgstr "Base de données"
 
@@ -1200,12 +1201,12 @@ msgid "Default"
 msgstr "Par defaut"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:674
+#: src/views/Lobby.tsx:677
 msgid "default_device"
 msgstr "Appareil par défaut"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:673
+#: src/views/Lobby.tsx:676
 msgid "default_mic"
 msgstr "Microphone par défaut"
 
@@ -1234,7 +1235,7 @@ msgid "Delete the session from {shortDate}?"
 msgstr "Supprimer la session du {shortDate} ?"
 
 #. placeholder {0}: confirmDeleteRoom.name
-#: src/views/admin/hooks/useAdminController.ts:247
+#: src/views/admin/hooks/useAdminController.ts:251
 msgid "Deleted room \"{0}\""
 msgstr "Salle \"{0}\" supprimée"
 
@@ -1256,11 +1257,11 @@ msgstr "Description"
 msgid "msg_device_error"
 msgstr "Erreur d'accès aux périphériques"
 
-#: src/components/Whiteboard.tsx:2003
+#: src/components/Whiteboard.tsx:2034
 msgid "Diamond"
 msgstr "Losange"
 
-#: src/components/MeetingDoc.tsx:113
+#: src/components/MeetingDoc.tsx:115
 msgid "Discuss upcoming release"
 msgstr "Discutez de la prochaine mise à jour"
 
@@ -1273,7 +1274,7 @@ msgid "Dismiss checklist"
 msgstr "Masquer la liste"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:903
+#: src/views/Lobby.tsx:906
 msgid "lobby_display_name_label"
 msgstr "Nom d'affichage"
 
@@ -1306,7 +1307,7 @@ msgstr "Docker"
 msgid "Docs"
 msgstr "Documentation"
 
-#: src/components/Whiteboard.tsx:1740
+#: src/components/Whiteboard.tsx:1759
 msgid "Doing"
 msgstr "En cours"
 
@@ -1314,13 +1315,13 @@ msgstr "En cours"
 msgid "Don't have an account? "
 msgstr "Vous n'avez pas de compte ?"
 
-#: src/components/Whiteboard.tsx:1724
-#: src/components/Whiteboard.tsx:1741
-#: src/components/Whiteboard.tsx:1876
+#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1760
+#: src/components/Whiteboard.tsx:1906
 #: src/components/whiteboard/BoardView.tsx:30
 #: src/views/admin/room/SessionPage.tsx:156
 #: src/views/Goodbye.tsx:55
-#: src/views/Lobby.tsx:758
+#: src/views/Lobby.tsx:761
 #: src/views/meeting/boards/CommentPin.tsx:114
 #: src/views/meeting/SettingsModal.tsx:186
 msgid "Done"
@@ -1335,12 +1336,12 @@ msgstr "Vote par points"
 msgid "Dotted"
 msgstr "Pointillés"
 
-#: src/components/Whiteboard.tsx:2119
+#: src/components/Whiteboard.tsx:2150
 #: src/views/admin/components/RecordingViewerModal.tsx:52
 msgid "Download"
 msgstr "Télécharger"
 
-#: src/components/MeetingDoc.tsx:231
+#: src/components/MeetingDoc.tsx:240
 msgid "Download HTML"
 msgstr "Télécharger le HTML"
 
@@ -1356,7 +1357,7 @@ msgstr "Deposez ici"
 msgid "Drop the image to share it"
 msgstr "Déposez l’image pour la partager"
 
-#: src/components/Whiteboard.tsx:1894
+#: src/components/Whiteboard.tsx:1924
 msgid "Due"
 msgstr "Échéance"
 
@@ -1403,15 +1404,15 @@ msgid "Edit Room"
 msgstr "Modifier la salle"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:683
-#: src/views/Lobby.tsx:852
-#: src/views/Lobby.tsx:853
+#: src/views/Lobby.tsx:686
+#: src/views/Lobby.tsx:855
+#: src/views/Lobby.tsx:856
 msgid "effects_tooltip"
 msgstr "Appliquer des filtres vidéo et des arrière-plans virtuels"
 
-#: src/views/Lobby.tsx:687
-#: src/views/Meeting.tsx:753
-#: src/views/Meeting.tsx:765
+#: src/views/Lobby.tsx:690
+#: src/views/Meeting.tsx:751
+#: src/views/Meeting.tsx:763
 #: src/views/meeting/LKControls.tsx:357
 msgid "Effects"
 msgstr "Effets"
@@ -1442,7 +1443,7 @@ msgstr "Les emoji n’ont pas pu être chargés."
 msgid "Empty"
 msgstr "Vide"
 
-#: src/components/Whiteboard.tsx:1974
+#: src/components/Whiteboard.tsx:2004
 msgid "Empty whiteboard"
 msgstr "Tableau blanc vide"
 
@@ -1483,11 +1484,11 @@ msgid "Ending..."
 msgstr "Fin en cours..."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:971
+#: src/views/Lobby.tsx:974
 msgid "password_modal_title"
 msgstr "Saisir le mot de passe de la salle"
 
-#: src/views/Lobby.tsx:973
+#: src/views/Lobby.tsx:976
 msgid "Enter Room Password"
 msgstr "Veuillez entrer le mot de passe de la salle"
 
@@ -1500,7 +1501,7 @@ msgid "Enter your email to receive a reset link."
 msgstr "Veuillez entrer votre email pour recevoir un lien de réinitialisation."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:904
+#: src/views/Lobby.tsx:907
 msgid "lobby_display_name_placeholder"
 msgstr "Entrez votre nom"
 
@@ -1508,7 +1509,7 @@ msgstr "Entrez votre nom"
 msgid "Enter your new password below"
 msgstr "Saisissez votre nouveau mot de passe ci-dessous"
 
-#: src/components/Whiteboard.tsx:2078
+#: src/components/Whiteboard.tsx:2109
 msgid "Eraser"
 msgstr "Gomme"
 
@@ -1524,11 +1525,11 @@ msgstr "Tous les participants des sous-groupes reviendront dans la réunion prin
 msgid "Everyone in the call sees that the assistant is listening. It keeps only what it writes down."
 msgstr "Tout le monde dans l'appel voit que l'assistant écoute. Il ne garde que ce qu'il écrit."
 
-#: src/components/MeetingDoc.tsx:241
+#: src/components/MeetingDoc.tsx:250
 msgid "Expand to fullscreen"
 msgstr "Passer en plein écran"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:444
+#: src/views/meeting/LiveKitVideoArea.tsx:455
 msgid "Expand your camera"
 msgstr "Agrandir votre caméra"
 
@@ -1537,7 +1538,7 @@ msgstr "Agrandir votre caméra"
 msgid "Expires in {0} seconds"
 msgstr "Expire dans {0} secondes"
 
-#: src/components/MeetingDoc.tsx:234
+#: src/components/MeetingDoc.tsx:243
 msgid "Export PDF"
 msgstr "Exporter en PDF"
 
@@ -1549,7 +1550,7 @@ msgstr "Très épais"
 msgid "Failed"
 msgstr "Échec"
 
-#: src/views/admin/hooks/useAdminController.ts:250
+#: src/views/admin/hooks/useAdminController.ts:254
 msgid "Failed to delete room"
 msgstr "Impossible de supprimer la salle"
 
@@ -1557,7 +1558,7 @@ msgstr "Impossible de supprimer la salle"
 msgid "Failed to start automatic logo search"
 msgstr "Échec du lancement de la recherche automatique du logo"
 
-#: src/views/admin/hooks/useAdminController.ts:233
+#: src/views/admin/hooks/useAdminController.ts:237
 msgid "Failed to update profile"
 msgstr "Impossible de mettre à jour le profil"
 
@@ -1573,7 +1574,7 @@ msgstr "Échec du téléversement de l’image du logo. Veuillez réessayer."
 msgid "Fast Everywhere"
 msgstr "Rapide, partout"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:1765
 msgid "Favourites"
 msgstr "Favoris"
 
@@ -1594,12 +1595,12 @@ msgstr "Remplissage"
 msgid "Fill in the Convex and LiveKit values in <0>.env.local</0>, then start the backend and the app in two terminals."
 msgstr "Renseignez les valeurs Convex et LiveKit dans <0>.env.local</0>, puis lancez le backend et l’application dans deux terminaux."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:168
-#: src/views/meeting/LiveKitVideoArea.tsx:209
+#: src/views/meeting/LiveKitVideoArea.tsx:179
+#: src/views/meeting/LiveKitVideoArea.tsx:220
 msgid "Fill the frame"
 msgstr "Remplir le cadre"
 
-#: src/views/Lobby.tsx:725
+#: src/views/Lobby.tsx:728
 #: src/views/meeting/EffectsPanel.tsx:142
 msgid "Filters background noise for clearer audio."
 msgstr "Filtre le bruit de fond pour un audio plus clair."
@@ -1616,7 +1617,7 @@ msgstr "Trouver automatiquement un logo"
 msgid "Finish"
 msgstr "Terminer"
 
-#: src/components/Whiteboard.tsx:1741
+#: src/components/Whiteboard.tsx:1760
 msgid "Finished"
 msgstr "Terminé"
 
@@ -1657,7 +1658,7 @@ msgstr "Gratuit"
 msgid "Free to use. Signing up asks for no payment details."
 msgstr "Gratuit. L’inscription ne demande aucune donnée de paiement."
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Friday"
 msgstr "Vendredi"
 
@@ -1720,8 +1721,8 @@ msgstr "Accede a l'URL d'une salle (ex. /room/<slug>), rejoignez depuis le lobby
 msgid "Go to Dashboard"
 msgstr "Accéder au tableau de bord"
 
-#: src/router.tsx:98
-#: src/views/Lobby.tsx:664
+#: src/router.tsx:102
+#: src/views/Lobby.tsx:667
 msgid "Go to Home"
 msgstr "Aller à l’accueil"
 
@@ -1738,11 +1739,11 @@ msgstr "Google"
 msgid "Got it"
 msgstr "Compris"
 
-#: src/components/Whiteboard.tsx:1722
+#: src/components/Whiteboard.tsx:1741
 msgid "Green"
 msgstr "Vert"
 
-#: src/components/Whiteboard.tsx:2091
+#: src/components/Whiteboard.tsx:2122
 #: src/views/meeting/MeetingTopBar.tsx:105
 msgid "Grid"
 msgstr "Grille"
@@ -1768,7 +1769,7 @@ msgstr "Prêt pour les invités"
 msgid "Guests are in with one link"
 msgstr "Les invités entrent avec un lien"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:253
+#: src/views/meeting/LiveKitVideoArea.tsx:264
 #: src/views/meeting/MeetingTopBar.tsx:97
 #: src/views/meeting/PeopleList.tsx:67
 msgid "Hand Raised"
@@ -1782,15 +1783,15 @@ msgstr "Hangout"
 msgid "Hatched"
 msgstr "Hachuré"
 
-#: src/components/MeetingDoc.tsx:282
+#: src/components/MeetingDoc.tsx:291
 msgid "Heading 1"
 msgstr "Titre 1"
 
-#: src/components/MeetingDoc.tsx:289
+#: src/components/MeetingDoc.tsx:298
 msgid "Heading 2"
 msgstr "Titre 2"
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "Heart"
 msgstr "Cœur"
 
@@ -1804,13 +1805,13 @@ msgstr "Aide et documentation"
 msgid "Here"
 msgstr "Ici"
 
-#: src/components/Whiteboard.tsx:1727
+#: src/components/Whiteboard.tsx:1746
 msgid "Hexagon"
 msgstr "Hexagone"
 
 #. js-lingui-explicit-id
 #: src/views/Auth.tsx:251
-#: src/views/Lobby.tsx:995
+#: src/views/Lobby.tsx:998
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
 
@@ -1834,16 +1835,16 @@ msgstr "Comment contrôlons-nous l’accès aux salles ?"
 msgid "How should you appear in meetings?"
 msgstr "Comment souhaitez-vous apparaitre en reunion ?"
 
-#: src/components/Whiteboard.tsx:2069
+#: src/components/Whiteboard.tsx:2100
 msgid "HTML page"
 msgstr "Page HTML"
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "Idea"
 msgstr "Idée"
 
-#: src/components/Whiteboard.tsx:1735
-#: src/components/Whiteboard.tsx:1745
+#: src/components/Whiteboard.tsx:1754
+#: src/components/Whiteboard.tsx:1764
 msgid "Ideas"
 msgstr "Idées"
 
@@ -1876,7 +1877,7 @@ msgstr "Incomplet"
 msgid "Incorrect room password. Please try again."
 msgstr "Mot de passe de la salle incorrect. Veuillez réessayer."
 
-#: src/views/Lobby.tsx:809
+#: src/views/Lobby.tsx:812
 msgid "Initializing devices..."
 msgstr "Initialisation des périphériques..."
 
@@ -1901,7 +1902,7 @@ msgstr "Invitez les membres de l'equipe par e-mail"
 msgid "It is filed once the room has been empty for 10 minutes."
 msgstr "Elle est classée dès que la salle est vide depuis 10 minutes."
 
-#: src/components/MeetingDoc.tsx:265
+#: src/components/MeetingDoc.tsx:274
 msgid "Italic"
 msgstr "Italique"
 
@@ -1913,7 +1914,7 @@ msgstr "Son adresse HTTP, utilisée pour la connexion."
 #: src/views/admin/components/RoomsTable.tsx:102
 #: src/views/admin/components/sections/OverviewSection.tsx:138
 #: src/views/admin/room/RoomPage.tsx:189
-#: src/views/Lobby.tsx:1013
+#: src/views/Lobby.tsx:1016
 msgid "Join"
 msgstr "Rejoindre"
 
@@ -1931,25 +1932,25 @@ msgid "Join again"
 msgstr "Rejoindre à nouveau"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:948
+#: src/views/Lobby.tsx:951
 msgid "msg_join_meeting"
 msgstr "Rejoindre la réunion"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:947
+#: src/views/Lobby.tsx:950
 msgid "msg_join_protected"
 msgstr "Rejoindre avec un mot de passe"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:945
+#: src/views/Lobby.tsx:948
 msgid "msg_joining"
 msgstr "Rejoindre..."
 
-#: src/views/Lobby.tsx:1013
+#: src/views/Lobby.tsx:1016
 msgid "Joining…"
 msgstr "Connexion…"
 
-#: src/components/Whiteboard.tsx:1738
+#: src/components/Whiteboard.tsx:1757
 msgid "Kanban"
 msgstr "Kanban"
 
@@ -1961,7 +1962,7 @@ msgstr "Continuer"
 msgid "Keys"
 msgstr "Clés"
 
-#: src/components/Whiteboard.tsx:1845
+#: src/components/Whiteboard.tsx:1875
 msgid "Label"
 msgstr "Libellé"
 
@@ -1974,7 +1975,7 @@ msgstr "Langue"
 msgid "language_switcher_label"
 msgstr "Langue"
 
-#: src/components/Whiteboard.tsx:1930
+#: src/components/Whiteboard.tsx:1960
 msgid "Large"
 msgstr "Grande"
 
@@ -2022,7 +2023,7 @@ msgstr "Clair"
 msgid "Light Mode"
 msgstr "Mode clair"
 
-#: src/components/Whiteboard.tsx:2031
+#: src/components/Whiteboard.tsx:2062
 msgid "Line"
 msgstr "Ligne"
 
@@ -2073,7 +2074,8 @@ msgid "Loading history"
 msgstr "Chargement de l’historique"
 
 #: src/views/admin/components/modals/NotesModal.tsx:30
-#: src/views/Meeting.tsx:782
+#: src/views/Meeting.tsx:780
+#: src/views/meeting/sessions/SessionNotes.tsx:29
 msgid "Loading notes..."
 msgstr "Chargement des notes..."
 
@@ -2081,8 +2083,8 @@ msgstr "Chargement des notes..."
 msgid "Loading recordings"
 msgstr "Chargement des enregistrements"
 
-#: src/views/Lobby.tsx:636
-#: src/views/Meeting.tsx:557
+#: src/views/Lobby.tsx:639
+#: src/views/Meeting.tsx:555
 msgid "Loading room..."
 msgstr "Chargement de la salle..."
 
@@ -2095,9 +2097,11 @@ msgid "Loading session"
 msgstr "Chargement de la session"
 
 #: src/components/AuthGuard.tsx:45
+#: src/router.tsx:552
 #: src/views/admin/components/AdminTopBar.tsx:61
 #: src/views/meeting/boards/RoomBoard.tsx:287
 #: src/views/meeting/chat/ChatPanel.tsx:189
+#: src/views/meeting/LiveKitVideoArea.tsx:628
 msgid "Loading..."
 msgstr "Chargement…"
 
@@ -2105,7 +2109,7 @@ msgstr "Chargement…"
 msgid "Lock"
 msgstr "Verrouiller"
 
-#: src/components/MeetingDoc.tsx:220
+#: src/components/MeetingDoc.tsx:229
 msgid "Lock editing (Host only)"
 msgstr "Verrouiller la modification (hôte uniquement)"
 
@@ -2168,7 +2172,7 @@ msgstr "Gérez les salles et les paramètres qui font avancer vos réunions."
 msgid "Manual fallback if automatic discovery fails"
 msgstr "Solution manuelle si la découverte automatique échoue"
 
-#: src/components/Whiteboard.tsx:1999
+#: src/components/Whiteboard.tsx:2030
 #: src/components/whiteboard/StylePanel.tsx:177
 msgid "Marker"
 msgstr "Surligneur"
@@ -2181,11 +2185,11 @@ msgstr "Surligneur {c}"
 msgid "Meaning"
 msgstr "Signification"
 
-#: src/components/Whiteboard.tsx:1930
+#: src/components/Whiteboard.tsx:1960
 msgid "Medium"
 msgstr "Moyenne"
 
-#: src/views/Meeting.tsx:141
+#: src/views/Meeting.tsx:136
 msgid "Meeting"
 msgstr "Réunion"
 
@@ -2201,7 +2205,7 @@ msgstr "Lien de la réunion copié"
 msgid "Meeting moved to another device"
 msgstr "Réunion déplacée vers un autre appareil"
 
-#: src/components/MeetingDoc.tsx:109
+#: src/components/MeetingDoc.tsx:111
 #: src/views/admin/components/modals/NotesModal.tsx:21
 #: src/views/admin/components/modals/NotesModal.tsx:24
 msgid "Meeting Notes"
@@ -2221,11 +2225,11 @@ msgstr "Salles de réunion"
 msgid "Meeting rooms in the browser."
 msgstr "Salles de réunion dans le navigateur."
 
-#: src/components/MeetingDoc.tsx:186
+#: src/components/MeetingDoc.tsx:188
 msgid "meeting-notes"
 msgstr "meeting-notes"
 
-#: src/components/MeetingDoc.tsx:174
+#: src/components/MeetingDoc.tsx:176
 msgid "meeting-notes.html"
 msgstr "meeting-notes.html"
 
@@ -2257,7 +2261,7 @@ msgstr "Messages"
 msgid "Metrics could not be loaded"
 msgstr "Impossible de charger les indicateurs"
 
-#: src/views/Lobby.tsx:862
+#: src/views/Lobby.tsx:865
 #: src/views/meeting/SettingsModal.tsx:52
 msgid "Mic Level"
 msgstr "Niveau du micro"
@@ -2267,7 +2271,7 @@ msgid "Mic on"
 msgstr "Micro activé"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:914
+#: src/views/Lobby.tsx:917
 msgid "lobby_microphone_label"
 msgstr "Microphone"
 
@@ -2286,15 +2290,15 @@ msgstr "Microphone inactif"
 msgid "min"
 msgstr "min"
 
-#: src/components/Whiteboard.tsx:2034
+#: src/components/Whiteboard.tsx:2065
 msgid "Mind map"
 msgstr "Carte mentale"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:421
+#: src/views/meeting/LiveKitVideoArea.tsx:432
 msgid "Minimize your camera"
 msgstr "Réduire votre caméra"
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Monday"
 msgstr "Lundi"
 
@@ -2313,12 +2317,16 @@ msgstr "Plus d’emoji"
 msgid "More room actions"
 msgstr "Plus d’actions pour la salle"
 
-#: src/components/Whiteboard.tsx:2006
-#: src/components/Whiteboard.tsx:2010
+#: src/components/Whiteboard.tsx:2037
+#: src/components/Whiteboard.tsx:2041
 msgid "More shapes"
 msgstr "Plus de formes"
 
-#: src/components/Whiteboard.tsx:1746
+#: src/components/Whiteboard.tsx:2163
+msgid "More tools"
+msgstr "Plus d’outils"
+
+#: src/components/Whiteboard.tsx:1765
 msgid "Move the best ideas here"
 msgstr "Déplacez ici les meilleures idées"
 
@@ -2327,7 +2335,7 @@ msgid "Moved the view"
 msgstr "Vue déplacée"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:825
+#: src/views/Lobby.tsx:828
 msgid "mute_microphone"
 msgstr "Couper le micro"
 
@@ -2373,13 +2381,13 @@ msgstr "Jamais"
 msgid "New API key"
 msgstr "Nouvelle clé d'API"
 
-#: src/components/Whiteboard.tsx:2116
+#: src/components/Whiteboard.tsx:2147
 #: src/views/meeting/boards/RoomBoard.tsx:414
 #: src/views/meeting/boards/RoomBoard.tsx:452
 msgid "New board"
 msgstr "Nouveau tableau"
 
-#: src/components/Whiteboard.tsx:2116
+#: src/components/Whiteboard.tsx:2147
 #: src/views/meeting/boards/RoomBoard.tsx:414
 msgid "New board with the selection"
 msgstr "Nouveau tableau avec la sélection"
@@ -2407,7 +2415,7 @@ msgctxt "the next step of a meeting"
 msgid "Next"
 msgstr "Ensuite"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:276
+#: src/views/meeting/LiveKitVideoArea.tsx:287
 msgid "Next page"
 msgstr "Page suivante"
 
@@ -2415,7 +2423,7 @@ msgstr "Page suivante"
 msgid "Next Steps:"
 msgstr "Prochaines etapes :"
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "No"
 msgstr "Non"
 
@@ -2499,7 +2507,7 @@ msgstr "Non. Les invités entrent par le lien ou le nom de la salle, dans un nav
 msgid "Nobody drew, wrote or noted anything in this meeting."
 msgstr "Personne n’a rien dessiné, écrit ni noté pendant cette réunion."
 
-#: src/views/Lobby.tsx:722
+#: src/views/Lobby.tsx:725
 #: src/views/meeting/EffectsPanel.tsx:141
 #: src/views/meeting/EffectsPanel.tsx:147
 #: src/views/meeting/SettingsModal.tsx:160
@@ -2520,12 +2528,12 @@ msgstr "Aucune"
 msgid "Not connected to the room yet."
 msgstr "Pas encore connecté à la salle."
 
-#: src/router.tsx:557
+#: src/router.tsx:553
 msgid "Not Found"
 msgstr "Introuvable"
 
-#: src/components/Whiteboard.tsx:1912
-#: src/components/Whiteboard.tsx:2000
+#: src/components/Whiteboard.tsx:1942
+#: src/components/Whiteboard.tsx:2031
 msgid "Note"
 msgstr "Note adhésive"
 
@@ -2534,20 +2542,21 @@ msgstr "Note adhésive"
 msgid "Note:"
 msgstr "Note :"
 
-#: src/components/MeetingDoc.tsx:209
+#: src/components/MeetingDoc.tsx:218
 #: src/views/admin/components/RoomMenu.tsx:120
 #: src/views/admin/room/RoomPage.tsx:67
 #: src/views/admin/room/RoomPage.tsx:130
 #: src/views/admin/room/SessionPage.tsx:121
 #: src/views/admin/room/SessionPage.tsx:173
 #: src/views/Goodbye.tsx:35
-#: src/views/Meeting.tsx:752
-#: src/views/Meeting.tsx:764
+#: src/views/Meeting.tsx:750
+#: src/views/Meeting.tsx:762
 #: src/views/meeting/LKControls.tsx:302
 msgid "Notes"
 msgstr "Notes"
 
-#: src/views/Meeting.tsx:780
+#: src/views/Meeting.tsx:778
+#: src/views/meeting/sessions/SessionNotes.tsx:15
 msgid "Notes could not be loaded. Leave the meeting and join again to retry."
 msgstr "Impossible de charger les notes. Quittez la réunion et rejoignez-la pour réessayer."
 
@@ -2590,7 +2599,7 @@ msgstr "Au tableau"
 msgid "On this page"
 msgstr "Sur cette page"
 
-#: src/components/Whiteboard.tsx:1745
+#: src/components/Whiteboard.tsx:1764
 msgid "One idea per note"
 msgstr "Une idée par note"
 
@@ -2619,7 +2628,7 @@ msgstr "Seules les images PNG, JPEG, GIF et WebP peuvent être partagées."
 msgid "Only workspace owners and admins can manage API keys."
 msgstr "Seuls les propriétaires et administrateurs de l'espace de travail peuvent gérer les clés d'API."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:357
+#: src/views/meeting/LiveKitVideoArea.tsx:368
 msgid "Only you see this preview. Everyone else sees your screen full size."
 msgstr "Vous seul voyez cet aperçu. Les autres voient votre écran en grand."
 
@@ -2699,7 +2708,7 @@ msgstr "Facultatif. Transcrit les enregistrements."
 msgid "Optional. Turns on paid plans."
 msgstr "Facultatif. Active les offres payantes."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:181
+#: src/views/meeting/LiveKitVideoArea.tsx:192
 msgid "Options for {name}"
 msgstr "Options pour {name}"
 
@@ -2711,7 +2720,7 @@ msgstr "Ou continuer avec"
 msgid "or enter URL below"
 msgstr "ou entrez l'URL ci-dessous"
 
-#: src/components/MeetingDoc.tsx:306
+#: src/components/MeetingDoc.tsx:315
 msgid "Ordered List"
 msgstr "Liste numérotée"
 
@@ -2734,15 +2743,15 @@ msgstr "Propriétaire"
 msgid "Owners and admins create keys in the dashboard under Settings, API keys. A key acts for its workspace and sees only that workspace's rooms. The dashboard shows a key once, when you create it. If a key gets out, revoke it there; requests with it stop at once."
 msgstr "Les propriétaires et administrateurs créent des clés dans le tableau de bord, sous Paramètres, Clés d'API. Une clé agit pour son espace de travail et ne voit que ses salles. Le tableau de bord n'affiche une clé qu'une fois, à sa création. Si une clé fuite, révoquez-la là ; les requêtes avec elle échouent aussitôt."
 
-#: src/components/Whiteboard.tsx:1477
+#: src/components/Whiteboard.tsx:1494
 msgid "Pages and uploaded images stay in their room: paste them there, or upload them here."
 msgstr "Les pages et les images importées restent dans leur salle : collez-les là-bas ou importez-les ici."
 
-#: src/components/Whiteboard.tsx:1996
+#: src/components/Whiteboard.tsx:2027
 msgid "Pan"
 msgstr "Déplacer"
 
-#: src/components/Whiteboard.tsx:1727
+#: src/components/Whiteboard.tsx:1746
 msgid "Parallelogram"
 msgstr "Parallélogramme"
 
@@ -2754,8 +2763,8 @@ msgstr "Participant"
 #: src/views/Auth.tsx:40
 #: src/views/Goodbye.tsx:31
 #: src/views/Landing.tsx:163
-#: src/views/Meeting.tsx:751
-#: src/views/Meeting.tsx:763
+#: src/views/Meeting.tsx:749
+#: src/views/Meeting.tsx:761
 #: src/views/meeting/LKControls.tsx:295
 #: src/views/meeting/LKControls.tsx:332
 msgid "Participants"
@@ -2771,7 +2780,7 @@ msgstr "Site web du partenaire"
 
 #. js-lingui-explicit-id
 #: src/views/Auth.tsx:244
-#: src/views/Lobby.tsx:978
+#: src/views/Lobby.tsx:981
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -2781,7 +2790,7 @@ msgid "Password protected"
 msgstr "Protégée par mot de passe"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:581
+#: src/views/Lobby.tsx:584
 msgid "msg_password_required"
 msgstr "Le mot de passe est requis"
 
@@ -2806,7 +2815,7 @@ msgstr "Pause"
 msgid "Paused"
 msgstr "En pause"
 
-#: src/components/Whiteboard.tsx:1998
+#: src/components/Whiteboard.tsx:2029
 msgid "Pen"
 msgstr "Stylo"
 
@@ -2819,19 +2828,19 @@ msgstr "Accès refusé"
 msgid "Personal"
 msgstr "Personnel"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:172
+#: src/views/meeting/LiveKitVideoArea.tsx:183
 msgid "Pin {name} for me"
 msgstr "Épingler {name} pour moi"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:203
+#: src/views/meeting/LiveKitVideoArea.tsx:214
 msgid "Pin for me"
 msgstr "Épingler pour moi"
 
-#: src/components/Whiteboard.tsx:1722
+#: src/components/Whiteboard.tsx:1741
 msgid "Pink"
 msgstr "Rose"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:673
+#: src/views/meeting/LiveKitVideoArea.tsx:683
 msgid "Pinned for you"
 msgstr "Épinglé pour vous"
 
@@ -2839,12 +2848,12 @@ msgstr "Épinglé pour vous"
 msgid "Plan & Billing"
 msgstr "Plan et facturation"
 
-#: src/views/Lobby.tsx:803
+#: src/views/Lobby.tsx:806
 msgid "Please allow camera and microphone access to join the meeting."
 msgstr "Veuillez autoriser l'accès à la caméra et au microphone pour rejoindre la réunion."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:542
+#: src/views/Lobby.tsx:545
 msgid "msg_enter_name"
 msgstr "Veuillez entrer votre nom"
 
@@ -2853,7 +2862,7 @@ msgstr "Veuillez entrer votre nom"
 msgid "Please select an image file."
 msgstr "Veuillez sélectionner un fichier image."
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "Plus one"
 msgstr "Plus un"
 
@@ -2861,15 +2870,15 @@ msgstr "Plus un"
 msgid "Powered by KLIPY"
 msgstr "Fourni par KLIPY"
 
-#: src/router.tsx:416
+#: src/router.tsx:417
 msgid "Preparing secure device handoff…"
 msgstr "Préparation du changement sécurisé d’appareil…"
 
-#: src/views/Lobby.tsx:639
+#: src/views/Lobby.tsx:642
 msgid "Preparing your lobby for /{roomSlug}"
 msgstr "Preparation de votre lobby pour /{roomSlug}"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:274
+#: src/views/meeting/LiveKitVideoArea.tsx:285
 msgid "Previous page"
 msgstr "Page précédente"
 
@@ -2908,7 +2917,7 @@ msgstr "Profil et déconnexion"
 msgid "Profile Details"
 msgstr "Détails du profil"
 
-#: src/views/admin/hooks/useAdminController.ts:231
+#: src/views/admin/hooks/useAdminController.ts:235
 msgid "Profile updated"
 msgstr "Profil mis à jour"
 
@@ -2938,8 +2947,8 @@ msgstr "Vue d’ensemble ajoutée au tableau"
 msgid "Put back on the board"
 msgstr "Remettre au tableau"
 
-#: src/components/Whiteboard.tsx:1724
-#: src/components/Whiteboard.tsx:1744
+#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1763
 msgid "Question"
 msgstr "Question"
 
@@ -2952,7 +2961,7 @@ msgstr "Des réponses claires à vos questions."
 msgid "Quick Start"
 msgstr "Demarrage rapide"
 
-#: src/components/MeetingDoc.tsx:317
+#: src/components/MeetingDoc.tsx:326
 msgid "Quote"
 msgstr "Citation"
 
@@ -2969,7 +2978,7 @@ msgstr "Réaction non enregistrée. Réessayez."
 msgid "Read the API docs"
 msgstr "Lire la documentation de l'API"
 
-#: src/components/MeetingDoc.tsx:214
+#: src/components/MeetingDoc.tsx:223
 #: src/views/meeting/boards/RoomBoard.tsx:304
 msgid "Read-only"
 msgstr "Lecture seule"
@@ -2978,7 +2987,7 @@ msgstr "Lecture seule"
 msgid "Ready"
 msgstr "Prêt"
 
-#: src/views/Lobby.tsx:885
+#: src/views/Lobby.tsx:888
 msgid "Ready?"
 msgstr "Prêt ?"
 
@@ -3019,7 +3028,7 @@ msgstr "Enregistrement"
 msgid "Recording covers the main room only during breakout sessions."
 msgstr "L’enregistrement couvre uniquement la salle principale pendant les sessions en sous-groupes."
 
-#: src/views/Meeting.tsx:442
+#: src/views/Meeting.tsx:438
 msgid "Recording error"
 msgstr "Erreur d’enregistrement"
 
@@ -3040,7 +3049,7 @@ msgstr "Minutes d'enregistrement : non défini"
 msgid "Recording minutes"
 msgstr "Minutes d’enregistrement"
 
-#: src/views/Meeting.tsx:437
+#: src/views/Meeting.tsx:433
 msgid "Recording requires a paid workspace plan. Upgrade to Pro to enable it."
 msgstr "L'enregistrement nécessite un forfait payant. Passez à Pro pour l'activer."
 
@@ -3072,7 +3081,7 @@ msgstr "Impossible de charger les enregistrements"
 msgid "Recordings from your workspace will appear here."
 msgstr "Les enregistrements de votre espace de travail apparaîtront ici."
 
-#: src/components/Whiteboard.tsx:2002
+#: src/components/Whiteboard.tsx:2033
 msgid "Rectangle"
 msgstr "Rectangle"
 
@@ -3080,8 +3089,8 @@ msgstr "Rectangle"
 msgid "Redistribute"
 msgstr "Redistribuer"
 
-#: src/components/MeetingDoc.tsx:331
-#: src/components/Whiteboard.tsx:1991
+#: src/components/MeetingDoc.tsx:340
+#: src/components/Whiteboard.tsx:2022
 msgid "Redo"
 msgstr "Rétablir"
 
@@ -3152,7 +3161,7 @@ msgstr "Reinitialiser le mot de passe"
 msgid "Reset Your Password"
 msgstr "Reinitialisez votre mot de passe"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:258
+#: src/views/meeting/LiveKitVideoArea.tsx:269
 msgid "Reset zoom"
 msgstr "Réinitialiser le zoom"
 
@@ -3172,7 +3181,7 @@ msgstr "Résultat"
 msgid "Resume"
 msgstr "Reprendre"
 
-#: src/components/Whiteboard.tsx:1732
+#: src/components/Whiteboard.tsx:1751
 msgid "Retrospective"
 msgstr "Rétrospective"
 
@@ -3192,11 +3201,11 @@ msgstr "Renvoie une salle."
 msgid "Returns the transcript: <0>status</0>, the full <1>text</1>, and <2>segments</2> with start and end in milliseconds and a speaker number. Answers 404 while there is none."
 msgstr "Renvoie la transcription : <0>status</0>, le <1>text</1> complet et <2>segments</2> avec début et fin en millisecondes et un numéro d'intervenant. Répond 404 tant qu'il n'y en a pas."
 
-#: src/views/admin/hooks/useAdminController.ts:172
+#: src/views/admin/hooks/useAdminController.ts:176
 msgid "Review billing settings"
 msgstr "Vérifiez la facturation"
 
-#: src/components/MeetingDoc.tsx:112
+#: src/components/MeetingDoc.tsx:114
 msgid "Review last week's metrics"
 msgstr "Consultez les métriques de la semaine dernière"
 
@@ -3234,7 +3243,7 @@ msgstr "Rôle"
 msgid "Room"
 msgstr "Salle"
 
-#: src/views/admin/hooks/useAdminController.ts:215
+#: src/views/admin/hooks/useAdminController.ts:219
 msgid "Room created"
 msgstr "Salle créée"
 
@@ -3244,12 +3253,12 @@ msgstr "Limite de salle : non défini"
 
 #: src/views/Auth.tsx:52
 #: src/views/Landing.tsx:157
-#: src/views/Lobby.tsx:875
+#: src/views/Lobby.tsx:878
 msgid "Room link"
 msgstr "Lien de la salle"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:620
+#: src/views/Lobby.tsx:623
 msgid "Room logo"
 msgstr "Logo de la salle"
 
@@ -3270,11 +3279,11 @@ msgstr "Le nom de la salle est requis"
 msgid "Room name or link"
 msgstr "Nom ou lien de la salle"
 
-#: src/views/Lobby.tsx:657
+#: src/views/Lobby.tsx:660
 msgid "Room Not Found"
 msgstr "Salle introuvable"
 
-#: src/router.tsx:418
+#: src/router.tsx:419
 msgid "Room not found."
 msgstr "Salle introuvable."
 
@@ -3283,7 +3292,7 @@ msgid "Room not found. Check the room link and try again."
 msgstr "Salle introuvable. Vérifiez le lien et réessayez."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:992
+#: src/views/Lobby.tsx:995
 msgid "placeholder_room_password"
 msgstr "Mot de passe de la salle"
 
@@ -3296,7 +3305,7 @@ msgstr "Mot de passe de la salle"
 msgid "Room Type (optional label)"
 msgstr "Type de salle (étiquette optionnelle)"
 
-#: src/views/admin/hooks/useAdminController.ts:197
+#: src/views/admin/hooks/useAdminController.ts:201
 msgid "Room updated"
 msgstr "Salle mise à jour"
 
@@ -3348,7 +3357,7 @@ msgstr "Enregistrer"
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
-#: src/components/MeetingDoc.tsx:350
+#: src/components/MeetingDoc.tsx:359
 #: src/views/admin/room/RoomPage.tsx:135
 #: src/views/Auth.tsx:49
 #: src/views/Goodbye.tsx:37
@@ -3360,11 +3369,11 @@ msgstr "Enregistré dans cette salle"
 msgid "Say “Vivo”, then what you need."
 msgstr "Dites « Vivo », puis ce dont vous avez besoin."
 
-#: src/components/Whiteboard.tsx:1958
+#: src/components/Whiteboard.tsx:1988
 msgid "Say something"
 msgstr "Dire quelque chose"
 
-#: src/components/Whiteboard.tsx:1957
+#: src/components/Whiteboard.tsx:1987
 msgid "Say something at your cursor"
 msgstr "Dire quelque chose à votre curseur"
 
@@ -3382,15 +3391,15 @@ msgstr "Rechercher dans la documentation…"
 msgid "Search GIFs"
 msgstr "Rechercher des GIF"
 
-#: src/components/Whiteboard.tsx:2028
+#: src/components/Whiteboard.tsx:2059
 msgid "Section"
 msgstr "Section"
 
-#: src/components/Whiteboard.tsx:2105
+#: src/components/Whiteboard.tsx:2136
 msgid "Section without a name"
 msgstr "Section sans nom"
 
-#: src/components/Whiteboard.tsx:2094
+#: src/components/Whiteboard.tsx:2125
 msgid "Sections"
 msgstr "Sections"
 
@@ -3411,7 +3420,7 @@ msgstr "Découvrez à quoi ressemble une salle"
 msgid "Seek to {0}"
 msgstr "Aller à {0}"
 
-#: src/components/Whiteboard.tsx:1995
+#: src/components/Whiteboard.tsx:2026
 msgid "Select"
 msgstr "Sélectionner"
 
@@ -3424,11 +3433,11 @@ msgstr "Sélectionnez un élément du tableau pour lui donner un point."
 msgid "Select user…"
 msgstr "Sélectionner un utilisateur…"
 
-#: src/components/Whiteboard.tsx:2123
+#: src/components/Whiteboard.tsx:2154
 msgid "Selection as PNG"
 msgstr "Sélection en PNG"
 
-#: src/components/Whiteboard.tsx:2126
+#: src/components/Whiteboard.tsx:2157
 msgid "Selection as SVG"
 msgstr "Sélection en SVG"
 
@@ -3554,7 +3563,7 @@ msgstr "Les notes partagées ont été enregistrées dans ce salon"
 msgid "Sharp"
 msgstr "Droits"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:176
+#: src/views/meeting/LiveKitVideoArea.tsx:187
 msgid "Show {name} large"
 msgstr "Afficher {name} en grand"
 
@@ -3563,13 +3572,13 @@ msgstr "Afficher {name} en grand"
 msgid "Show all {0} messages"
 msgstr "Afficher les {0} messages"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:197
+#: src/views/meeting/LiveKitVideoArea.tsx:208
 msgid "Show large"
 msgstr "Afficher en grand"
 
 #. js-lingui-explicit-id
 #: src/views/Auth.tsx:251
-#: src/views/Lobby.tsx:995
+#: src/views/Lobby.tsx:998
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
@@ -3577,8 +3586,8 @@ msgstr "Afficher le mot de passe"
 msgid "Show result"
 msgstr "Afficher le résultat"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:168
-#: src/views/meeting/LiveKitVideoArea.tsx:208
+#: src/views/meeting/LiveKitVideoArea.tsx:179
+#: src/views/meeting/LiveKitVideoArea.tsx:219
 msgid "Show the whole picture"
 msgstr "Afficher l’image entière"
 
@@ -3618,7 +3627,7 @@ msgstr "Slug (URL)"
 msgid "Slug is required"
 msgstr "Le slug est requis"
 
-#: src/components/Whiteboard.tsx:1930
+#: src/components/Whiteboard.tsx:1960
 msgid "Small"
 msgstr "Petite"
 
@@ -3634,10 +3643,11 @@ msgstr "Trait plein"
 msgid "Someone"
 msgstr "Quelqu’un"
 
-#: src/views/Meeting.tsx:465
+#: src/views/Meeting.tsx:461
 msgid "Someone else updated the notes. Copy or download your draft before reloading."
 msgstr "Une autre personne a modifié les notes. Copiez ou téléchargez votre brouillon avant de recharger la page."
 
+#: src/components/MeetingDoc.tsx:208
 #: src/components/ToastProvider.tsx:18
 #: src/views/admin/room/SessionPage.tsx:87
 #: src/views/admin/room/SessionPage.tsx:99
@@ -3653,8 +3663,8 @@ msgid "Source available"
 msgstr "Code source disponible"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:743
-#: src/views/Lobby.tsx:750
+#: src/views/Lobby.tsx:746
+#: src/views/Lobby.tsx:753
 msgid "lobby_speaker_label"
 msgstr "Haut-parleur"
 
@@ -3677,7 +3687,7 @@ msgstr "Intervenant {0}"
 msgid "Speaker view"
 msgstr "Vue intervenant"
 
-#: src/components/Whiteboard.tsx:1727
+#: src/components/Whiteboard.tsx:1746
 msgid "Speech bubble"
 msgstr "Bulle"
 
@@ -3686,16 +3696,16 @@ msgstr "Bulle"
 msgid "SSL & Domains"
 msgstr "SSL et domaines"
 
-#: src/components/Whiteboard.tsx:2036
+#: src/components/Whiteboard.tsx:2067
 msgid "Stamp"
 msgstr "Tampon"
 
-#: src/components/Whiteboard.tsx:2040
+#: src/components/Whiteboard.tsx:2071
 msgid "Stamps"
 msgstr "Tampons"
 
-#: src/components/Whiteboard.tsx:1724
-#: src/components/Whiteboard.tsx:1727
+#: src/components/Whiteboard.tsx:1743
+#: src/components/Whiteboard.tsx:1746
 msgid "Star"
 msgstr "Étoile"
 
@@ -3711,7 +3721,7 @@ msgstr "Lancer un vote par points"
 msgid "Start Recording"
 msgstr "Demarrer l'enregistrement"
 
-#: src/components/MeetingDoc.tsx:110
+#: src/components/MeetingDoc.tsx:112
 msgid "Start typing your agenda, minutes, and action items here..."
 msgstr "Commencez à saisir ici votre ordre du jour, vos comptes rendus et vos actions…"
 
@@ -3737,7 +3747,7 @@ msgstr "Statut"
 msgid "Step {0} of {1}"
 msgstr "Etape {0} sur {1}"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:355
+#: src/views/meeting/LiveKitVideoArea.tsx:366
 msgid "Stop presenting"
 msgstr "Arrêter la présentation"
 
@@ -3754,7 +3764,7 @@ msgstr "Arrêter le partage"
 msgid "Stop timer"
 msgstr "Arrêter le minuteur"
 
-#: src/components/MeetingDoc.tsx:272
+#: src/components/MeetingDoc.tsx:281
 msgid "Strikethrough"
 msgstr "Barré"
 
@@ -3780,14 +3790,14 @@ msgstr "Style de trait"
 msgid "Stroke width"
 msgstr "Épaisseur du trait"
 
-#: src/components/Whiteboard.tsx:2080
+#: src/components/Whiteboard.tsx:2111
 #: src/components/whiteboard/StylePanel.tsx:165
 msgid "Style"
 msgstr "Style"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:163
-#: src/views/meeting/LiveKitVideoArea.tsx:214
-#: src/views/meeting/LiveKitVideoArea.tsx:425
+#: src/views/meeting/LiveKitVideoArea.tsx:174
+#: src/views/meeting/LiveKitVideoArea.tsx:225
+#: src/views/meeting/LiveKitVideoArea.tsx:436
 #: src/views/meeting/LKControls.tsx:366
 msgid "Switch camera"
 msgstr "Changer de caméra"
@@ -3816,8 +3826,8 @@ msgstr "Passer au mode clair"
 msgid "System Default"
 msgstr "Par défaut du système"
 
-#: src/components/Whiteboard.tsx:1902
-#: src/components/Whiteboard.tsx:2033
+#: src/components/Whiteboard.tsx:1932
+#: src/components/Whiteboard.tsx:2064
 msgid "Table"
 msgstr "Tableau"
 
@@ -3833,12 +3843,12 @@ msgstr "Retiré des notes"
 msgid "Talk, take shared notes, sketch on the whiteboard, share your screen and open breakout rooms, all in the same room."
 msgstr "Échangez, prenez des notes partagées, esquissez au tableau blanc, partagez votre écran et ouvrez des salles de sous-groupes, le tout dans la même salle."
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "Tape"
 msgstr "Ruban adhésif"
 
-#: src/components/Whiteboard.tsx:1873
-#: src/components/Whiteboard.tsx:2001
+#: src/components/Whiteboard.tsx:1903
+#: src/components/Whiteboard.tsx:2032
 msgid "Task"
 msgstr "Tâche"
 
@@ -3870,13 +3880,13 @@ msgstr "Tavio a besoin d'acces a votre camera et votre microphone."
 msgid "Team Members"
 msgstr "Membres de l'équipe"
 
-#: src/components/Whiteboard.tsx:2059
-#: src/components/Whiteboard.tsx:2061
+#: src/components/Whiteboard.tsx:2090
+#: src/components/Whiteboard.tsx:2092
 msgid "Templates"
 msgstr "Modèles"
 
-#: src/components/Whiteboard.tsx:1845
-#: src/components/Whiteboard.tsx:2032
+#: src/components/Whiteboard.tsx:1875
+#: src/components/Whiteboard.tsx:2063
 msgid "Text"
 msgstr "Texte"
 
@@ -3885,7 +3895,7 @@ msgstr "Texte"
 msgid "Text align"
 msgstr "Alignement du texte"
 
-#: src/components/Whiteboard.tsx:1845
+#: src/components/Whiteboard.tsx:1875
 msgid "Text in the shape"
 msgstr "Texte dans la forme"
 
@@ -3922,7 +3932,7 @@ msgstr "Le corps ou un champ n'est pas valide. Le message indique lequel."
 msgid "The call is over."
 msgstr "L’appel est terminé."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:688
+#: src/views/meeting/LiveKitVideoArea.tsx:698
 #: src/views/meeting/LKControls.tsx:124
 msgid "The camera could not be switched. Try again, or pick one in Settings."
 msgstr "Impossible de changer de caméra. Réessayez ou choisissez-en une dans les paramètres."
@@ -3963,7 +3973,7 @@ msgstr "{'de': 'Der Meetingraum mit einer groß gezeigten Person, den anderen da
 msgid "The page could not be added."
 msgstr "La page n’a pas pu être ajoutée."
 
-#: src/components/Whiteboard.tsx:662
+#: src/components/Whiteboard.tsx:677
 msgid "The page is too large (at most 300 KB)."
 msgstr "La page est trop volumineuse (300 Ko au maximum)."
 
@@ -3975,7 +3985,7 @@ msgstr "Le chemin existe, mais pas avec cette méthode. L'en-tête <0>Allow</0> 
 msgid "The previous board is in the history."
 msgstr "Le tableau précédent est dans l’historique."
 
-#: src/views/Lobby.tsx:660
+#: src/views/Lobby.tsx:663
 msgid "The room /{roomSlug} does not exist or has been deleted."
 msgstr "La salle /{roomSlug} n’existe pas ou a été supprimée."
 
@@ -4019,7 +4029,7 @@ msgstr "La vidéo de cet enregistrement n'est pas encore disponible."
 msgid "The web app is React and Vite, and it is served as static files."
 msgstr "L’application web utilise React et Vite et est servie sous forme de fichiers statiques."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:619
+#: src/views/meeting/LiveKitVideoArea.tsx:37
 msgid "The whiteboard could not be loaded. Leave the meeting and join again to retry."
 msgstr "Impossible de charger le tableau blanc. Quittez la réunion et rejoignez-la pour réessayer."
 
@@ -4037,7 +4047,7 @@ msgid "Thin"
 msgstr "Fin"
 
 #: src/components/sessions/BoardThumb.tsx:296
-#: src/components/Whiteboard.tsx:1974
+#: src/components/Whiteboard.tsx:2004
 msgid "This board is empty"
 msgstr "Ce tableau est vide"
 
@@ -4099,11 +4109,11 @@ msgstr "Cette session n’est plus dans l’historique."
 msgid "This slug is already in use"
 msgstr "Ce slug est déjà utilisé"
 
-#: src/components/Whiteboard.tsx:1724
+#: src/components/Whiteboard.tsx:1743
 msgid "Thumbs up"
 msgstr "Pouce levé"
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Thursday"
 msgstr "Jeudi"
 
@@ -4116,11 +4126,11 @@ msgstr "Temps écoulé"
 msgid "Timer"
 msgstr "Minuteur"
 
-#: src/components/Whiteboard.tsx:1739
+#: src/components/Whiteboard.tsx:1758
 msgid "To do"
 msgstr "À faire"
 
-#: src/components/Whiteboard.tsx:1734
+#: src/components/Whiteboard.tsx:1753
 msgid "To improve"
 msgstr "À améliorer"
 
@@ -4133,7 +4143,7 @@ msgid "Toggle dark mode"
 msgstr "Activer ou désactiver le mode sombre"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:737
+#: src/views/Lobby.tsx:740
 msgid "lobby_noise_reduction_toggle"
 msgstr "Activer ou désactiver la réduction du bruit"
 
@@ -4152,8 +4162,8 @@ msgstr "Trop de requêtes avec cette clé."
 #: src/views/admin/components/RecordingsSection.tsx:155
 #: src/views/admin/components/RecordingViewerModal.tsx:61
 #: src/views/admin/components/RecordingViewerModal.tsx:62
-#: src/views/Meeting.tsx:755
-#: src/views/Meeting.tsx:767
+#: src/views/Meeting.tsx:753
+#: src/views/Meeting.tsx:765
 #: src/views/meeting/LKControls.tsx:351
 #: src/views/meeting/TranscriptPanel.tsx:102
 msgid "Transcript"
@@ -4188,24 +4198,24 @@ msgstr "Transcription en cours"
 msgid "Trial"
 msgstr "Essai"
 
-#: src/components/Whiteboard.tsx:1728
+#: src/components/Whiteboard.tsx:1747
 msgid "Triangle"
 msgstr "Triangle"
 
-#: src/router.tsx:90
+#: src/router.tsx:94
 #: src/views/admin/components/RecordingsSection.tsx:96
 #: src/views/admin/components/settings/BillingPanel.tsx:76
-#: src/views/Lobby.tsx:804
+#: src/views/Lobby.tsx:807
 #: src/views/Onboarding.tsx:142
 msgid "Try Again"
 msgstr "Réessayer"
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Tuesday"
 msgstr "Mardi"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:838
+#: src/views/Lobby.tsx:841
 msgid "turn_camera_off"
 msgstr "Désactiver la caméra"
 
@@ -4214,7 +4224,7 @@ msgid "Turn camera off"
 msgstr "Désactiver la caméra"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:838
+#: src/views/Lobby.tsx:841
 msgid "turn_camera_on"
 msgstr "Activer la caméra"
 
@@ -4240,17 +4250,17 @@ msgstr "Tapez un message..."
 msgid "Unable to reconnect."
 msgstr "Impossible de se reconnecter."
 
-#: src/views/Meeting.tsx:466
+#: src/views/Meeting.tsx:462
 msgid "Unable to save notes."
 msgstr "Impossible d’enregistrer les notes."
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:510
+#: src/views/Lobby.tsx:513
 msgid "bg_effect_init_failed"
 msgstr "Impossible de demarrer les effets d'arriere-plan."
 
-#: src/views/admin/hooks/useAdminController.ts:316
-#: src/views/admin/hooks/useAdminController.ts:317
+#: src/views/admin/hooks/useAdminController.ts:320
+#: src/views/admin/hooks/useAdminController.ts:321
 msgid "Unable to start upgrade"
 msgstr "Impossible de lancer la mise à niveau"
 
@@ -4258,7 +4268,7 @@ msgstr "Impossible de lancer la mise à niveau"
 msgid "Unable to sync whiteboard."
 msgstr "Impossible de synchroniser le tableau blanc."
 
-#: src/views/Meeting.tsx:501
+#: src/views/Meeting.tsx:499
 msgid "Unable to update lock."
 msgstr "Impossible de modifier le verrouillage."
 
@@ -4267,8 +4277,8 @@ msgstr "Impossible de modifier le verrouillage."
 msgid "Unassigned"
 msgstr "Non assignes"
 
-#: src/components/MeetingDoc.tsx:324
-#: src/components/Whiteboard.tsx:1990
+#: src/components/MeetingDoc.tsx:333
+#: src/components/Whiteboard.tsx:2021
 #: src/views/meeting/assistant/AssistantOverlay.tsx:172
 #: src/views/meeting/boards/RoomBoard.tsx:437
 msgid "Undo"
@@ -4286,12 +4296,12 @@ msgstr "Dissocier"
 msgid "Unlock"
 msgstr "Déverrouiller"
 
-#: src/components/MeetingDoc.tsx:220
+#: src/components/MeetingDoc.tsx:229
 msgid "Unlock for everyone"
 msgstr "Déverrouiller pour tout le monde"
 
 #. js-lingui-explicit-id
-#: src/views/Lobby.tsx:825
+#: src/views/Lobby.tsx:828
 msgid "unmute_microphone"
 msgstr "Réactiver le micro"
 
@@ -4303,15 +4313,15 @@ msgstr "Réactiver le microphone"
 msgid "Unpaid"
 msgstr "Impayé"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:202
+#: src/views/meeting/LiveKitVideoArea.tsx:213
 msgid "Unpin"
 msgstr "Ne plus épingler"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:172
+#: src/views/meeting/LiveKitVideoArea.tsx:183
 msgid "Unpin {name}"
 msgstr "Ne plus épingler {name}"
 
-#: src/views/admin/hooks/useAdminController.ts:201
+#: src/views/admin/hooks/useAdminController.ts:205
 msgid "Untitled Room"
 msgstr "Salle sans titre"
 
@@ -4319,8 +4329,8 @@ msgstr "Salle sans titre"
 msgid "Up next"
 msgstr "Ensuite"
 
-#: src/views/admin/hooks/useAdminController.ts:311
-#: src/views/admin/hooks/useAdminController.ts:312
+#: src/views/admin/hooks/useAdminController.ts:315
+#: src/views/admin/hooks/useAdminController.ts:316
 msgid "Upgrade is not available right now"
 msgstr "La mise à niveau n'est pas disponible pour le moment"
 
@@ -4399,17 +4409,17 @@ msgstr "Consultez les sessions actives, créez des salles permanentes et gérez 
 msgid "View your rooms"
 msgstr "Voir vos salles"
 
-#: src/components/Whiteboard.tsx:1722
+#: src/components/Whiteboard.tsx:1741
 msgid "Violet"
 msgstr "Violet"
 
-#: src/views/Lobby.tsx:696
+#: src/views/Lobby.tsx:699
 #: src/views/meeting/EffectsPanel.tsx:80
 msgid "Virtual Backgrounds"
 msgstr "Arrière-plans virtuels"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:631
-#: src/views/meeting/LiveKitVideoArea.tsx:644
+#: src/views/meeting/LiveKitVideoArea.tsx:641
+#: src/views/meeting/LiveKitVideoArea.tsx:654
 msgid "Waiting for participants..."
 msgstr "En attente des participants..."
 
@@ -4430,11 +4440,11 @@ msgstr "Nous avons envoyé un lien de réinitialisation de mot de passe à <0>{e
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Wednesday"
 msgstr "Mercredi"
 
-#: src/components/Whiteboard.tsx:1748
+#: src/components/Whiteboard.tsx:1767
 msgid "Week plan"
 msgstr "Planning de la semaine"
 
@@ -4454,19 +4464,19 @@ msgstr "Bienvenue sur Tavio"
 msgid "Welcome to your Dashboard"
 msgstr "Bienvenue dans votre tableau de bord"
 
-#: src/components/Whiteboard.tsx:1733
+#: src/components/Whiteboard.tsx:1752
 msgid "Went well"
 msgstr "Ça a marché"
 
-#: src/components/Whiteboard.tsx:1735
+#: src/components/Whiteboard.tsx:1754
 msgid "What could we try?"
 msgstr "Que pourrions-nous essayer ?"
 
-#: src/components/Whiteboard.tsx:1744
+#: src/components/Whiteboard.tsx:1763
 msgid "What do we want to solve?"
 msgstr "Que voulons-nous résoudre ?"
 
-#: src/components/Whiteboard.tsx:1734
+#: src/components/Whiteboard.tsx:1753
 msgid "What got in the way?"
 msgstr "Qu’est-ce qui nous a freinés ?"
 
@@ -4478,7 +4488,7 @@ msgstr "Que comprend une salle ?"
 msgid "What stays after the meeting?"
 msgstr "Que reste-t-il après la réunion ?"
 
-#: src/components/Whiteboard.tsx:1733
+#: src/components/Whiteboard.tsx:1752
 msgid "What went well?"
 msgstr "Qu’est-ce qui a bien marché ?"
 
@@ -4487,8 +4497,8 @@ msgid "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or 
 msgstr "Là où un chemin contient <0>{ROOM_PARAM}</0>, vous pouvez donner l'id ou le slug de la salle."
 
 #: src/components/sessions/BoardThumb.tsx:279
-#: src/components/Whiteboard.tsx:1794
-#: src/components/Whiteboard.tsx:1988
+#: src/components/Whiteboard.tsx:1824
+#: src/components/Whiteboard.tsx:2018
 #: src/views/admin/room/RoomPage.tsx:66
 #: src/views/admin/room/RoomPage.tsx:121
 #: src/views/admin/room/SessionPage.tsx:120
@@ -4503,8 +4513,8 @@ msgstr "Tableau blanc"
 msgid "Whiteboard from {shortDate}"
 msgstr "Tableau blanc du {shortDate}"
 
-#: src/components/Whiteboard.tsx:1882
-#: src/components/Whiteboard.tsx:1883
+#: src/components/Whiteboard.tsx:1912
+#: src/components/Whiteboard.tsx:1913
 msgid "Who"
 msgstr "Qui"
 
@@ -4513,7 +4523,7 @@ msgstr "Qui"
 msgid "Who can join?"
 msgstr "Qui peut rejoindre ?"
 
-#: src/components/Whiteboard.tsx:1736
+#: src/components/Whiteboard.tsx:1755
 msgid "Who does what, by when?"
 msgstr "Qui fait quoi, et pour quand ?"
 
@@ -4533,8 +4543,8 @@ msgstr "Espace de travail"
 msgid "Workspace Details"
 msgstr "Détails de l'espace de travail"
 
-#: src/views/admin/hooks/useAdminController.ts:299
-#: src/views/admin/hooks/useAdminController.ts:300
+#: src/views/admin/hooks/useAdminController.ts:303
+#: src/views/admin/hooks/useAdminController.ts:304
 msgid "Workspace is not ready yet"
 msgstr "L'espace de travail n'est pas encore prêt"
 
@@ -4555,7 +4565,7 @@ msgstr "Écrivez un commentaire"
 msgid "Written into the notes"
 msgstr "Écrit dans les notes"
 
-#: src/components/Whiteboard.tsx:1722
+#: src/components/Whiteboard.tsx:1741
 msgid "Yellow"
 msgstr "Jaune"
 
@@ -4563,11 +4573,11 @@ msgstr "Jaune"
 msgid "Yes. Tavio's source code is public under the FSL-1.1-ALv2. Use the hosted version or run the stack in your own environment."
 msgstr "Oui. Le code source de Tavio est public sous licence FSL-1.1-ALv2. Utilisez la version hébergée ou faites tourner la pile dans votre propre environnement."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:447
+#: src/views/meeting/LiveKitVideoArea.tsx:458
 msgid "You"
 msgstr "Vous"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:354
+#: src/views/meeting/LiveKitVideoArea.tsx:365
 msgid "You are presenting to everyone"
 msgstr "Vous présentez à tout le monde"
 
@@ -4595,7 +4605,7 @@ msgstr "Il vous faut Node.js, un compte Convex et un serveur LiveKit ou un compt
 msgid "You're all set!"
 msgstr "Tout est pret !"
 
-#: src/views/Lobby.tsx:888
+#: src/views/Lobby.tsx:891
 msgid "You're joining"
 msgstr "Vous rejoignez"
 
@@ -4615,7 +4625,7 @@ msgstr "Vous avez fait le premier pas vers une infrastructure video securisee et
 msgid "Your access to this room has changed"
 msgstr "Votre accès à cette salle a changé"
 
-#: src/views/Lobby.tsx:729
+#: src/views/Lobby.tsx:732
 #: src/views/meeting/SettingsModal.tsx:166
 msgid "Your browser does not expose noise suppression controls."
 msgstr "Votre navigateur n’expose pas de commandes de suppression du bruit."
@@ -4628,7 +4638,7 @@ msgstr "Votre espace de travail actuel. Pour changer d'espace de travail, utilis
 msgid "Your meeting ends. The work scatters."
 msgstr "Votre réunion se termine. Le travail se disperse."
 
-#: src/router.tsx:435
+#: src/router.tsx:436
 msgid "Your meeting identity, selected room, and breakout assignment will move here. The previous device will be disconnected."
 msgstr "Votre identité de réunion, la salle sélectionnée et l’affectation au sous-groupe passeront ici. L’appareil précédent sera déconnecté."
 
@@ -4640,7 +4650,7 @@ msgstr "Vos réunions. Votre infrastructure. Vos règles."
 msgid "Your password has been updated. Redirecting to login..."
 msgstr "Votre mot de passe a ete mis a jour. Redirection vers la connexion..."
 
-#: src/views/Lobby.tsx:911
+#: src/views/Lobby.tsx:914
 msgid "Your transferred meeting identity is fixed for this handoff."
 msgstr "L’identité de votre réunion transférée est fixe pour ce transfert."
 
@@ -4656,15 +4666,15 @@ msgstr "Votre espace de travail a ete cree. Vous pouvez maintenant creer des sal
 msgid "Yours to run"
 msgstr "Entre vos mains"
 
-#: src/components/Whiteboard.tsx:2090
+#: src/components/Whiteboard.tsx:2121
 msgid "Zoom in"
 msgstr "Zoom avant"
 
-#: src/components/Whiteboard.tsx:2086
+#: src/components/Whiteboard.tsx:2117
 msgid "Zoom out"
 msgstr "Zoom arrière"
 
-#: src/components/Whiteboard.tsx:2087
-#: src/components/Whiteboard.tsx:2087
+#: src/components/Whiteboard.tsx:2118
+#: src/components/Whiteboard.tsx:2118
 msgid "Zoom to fit"
 msgstr "Tout afficher"

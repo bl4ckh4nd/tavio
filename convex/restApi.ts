@@ -4,6 +4,7 @@ import { internal } from "./_generated/api"
 import { countPresent, deleteRoom, insertRoom } from "./rooms"
 import { hashRoomAccessToken } from "./lib/roomAccess"
 import { refuse, type RefusalCode } from "./lib/refusal"
+import { withSpeakerNames } from "./lib/speakers"
 
 // The public REST API at /v1, for servers holding a workspace API key. Every handler acts for the key's
 // workspace only: a room or recording of another workspace answers 404, the same as one that does not exist.
@@ -175,7 +176,7 @@ export const getTranscript = internalQuery({
     return {
       status: transcript.status as string,
       text: (transcript.text ?? null) as string | null,
-      segments: transcript.segments ?? [],
+      segments: (await withSpeakerNames(ctx, recording, transcript)).segments,
     }
   },
 })

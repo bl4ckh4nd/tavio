@@ -1,8 +1,11 @@
-import { internalMutation, query, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
-import { requireRoomManager, requireRoomResourceAccess } from "./lib/roomAccess";
+import { requireRoomManager, requireRoomResourceAccess, resolveParticipant } from "./lib/roomAccess";
 import { livekitRoomNameFor } from "./lib/roomIdentity";
+import { checkSpeechReportRateLimit } from "./lib/rateLimit";
+import { sanitizePlainText } from "./lib/sanitization";
+import { withSpeakerNames } from "./lib/speakers";
 
 const mapRecording = (doc: any) => {
   const { _id, _creationTime, ...rest } = doc;
@@ -74,10 +77,11 @@ export const transcriptForRecording = query({
     const recording = await ctx.db.get(args.recordingId);
     if (!recording) return null;
     await requireRoomResourceAccess(ctx, recording.roomId);
-    return await ctx.db
+    const transcript = await ctx.db
       .query("transcripts")
       .withIndex("by_recording", (q: any) => q.eq("recordingId", args.recordingId))
       .first();
+    return transcript ? await withSpeakerNames(ctx, recording, transcript) : null;
   },
 });
 
@@ -94,7 +98,7 @@ export const latestTranscriptForRoom = query({
         .query("transcripts")
         .withIndex("by_recording", (q: any) => q.eq("recordingId", recording._id))
         .first();
-      if (transcript) return transcript;
+      if (transcript) return await withSpeakerNames(ctx, recording, transcript);
     }
     return null;
   },
@@ -118,6 +122,48 @@ export const infoForControl = query({
       orgId: orgId ?? null,
       externalId,
     };
+  },
+});
+
+/** Spans reach back at most this far; a device sends what it has every 10 seconds. */
+const SPEECH_MAX_AGE_MS = 2 * 60 * 1000;
+const SPEECH_MAX_SPANS = 100;
+
+/**
+ * When the caller's own microphone was speaking, as milliseconds before now, so the device's clock
+ * does not matter. Kept for the running recording, or one that ended a moment ago (the last report
+ * comes after the stop), and used to put names on its transcript.
+ */
+export const reportSpeech = mutation({
+  args: {
+    roomId: v.id("rooms"),
+    accessToken: v.optional(v.string()),
+    userName: v.string(),
+    spans: v.array(v.object({ startAgoMs: v.number(), endAgoMs: v.number() })),
+  },
+  handler: async (ctx, args) => {
+    await requireRoomResourceAccess(ctx, args.roomId, args.accessToken);
+    const identity = await resolveParticipant(ctx, args.roomId, args.accessToken);
+    if (!identity) throw new Error("Join this room first");
+    if (args.spans.length > SPEECH_MAX_SPANS) throw new Error("Too many spans");
+    const now = Date.now();
+    const recording = await ctx.db.query("recordings")
+      .withIndex("by_room", q => q.eq("roomId", args.roomId))
+      .order("desc")
+      .first();
+    if (!recording) return;
+    const running = recording.status === "starting" || recording.status === "recording";
+    if (!running && !(recording.stoppedAt && now - recording.stoppedAt < SPEECH_MAX_AGE_MS)) return;
+    await checkSpeechReportRateLimit(ctx, identity);
+    const until = running ? now : recording.stoppedAt as number;
+    const spans = args.spans
+      .filter(span => Number.isFinite(span.startAgoMs) && Number.isFinite(span.endAgoMs)
+        && span.endAgoMs >= 0 && span.startAgoMs > span.endAgoMs && span.startAgoMs <= SPEECH_MAX_AGE_MS)
+      .map(span => ({ startAt: Math.max(now - span.startAgoMs, recording.startedAt), endAt: Math.min(now - span.endAgoMs, until) }))
+      .filter(span => span.endAt > span.startAt);
+    if (spans.length === 0) return;
+    const name = sanitizePlainText(args.userName).trim().slice(0, 80);
+    await ctx.db.insert("speechSpans", { recordingId: recording._id, identity, name: name || identity, spans });
   },
 });
 

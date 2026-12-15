@@ -1,6 +1,7 @@
 import { internalMutation, mutation, query } from "./_generated/server"
 import { v } from "convex/values"
 import { requireRoomManager, requireRoomResourceAccess } from "./lib/roomAccess"
+import { withSpeakerNames } from "./lib/speakers"
 import {
   SESSION_IDLE_CLOSE_MS,
   closedSessions,
@@ -174,6 +175,30 @@ export const get = query({
         transcriptStatus: (transcripts[i]?.status ?? null) as string | null,
       })),
     }
+  },
+})
+
+/** The finished transcripts of a session's recordings, oldest recording first, for download. */
+export const transcript = query({
+  args: { sessionId: v.id("roomSessions") },
+  handler: async (ctx, args) => {
+    const session = await ctx.db.get(args.sessionId)
+    if (!session) return null
+    await requireRoomMember(ctx, session.roomId)
+    const recordings = (await recordingsOfSession(ctx, session).collect()).sort((a: any, b: any) => a.startedAt - b.startedAt)
+    const transcripts = await Promise.all(
+      recordings.map((r: any) =>
+        ctx.db
+          .query("transcripts")
+          .withIndex("by_recording", (q: any) => q.eq("recordingId", r._id))
+          .first(),
+      ),
+    )
+    const done = recordings.flatMap((r: any, i: number) => (transcripts[i]?.status === "completed" ? [[r, transcripts[i]]] : []))
+    return await Promise.all(done.map(async ([r, t]: any) => {
+      const named = await withSpeakerNames(ctx, r, t)
+      return { startedAt: named.startedAt as number, text: (t.text ?? null) as string | null, segments: named.segments }
+    }))
   },
 })
 

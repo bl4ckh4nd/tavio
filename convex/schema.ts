@@ -300,6 +300,14 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_recording", ["recordingId"]),
+  // When each person's own microphone was speaking during a recording, reported by their device.
+  // Gives the transcript's diarized speakers their names; see convex/lib/speakers.ts.
+  speechSpans: defineTable({
+    recordingId: v.id("recordings"),
+    identity: v.string(),
+    name: v.string(),
+    spans: v.array(v.object({ startAt: v.number(), endAt: v.number() })),
+  }).index("by_recording", ["recordingId"]),
   subscriptions: defineTable({
     orgId: v.id("organizations"),
     planId: v.string(), // "free" | "pro" | "business"

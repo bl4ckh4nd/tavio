@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 - On a phone the whiteboard shows its most used tools in one row. The others open under More tools as a list with their names, and the style card waits for the Style button instead of covering half the board.
 - Two fingers zoom and move the whiteboard on a touch screen. A note, task, stamp or text is placed when the finger lifts, so a pinch never leaves one behind.
+- While Tavio is in the background, a system notification says who joined or wrote in the chat. Several people joining at once share one notification. Where the browser does not allow notifications, the tab title counts them. The switches are in Settings → Notifications.
+- A new chat message shows on a card above the Chat button while the chat is closed. A click on the card opens the chat.
+- Each person can be turned down or muted for you alone, from the tile, its sheet on a phone, or the participant list. The setting lasts until you leave the meeting.
+- The transcript downloads as a text file, in the meeting and from the room history, with the time of day and speaker names. Tavio matches the transcript's speakers to the people whose microphones were active at the time. The API returns the name as `speakerName`.
 - Tavio loads meeting tools when you open them. The dashboard and room history read less data, and recordings in other workspaces no longer slow down your recordings list.
 
 ## 0.1.0 - 2026-11-20

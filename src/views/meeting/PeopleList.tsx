@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
 import { Hand, Share, Mic, MicOff } from 'lucide-react';
 import { useLocalParticipant } from '@livekit/components-react';
 import { usePeople } from './assistant/assistantParticipant';
 import { Participant } from 'livekit-client';
-import { Avatar, Button, Tag } from '../../components/ui';
+import { Avatar, Button, IconButton, Tag } from '../../components/ui';
 import { useToast } from '../../components/ToastProvider';
+import { VolumeControl, VolumeIcon, useVolumeMark } from './listenVolume';
 
 export interface PeopleListProps {
   handRaisedByIdentity: Record<string, boolean>;
@@ -29,6 +30,44 @@ export const ParticipantCount: React.FC = () => {
   return <span className="fig muted text-sm">{count}</span>;
 };
 
+const PersonRow: React.FC<{ participant: Participant; isLocal: boolean; handRaised: boolean }> = ({ participant: p, isLocal, handRaised }) => {
+  const displayName = resolveDisplayName(p);
+  const isMuted = p.isMicrophoneEnabled === false;
+  const volumeMark = useVolumeMark(isLocal ? undefined : p.identity);
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  return (
+    <>
+      <div className="row">
+        <Avatar name={displayName} size="sm" />
+        <span className="row__main">
+          {displayName}
+          {isLocal && <span className="muted font-normal"> <Trans>(You)</Trans></span>}
+        </span>
+        {handRaised && (
+          <Tag>
+            <Hand className="icon" aria-hidden="true" />
+            <Trans>Hand Raised</Trans>
+          </Tag>
+        )}
+        {volumeMark && <Tag variant="quiet">{volumeMark}</Tag>}
+        <span className="muted inline-flex" role="img" aria-label={isMuted ? t`Muted` : t`Mic on`}>
+          {isMuted ? <MicOff className="icon" aria-hidden="true" /> : <Mic className="icon" aria-hidden="true" />}
+        </span>
+        {!isLocal && (
+          <IconButton label={t`Volume of ${displayName} for you`} isOn={volumeOpen} aria-expanded={volumeOpen} onClick={() => setVolumeOpen(open => !open)}>
+            <VolumeIcon identity={p.identity} />
+          </IconButton>
+        )}
+      </div>
+      {volumeOpen && (
+        <div className="row--volume">
+          <VolumeControl identity={p.identity} name={displayName} />
+        </div>
+      )}
+    </>
+  );
+};
+
 export const PeopleList: React.FC<PeopleListProps> = ({ handRaisedByIdentity }) => {
   const remoteParticipants = usePeople();
   const { localParticipant } = useLocalParticipant();
@@ -48,31 +87,14 @@ export const PeopleList: React.FC<PeopleListProps> = ({ handRaisedByIdentity }) 
   return (
     <div className="flex h-full flex-col">
       <div className="panel__body">
-        {allParticipants.map((p) => {
-          const displayName = resolveDisplayName(p);
-          const isLocal = p.sid === localParticipant?.sid;
-          const isMuted = p.isMicrophoneEnabled === false;
-          const handRaised = !!p.identity && !!handRaisedByIdentity[p.identity];
-
-          return (
-            <div key={p.sid} className="row">
-              <Avatar name={displayName} size="sm" />
-              <span className="row__main">
-                {displayName}
-                {isLocal && <span className="muted font-normal"> <Trans>(You)</Trans></span>}
-              </span>
-              {handRaised && (
-                <Tag>
-                  <Hand className="icon" aria-hidden="true" />
-                  <Trans>Hand Raised</Trans>
-                </Tag>
-              )}
-              <span className="muted inline-flex" role="img" aria-label={isMuted ? t`Muted` : t`Mic on`}>
-                {isMuted ? <MicOff className="icon" aria-hidden="true" /> : <Mic className="icon" aria-hidden="true" />}
-              </span>
-            </div>
-          );
-        })}
+        {allParticipants.map((p) => (
+          <PersonRow
+            key={p.sid}
+            participant={p}
+            isLocal={p.sid === localParticipant?.sid}
+            handRaised={!!p.identity && !!handRaisedByIdentity[p.identity]}
+          />
+        ))}
       </div>
       <div className="panel__foot">
         <Button type="button" variant="secondary" onClick={() => void copyInviteLink()} className="btn--wide">

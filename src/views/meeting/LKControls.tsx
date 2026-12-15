@@ -49,6 +49,8 @@ export interface LKControlsProps {
   onLeave: () => void;
   onOpenSettings: () => void;
   onOpenHandoff?: () => void;
+  /** The card over the Chat control that shows a new message while the chat is closed. */
+  chatNote?: React.ReactNode;
 }
 
 export const LKControls: React.FC<LKControlsProps> = ({
@@ -70,6 +72,7 @@ export const LKControls: React.FC<LKControlsProps> = ({
   onLeave,
   onOpenSettings,
   onOpenHandoff,
+  chatNote,
 }) => {
   const {
     localParticipant,
@@ -281,13 +284,16 @@ export const LKControls: React.FC<LKControlsProps> = ({
 
       <span className="ctlbar__sep mbar__wide" aria-hidden="true" />
 
-      <ControlBtn
-        icon={<MessageSquare className="icon" />}
-        active={activeTab === 'chat'}
-        badge={unreadCount > 0 && activeTab !== 'chat' ? unreadCount : undefined}
-        onClick={() => onToggleTab('chat')}
-        label={t`Chat`}
-      />
+      <div className="mnote-anchor">
+        <ControlBtn
+          icon={<MessageSquare className="icon" />}
+          active={activeTab === 'chat'}
+          badge={unreadCount > 0 && activeTab !== 'chat' ? unreadCount : undefined}
+          onClick={() => onToggleTab('chat')}
+          label={t`Chat`}
+        />
+        {chatNote}
+      </div>
       <ControlBtn
         icon={<Users className="icon" />}
         active={activeTab === 'people'}

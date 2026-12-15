@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import DOMPurify from 'dompurify';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { useMutation } from 'convex/react';
-import { Trash2 } from 'lucide-react';
+import { useConvex, useMutation } from 'convex/react';
+import { Download, Trash2 } from 'lucide-react';
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { useQueryResult } from '../../../hooks/useQueryResult';
@@ -14,6 +14,7 @@ import { formatClock, formatClockRange, formatDurationBetween, formatLongDate, f
 import type { WhiteboardElement } from '../../../types';
 import { elementWords } from '../../../components/whiteboard/operations';
 import { LoadFailure } from '../components/RecordingsSection';
+import { downloadTextFile, transcriptDocument } from '../../meeting/TranscriptPanel';
 import { RoomCrumb } from './RoomPage';
 
 type SessionPageProps = {
@@ -38,6 +39,7 @@ const Part: React.FC<{ title: React.ReactNode; action?: React.ReactNode; childre
 export const SessionPage: React.FC<SessionPageProps> = ({ sessionId, roomName, onBack, onOpenRecordings }) => {
   const toast = useToast();
   const result = useQueryResult(api.roomSessions.get, { sessionId: sessionId as Id<'roomSessions'> });
+  const convex = useConvex();
   const removeSession = useMutation(api.roomSessions.remove);
   const restoreBoard = useMutation(api.boards.restore);
   const [allMessages, setAllMessages] = useState(false);
@@ -77,6 +79,7 @@ export const SessionPage: React.FC<SessionPageProps> = ({ sessionId, roomName, o
   const messages = allMessages ? session.messages : session.messages.slice(0, CHAT_PREVIEW);
   const hasContent = session.boards.length > 0 || !!session.notesHtml || session.messageTotal > 0 || session.recordings.length > 0;
   const recordingFailed = session.recordings.some(recording => recording.status === 'failed');
+  const hasTranscript = session.recordings.some(recording => recording.transcriptStatus === 'completed');
 
   const handleDelete = async () => {
     setBusy(true);
@@ -87,6 +90,22 @@ export const SessionPage: React.FC<SessionPageProps> = ({ sessionId, roomName, o
       toast.error(error instanceof Error ? error.message : t`Something went wrong. Please try again.`);
       setBusy(false);
       setConfirmDelete(false);
+    }
+  };
+
+  const handleDownloadTranscript = async () => {
+    setBusy(true);
+    try {
+      const transcripts = await convex.query(api.roomSessions.transcript, { sessionId: session.id });
+      if (!transcripts?.length) throw new Error(t`The transcript is not available.`);
+      downloadTextFile(
+        `${session.roomSlug}-${new Date(session.startedAt).toISOString().slice(0, 10)}-${t`transcript`}.txt`,
+        transcriptDocument(roomName ?? session.roomSlug, transcripts),
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t`Something went wrong. Please try again.`);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -199,7 +218,14 @@ export const SessionPage: React.FC<SessionPageProps> = ({ sessionId, roomName, o
           {session.recordings.length > 0 && (
             <Part
               title={<Trans context="a finished recording">Recording</Trans>}
-              action={<Button variant="secondary" size="sm" onClick={onOpenRecordings}><Trans>Open recordings</Trans></Button>}
+              action={<>
+                {hasTranscript && (
+                  <Button variant="secondary" size="sm" disabled={busy} onClick={() => void handleDownloadTranscript()}>
+                    <Download className="icon" aria-hidden="true" /><Trans>Download transcript</Trans>
+                  </Button>
+                )}
+                <Button variant="secondary" size="sm" onClick={onOpenRecordings}><Trans>Open recordings</Trans></Button>
+              </>}
             >
               {recordingFailed
                 ? <Notice variant="error"><Trans>Recording failed</Trans></Notice>

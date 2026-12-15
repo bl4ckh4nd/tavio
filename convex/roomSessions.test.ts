@@ -1,13 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./lib/rateLimit', () => ({
   checkWhiteboardRateLimit: vi.fn(async () => {}),
   checkChatRateLimit: vi.fn(async () => {}),
   checkChatUploadRateLimit: vi.fn(async () => {}),
+  checkSpeechReportRateLimit: vi.fn(async () => {}),
 }));
 
 import { createFakeCtx } from '../tests/fakeConvexDb';
-import { listForOrg, _createRecordingReservation, currentForRoom } from './recordings';
+import { listForOrg, _createRecordingReservation, currentForRoom, reportSpeech, transcriptForRecording } from './recordings';
 import { list as listChat } from './chat';
 import { restore, startNew, undoStartNew, list as listBoards, get as getBoard, rename } from './boards';
 import { hashRoomAccessToken } from './lib/roomAccess';
@@ -18,7 +19,7 @@ import {
   finalizeSession,
   touchRoomSession,
 } from './lib/sessions';
-import { closeIdle, current, get as getSession, listForRoom, remove } from './roomSessions';
+import { closeIdle, current, get as getSession, listForRoom, remove, transcript } from './roomSessions';
 import { get as getWall, save } from './whiteboard';
 
 const MIN = 60 * 1000;
@@ -441,6 +442,30 @@ describe('the room history', () => {
     expect(session.boards[0].comments).toEqual([{ elementId: 'a', resolved: true, replies: [{ name: 'Ada', text: 'Bigger?', at: T0 + 2 * MIN }] }]);
   });
 
+  it('gives members the finished transcripts of the session, oldest recording first', async () => {
+    const data = {
+      ...seed(),
+      recordings: [
+        { _id: 'r-2', roomId: ROOM, status: 'completed', startedAt: T0 + 20 * MIN, startedByUserId: 'a' },
+        { _id: 'r-1', roomId: ROOM, status: 'completed', startedAt: T0 + 2 * MIN, startedByUserId: 'a' },
+        { _id: 'r-3', roomId: ROOM, status: 'completed', startedAt: T0 + 10 * MIN, startedByUserId: 'a' },
+        { _id: 'r-4', roomId: ROOM, status: 'completed', startedAt: T0 + 24 * 60 * MIN + MIN, startedByUserId: 'a' },
+      ],
+      transcripts: [
+        { recordingId: 'r-2', status: 'completed', text: 'Second', segments: [{ startMs: 0, endMs: 900, speaker: 1, text: 'Second' }] },
+        { recordingId: 'r-1', status: 'completed', text: 'First', segments: [] },
+        { recordingId: 'r-3', status: 'processing' },
+        { recordingId: 'r-4', status: 'completed', text: 'Other session' },
+      ],
+    };
+    const result = await call(transcript, await makeCtx(data), { sessionId: 's-1' });
+    expect(result).toEqual([
+      { startedAt: T0 + 2 * MIN, text: 'First', segments: [] },
+      { startedAt: T0 + 20 * MIN, text: 'Second', segments: [{ startMs: 0, endMs: 900, speaker: 1, text: 'Second' }] },
+    ]);
+    await expect(call(transcript, await makeCtx(data, { subject: 'stranger' }), { sessionId: 's-1' })).rejects.toThrow(/access/);
+  });
+
   it('tells a meeting where "now" begins, and gives the past only to members', async () => {
     const asMember = await call(current, await makeCtx(seed()), { roomId: ROOM });
     expect(asMember).toMatchObject({ current: null, canSeeEarlier: true, currentFrom: T0 + 24 * 60 * MIN + 30 * MIN + SESSION_IDLE_CLOSE_MS });
@@ -526,5 +551,71 @@ describe('the room history', () => {
 
     const running = await makeCtx({ roomSessions: [{ _id: 's-live', roomId: ROOM, status: 'open', startedAt: T0, lastActiveAt: T0, participants: [] }] });
     await expect(call(remove, running, { sessionId: 's-live' })).rejects.toThrow(/running/);
+  });
+});
+
+describe('who spoke in a recording', () => {
+  const SEC = 1000;
+  const START = T0;
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** Reports "spoke from `from` to `to`" (server clock) as the device would: as times before now. */
+  const say = async (ctx: any, args: Record<string, any>, from: number, to: number) => {
+    const now = Date.now();
+    await call(reportSpeech, ctx, { roomId: ROOM, ...args, spans: [{ startAgoMs: now - from, endAgoMs: now - to }] });
+  };
+
+  it('names each speaker of the transcript after the person whose microphone spoke during their words', async () => {
+    vi.useFakeTimers({ now: START + 60 * SEC });
+    const data: Record<string, any[]> = {
+      recordings: [{ _id: 'r-1', roomId: ROOM, status: 'recording', startedAt: START - 3 * SEC, startedByUserId: 'member-1' }],
+    };
+    const ctx = await makeCtx(data);
+    await say(ctx, { userName: 'Ada' }, START + 2 * SEC, START + 20 * SEC);
+    ctx.auth = { getUserIdentity: async () => null };
+    await say(ctx, { userName: 'Gus', ...guest }, START + 21 * SEC, START + 40 * SEC);
+    // The guest's microphone also caught a cough during Ada's words; it does not outweigh her.
+    await say(ctx, { userName: 'Gus', ...guest }, START + 5 * SEC, START + 6 * SEC);
+
+    // The file starts when LiveKit says, not when the recording was requested.
+    await ctx.db.patch('r-1', { status: 'completed', stoppedAt: START + 50 * SEC, durationMs: 50 * SEC });
+    await ctx.db.insert('transcripts', {
+      recordingId: 'r-1',
+      status: 'completed',
+      text: 'Hello. Hi. Who is that?',
+      segments: [
+        { startMs: 2 * SEC, endMs: 19 * SEC, speaker: 0, text: 'Hello.' },
+        { startMs: 22 * SEC, endMs: 39 * SEC, speaker: 1, text: 'Hi.' },
+        { startMs: 44 * SEC, endMs: 48 * SEC, speaker: 2, text: 'Who is that?' },
+      ],
+    });
+    ctx.auth = { getUserIdentity: async () => ({ subject: 'member-1' }) };
+    const result = await call(transcriptForRecording, ctx, { recordingId: 'r-1' });
+    expect(result.startedAt).toBe(START);
+    expect(result.segments.map((s: any) => [s.speaker, s.speakerName])).toEqual([[0, 'Ada'], [1, 'Gus'], [2, undefined]]);
+  });
+
+  it('keeps speaking times only for a running recording or one that stopped a moment ago', async () => {
+    vi.useFakeTimers({ now: START + 60 * SEC });
+    const none = await makeCtx({});
+    await say(none, { userName: 'Ada' }, START + 50 * SEC, START + 55 * SEC);
+    expect(none.rows('speechSpans')).toEqual([]);
+
+    const justStopped = await makeCtx({
+      recordings: [{ _id: 'r-1', roomId: ROOM, status: 'completed', startedAt: START, stoppedAt: START + 50 * SEC, startedByUserId: 'member-1' }],
+    });
+    await say(justStopped, { userName: 'Ada' }, START + 45 * SEC, START + 58 * SEC);
+    // Cut at the stop.
+    expect(justStopped.rows('speechSpans')).toMatchObject([{ recordingId: 'r-1', identity: 'member-1', name: 'Ada', spans: [{ startAt: START + 45 * SEC, endAt: START + 50 * SEC }] }]);
+
+    const longAgo = await makeCtx({
+      recordings: [{ _id: 'r-1', roomId: ROOM, status: 'completed', startedAt: START - 10 * MIN, stoppedAt: START - 3 * MIN, startedByUserId: 'member-1' }],
+    });
+    await say(longAgo, { userName: 'Ada' }, START + 45 * SEC, START + 58 * SEC);
+    expect(longAgo.rows('speechSpans')).toEqual([]);
+
+    // Nobody outside the room reports anything.
+    await expect(call(reportSpeech, await makeCtx({}, null), { roomId: ROOM, userName: 'X', spans: [] })).rejects.toThrow(/access/);
   });
 });

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { SmilePlus } from 'lucide-react';
 import { IconButton } from '../../../components/ui';
-import { ChatPopover } from './ChatPopover';
+import { Popover } from '../Popover';
 import { ChatText } from './ChatText';
 import { EmojiPicker } from './EmojiPicker';
 import { decodeStoredText, isEmojiOnly } from './chatText';
@@ -89,7 +89,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ message, showH
         </div>
       )}
       {picking !== 'none' && (
-        <ChatPopover label={t`Add reaction`} onClose={() => setPicking('none')} anchor={itemRef.current} className="chat-pop--react">
+        <Popover label={t`Add reaction`} onClose={() => setPicking('none')} anchor={itemRef.current} className="mpop--react">
           {picking === 'quick' ? (
             <div className="chat-quick">
               {QUICK_REACTIONS.map((emoji) => (
@@ -104,7 +104,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ message, showH
           ) : (
             <EmojiPicker darkMode={darkMode} onPick={react} />
           )}
-        </ChatPopover>
+        </Popover>
       )}
     </div>
   );

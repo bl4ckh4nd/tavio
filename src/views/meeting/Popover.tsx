@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-interface ChatPopoverProps {
+interface PopoverProps {
   label: string;
   onClose: () => void;
   /** Opens next to this element, on the body, so the scrolling message list cannot clip it. */
@@ -13,9 +13,9 @@ interface ChatPopoverProps {
 const GAP = 4;
 const MARGIN = 8;
 
-// A small sheet above the composer or beside a message. Escape and a press outside close it
+// A small sheet above the composer, beside a message or under a tile's tool. Escape and a press outside close it
 // without closing the side panel, and focus goes back to the control that opened it.
-export const ChatPopover: React.FC<ChatPopoverProps> = ({ label, onClose, anchor, className = '', children }) => {
+export const Popover: React.FC<PopoverProps> = ({ label, onClose, anchor, className = '', children }) => {
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -64,7 +64,7 @@ export const ChatPopover: React.FC<ChatPopoverProps> = ({ label, onClose, anchor
       ref={ref}
       role="dialog"
       aria-label={label}
-      className={`chat-pop stock stock--lift ${className}`}
+      className={`mpop stock stock--lift ${className}`}
       style={position}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {

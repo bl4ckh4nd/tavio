@@ -510,7 +510,7 @@ export const Docs: React.FC<DocsProps> = ({ onNavigate }) => {
                 <CodeBlock code={EXAMPLE_RECORDING} />
               </Endpoint>
               <Endpoint method="GET" path="/v1/recordings/{id}/transcript">
-                <p><Trans>Returns the transcript: <code className={CODE}>status</code>, the full <code className={CODE}>text</code>, and <code className={CODE}>segments</code> with start and end in milliseconds and a speaker number. Answers 404 while there is none.</Trans></p>
+                <p><Trans>Returns the transcript: <code className={CODE}>status</code>, the full <code className={CODE}>text</code>, and <code className={CODE}>segments</code> with start and end in milliseconds and a speaker number. Where Tavio could tell who spoke, a segment also carries <code className={CODE}>speakerName</code>. Answers 404 while there is none.</Trans></p>
               </Endpoint>
             </div>
           </section>

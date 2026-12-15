@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-interface ChatPopoverProps {
+interface PopoverProps {
   label: string;
   onClose: () => void;
   /** Opens next to this element, on the body, so the scrolling message list cannot clip it. */
@@ -13,16 +13,17 @@ interface ChatPopoverProps {
 const GAP = 4;
 const MARGIN = 8;
 
-// A small sheet above the composer or beside a message. Escape and a press outside close it
+// A small sheet above the composer, beside a message or under a tile's tool. Escape and a press outside close it
 // without closing the side panel, and focus goes back to the control that opened it.
-export const ChatPopover: React.FC<ChatPopoverProps> = ({ label, onClose, anchor, className = '', children }) => {
+export const Popover: React.FC<PopoverProps> = ({ label, onClose, anchor, className = '', children }) => {
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [position, setPosition] = useState<React.CSSProperties | undefined>(anchor ? { visibility: 'hidden' } : undefined);
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    // A press does not focus a button everywhere (Safari), so the anchor wins when it is a control.
+    const opener = (anchor?.matches('button, [tabindex]') ? anchor : document.activeElement) as HTMLElement | null;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (ref.current && !ref.current.contains(target) && !(target as Element).closest?.('[data-popover-trigger]')) {
@@ -59,12 +60,19 @@ export const ChatPopover: React.FC<ChatPopoverProps> = ({ label, onClose, anchor
     };
   }, [anchor]);
 
+  // Beside its control it sits at the end of the page, so focus moves in once it is placed;
+  // Escape or a press outside sends it back to the control.
+  const placed = !!anchor && !!position && position.visibility !== 'hidden';
+  useEffect(() => {
+    if (placed) ref.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')?.focus();
+  }, [placed]);
+
   const sheet = (
     <div
       ref={ref}
       role="dialog"
       aria-label={label}
-      className={`chat-pop stock stock--lift ${className}`}
+      className={`mpop stock stock--lift ${className}`}
       style={position}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {

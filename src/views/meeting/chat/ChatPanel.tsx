@@ -32,7 +32,7 @@ interface ChatPanelProps {
 export const ChatPanel: React.FC<ChatPanelProps> = ({ chat, roomId, roomAccessToken, userName, darkMode }) => {
   const sendChat = useMutation(api.chat.send);
   const toggleReaction = useMutation(api.chat.toggleReaction);
-  const { messages, loading, failed, draft, setDraft, markRead } = chat;
+  const { messages, loading, failed, draft, setDraft } = chat;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAttachment | null>(null);
@@ -129,7 +129,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chat, roomId, roomAccessTo
       setDraft('');
       clearPending();
       setError(null);
-      markRead(Date.now());
     } catch {
       sentByMeRef.current = false;
       setError(t`Message not sent. Try again.`);

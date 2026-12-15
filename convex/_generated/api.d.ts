@@ -42,6 +42,7 @@ import type * as lib_roomAccess from "../lib/roomAccess.js";
 import type * as lib_roomIdentity from "../lib/roomIdentity.js";
 import type * as lib_sanitization from "../lib/sanitization.js";
 import type * as lib_sessions from "../lib/sessions.js";
+import type * as lib_speakers from "../lib/speakers.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as livekit from "../livekit.js";
 import type * as meetingActions from "../meetingActions.js";
@@ -104,6 +105,7 @@ declare const fullApi: ApiFromModules<{
   "lib/roomIdentity": typeof lib_roomIdentity;
   "lib/sanitization": typeof lib_sanitization;
   "lib/sessions": typeof lib_sessions;
+  "lib/speakers": typeof lib_speakers;
   "lib/validation": typeof lib_validation;
   livekit: typeof livekit;
   meetingActions: typeof meetingActions;

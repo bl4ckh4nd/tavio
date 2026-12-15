@@ -24,6 +24,8 @@ import {
   type TrackReferenceOrPlaceholder,
 } from '@livekit/components-react';
 import { Track } from 'livekit-client';
+import { Popover } from './Popover';
+import { VolumeControl, VolumeIcon, useVolumeMark } from './listenVolume';
 import { Button, IconButton, Modal, Notice } from '../../components/ui';
 import { isAssistant } from './assistant/assistantParticipant';
 import { WhiteboardElement } from '../../types';
@@ -167,9 +169,23 @@ const TileTools: React.FC<{ trackRef: TrackRef; actions: TileActions }> = ({ tra
   const isPinned = actions.userPinKey === key;
   const isFilled = actions.fillKey === key;
   const canSwitch = isCamera && trackRef.participant.identity === actions.localIdentity && actions.camera.canSwitch;
+  const canTurnDown = isCamera && trackRef.participant.identity !== actions.localIdentity;
+  const [volumeAnchor, setVolumeAnchor] = useState<HTMLElement | null>(null);
   return (
     <>
       <div className="mtile__tools">
+        {canTurnDown && (
+          <IconButton
+            onBoard
+            label={t`Volume of ${name} for you`}
+            isOn={!!volumeAnchor}
+            aria-expanded={!!volumeAnchor}
+            data-popover-trigger=""
+            onClick={(event) => { const button = event.currentTarget; setVolumeAnchor(current => (current ? null : button)); }}
+          >
+            <VolumeIcon identity={trackRef.participant.identity} />
+          </IconButton>
+        )}
         {canSwitch && (
           <IconButton onBoard label={t`Switch camera`} onClick={() => void actions.camera.switchCamera()} disabled={actions.camera.switching}>
             <SwitchCamera className="icon" aria-hidden="true" />
@@ -190,6 +206,12 @@ const TileTools: React.FC<{ trackRef: TrackRef; actions: TileActions }> = ({ tra
         )}
       </div>
       <button type="button" className="mtile__tap" aria-label={t`Options for ${name}`} onClick={() => actions.openSheet(trackRef)} />
+      {volumeAnchor && (
+        <Popover label={t`Volume of ${name} for you`} anchor={volumeAnchor} className="mpop--volume" onClose={() => setVolumeAnchor(null)}>
+          <p className="mvol__name">{name}</p>
+          <VolumeControl identity={trackRef.participant.identity} name={name} />
+        </Popover>
+      )}
     </>
   );
 };
@@ -225,6 +247,12 @@ const TileSheet: React.FC<{ trackRef: TrackRef; actions: TileActions; onClose: (
           <SwitchCamera className="icon" aria-hidden="true" /><span>{t`Switch camera`}</span>
         </button>
       )}
+      {isCamera && trackRef.participant.identity !== actions.localIdentity && (
+        <div className="msheet__volume">
+          <p className="field__label"><Trans>Volume for you</Trans></p>
+          <VolumeControl identity={trackRef.participant.identity} name={name} />
+        </div>
+      )}
       <Button variant="secondary" className="msheet__close" onClick={onClose}><Trans>Close</Trans></Button>
     </Modal>
   );
@@ -240,6 +268,7 @@ const ParticipantTileWithHandRaise: React.FC<{ handRaisedByIdentity: Record<stri
   // Only a large shared screen: small print is why anyone zooms, and a focused tile has the room for it.
   const zoomable = !!key && actions?.focusKey === key && trackRef?.source === Track.Source.ScreenShare;
   const zoom = usePinchZoom(zoomable);
+  const volumeMark = useVolumeMark(isCamera ? identity : undefined);
 
   return (
     <div
@@ -258,10 +287,20 @@ const ParticipantTileWithHandRaise: React.FC<{ handRaisedByIdentity: Record<stri
           <span className="tile__initial">{initialsOf(trackRef?.participant?.name || identity || '')}</span>
         </span>
       )}
-      {isCamera && isRaised && (
-        <span className="tile__flag mtile__flag">
-          <Hand className="icon" aria-hidden="true" />
-          <span><Trans>Hand Raised</Trans></span>
+      {isCamera && (isRaised || volumeMark) && (
+        <span className="mtile__flags">
+          {isRaised && (
+            <span className="tile__flag mtile__flag">
+              <Hand className="icon" aria-hidden="true" />
+              <span><Trans>Hand Raised</Trans></span>
+            </span>
+          )}
+          {volumeMark && identity && (
+            <span className="tile__flag mtile__flag">
+              <VolumeIcon identity={identity} />
+              <span>{volumeMark}</span>
+            </span>
+          )}
         </span>
       )}
       {actions && trackRef && <TileTools trackRef={trackRef} actions={actions} />}

@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { ImagePlus, Send, Smile, X } from 'lucide-react';
 import { IconButton } from '../../../components/ui';
-import { ChatPopover } from './ChatPopover';
+import { Popover } from '../Popover';
 import { EmojiPicker } from './EmojiPicker';
 import { GifPicker } from './GifPicker';
 import type { GifResult } from './chatMedia';
@@ -82,14 +82,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       }}
     >
       {popover === 'emoji' && (
-        <ChatPopover label={t`Emoji`} onClose={() => setPopover('none')} className="chat-pop--compose">
+        <Popover label={t`Emoji`} onClose={() => setPopover('none')} className="mpop--compose">
           <EmojiPicker darkMode={darkMode} onPick={(emoji) => insertAtCursor(emoji)} />
-        </ChatPopover>
+        </Popover>
       )}
       {popover === 'gif' && onPickGif && (
-        <ChatPopover label={t`GIFs`} onClose={() => setPopover('none')} className="chat-pop--compose">
+        <Popover label={t`GIFs`} onClose={() => setPopover('none')} className="mpop--compose">
           <GifPicker onPick={(gif) => { setPopover('none'); onPickGif(gif); textareaRef.current?.focus(); }} />
-        </ChatPopover>
+        </Popover>
       )}
 
       {pending && (

@@ -13,6 +13,8 @@ const rateLimiter = new RateLimiter(components.rateLimiter, {
   tokenIssueGuests: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 30 },
   whiteboardSave: { kind: "token bucket", rate: 120, period: MINUTE, capacity: 120 },
   meetingDocSave: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 60 },
+  // A device reports its microphone's speaking times every 10 s during a recording.
+  speechReport: { kind: "token bucket", rate: 12, period: MINUTE, capacity: 12 },
   uploadFile: { kind: "fixed window", rate: 5, period: HOUR },
   // Members: per person. Guests: one shared allowance per room, because a guest id is new on every join.
   chatUploadMember: { kind: "token bucket", rate: 30, period: HOUR, capacity: 10 },
@@ -119,4 +121,11 @@ export async function checkUploadRateLimit(ctx: any) {
   const key = identity.subject
 
   await rateLimiter.limit(ctx, "uploadFile", { key, throws: true })
+}
+
+/**
+ * Speaking times during a recording, per participant (the verified identity).
+ */
+export async function checkSpeechReportRateLimit(ctx: any, participant: string) {
+  await rateLimiter.limit(ctx, "speechReport", { key: participant, throws: true })
 }

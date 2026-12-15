@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../../../convex/_generated/api';
 import { withoutError } from '../../../hooks/useQueryResult';
 import { useMeetingQuery } from '../useMeetingQuery';
 
-// Chat state that outlives the panel: messages, the unread count for the toolbar badge, and the unsent draft.
+// Chat state that outlives the panel: messages, the unread ones for the toolbar badge and the card over it, and the unsent draft.
 export const useChat = ({
   roomId,
   roomAccessToken,
@@ -18,28 +18,26 @@ export const useChat = ({
   const failed = chatResult instanceof Error;
   const loading = roomId ? chatResult === undefined : false;
   const [draft, setDraft] = useState('');
-  const [lastReadTs, setLastReadTs] = useState<number>(() => Date.now());
-  const [unreadCount, setUnreadCount] = useState(0);
+  // Server times only: the history the meeting opens with counts as read, whatever this device's clock says.
+  const [lastReadTs, setLastReadTs] = useState<number | null>(null);
+  const latest = messages ? (messages[messages.length - 1]?.timestamp ?? 0) : null;
 
-  const markRead = useCallback((timestamp?: number) => {
-    const latest = timestamp ?? (messages && messages.length > 0 ? messages[messages.length - 1].timestamp : Date.now());
-    setLastReadTs(latest);
-    setUnreadCount(0);
-  }, [messages]);
+  const markRead = useCallback(() => {
+    if (latest !== null) setLastReadTs(latest);
+  }, [latest]);
 
-  // Messages that arrive while the panel is open count as read; while it is closed they are counted.
+  // The first snapshot, and anything that arrives while the panel is open, counts as read.
   useEffect(() => {
-    if (!messages) return;
-    if (isOpen) {
-      const latest = messages[messages.length - 1]?.timestamp;
-      if (latest) setLastReadTs(prev => Math.max(prev, latest));
-      setUnreadCount(0);
-      return;
-    }
-    setUnreadCount(messages.filter(m => m.timestamp > lastReadTs).length);
-  }, [messages, isOpen, lastReadTs]);
+    if (latest === null) return;
+    if (isOpen || lastReadTs === null) setLastReadTs(prev => Math.max(prev ?? 0, latest));
+  }, [latest, isOpen, lastReadTs]);
 
-  return { messages, loading, failed, unreadCount, markRead, draft, setDraft };
+  const unread = useMemo(
+    () => (isOpen || !messages || lastReadTs === null ? [] : messages.filter(m => m.timestamp > lastReadTs)),
+    [messages, isOpen, lastReadTs],
+  );
+
+  return { messages, loading, failed, unread, unreadCount: unread.length, markRead, draft, setDraft };
 };
 
 export type ChatState = ReturnType<typeof useChat>;

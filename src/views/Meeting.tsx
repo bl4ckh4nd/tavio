@@ -62,6 +62,11 @@ import { useWhiteboardSync } from './meeting/useWhiteboardSync';
 import { useDeviceHandoff } from './meeting/useDeviceHandoff';
 import { ChatPanel } from './meeting/chat/ChatPanel';
 import { useChat } from './meeting/chat/useChat';
+import { ChatNote } from './meeting/chat/ChatNote';
+import { AlertsHint, MeetingAlerts, readAlertPreferences, writeAlertPreferences, type AlertPreferences } from './meeting/meetingAlerts';
+import { ListenVolumeProvider } from './meeting/listenVolume';
+import { SpeechReports } from './meeting/SpeechReports';
+import { downloadTextFile, transcriptDocument } from './meeting/TranscriptPanel';
 
 interface MeetingProps {
   currentUser: User;
@@ -144,6 +149,11 @@ export const Meeting: React.FC<MeetingProps> = ({
   const [layout, setLayout] = useState<'grid' | 'speaker'>('grid');
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [alertPreferences, setAlertPreferences] = useState(readAlertPreferences);
+  const changeAlertPreferences = useCallback((next: AlertPreferences) => {
+    setAlertPreferences(next);
+    writeAlertPreferences(next);
+  }, []);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.matchMedia(STAGE_FOLD_QUERY).matches : false);
   const { darkMode, toggleDarkMode } = useColorMode();
   const [isNoiseReductionEnabled, setIsNoiseReductionEnabled] = useState(() => {
@@ -349,10 +359,12 @@ export const Meeting: React.FC<MeetingProps> = ({
     !isE2ESim && !!roomId && (currentUser.role === UserRole.HOST || currentUser.role === UserRole.ADMIN);
 
   const { currentFrom: sessionFrom, ...sessionSummary } = useSessionSummary(roomId, roomAccessToken);
+  const flushSpeechRef = useRef<(() => void) | null>(null);
   const handleLeave = useCallback(
     (reason: MeetingEndReason = 'left') => {
       if (hasLeftRef.current) return;
       hasLeftRef.current = true;
+      flushSpeechRef.current?.();
       onLeave(
         buildMeetingSummary({
           roomName: room?.name,
@@ -604,7 +616,13 @@ export const Meeting: React.FC<MeetingProps> = ({
       className="meet g-board relative overflow-hidden"
       data-lk-theme="default"
     >
+      <ListenVolumeProvider>
       <RoomAudioRenderer />
+      {!isE2ESim && <MeetingAlerts preferences={alertPreferences} roomName={roomName} messages={chat.messages} />}
+      {/* The recording holds the main room only, so speech in a breakout room is not its speech. */}
+      {isRecording && roomId && !currentBreakoutRoomId && (
+        <SpeechReports roomId={roomId} recordingId={(currentRecording as any).id} accessToken={roomAccessToken} flushRef={flushSpeechRef} />
+      )}
       <MeetingParticipantTracker seenRef={seenParticipantsRef} />
       <E2ERoomHook onRoomNameChange={setCurrentLivekitRoomName} />
       {!isE2ESim && <ConnectionStatusOverlay
@@ -661,6 +679,8 @@ export const Meeting: React.FC<MeetingProps> = ({
         noiseReductionSupported={isNoiseReductionSupported}
         onNoiseReductionChange={setIsNoiseReductionEnabled}
         onOpenHandoff={() => { setShowSettings(false); handoff.openDeviceHandoff(); }}
+        alertPreferences={alertPreferences}
+        onAlertPreferencesChange={changeAlertPreferences}
         onClose={() => setShowSettings(false)}
       />
 
@@ -678,6 +698,7 @@ export const Meeting: React.FC<MeetingProps> = ({
 
       {/* Screen share toast */}
       <ScreenShareToast />
+      {!isE2ESim && <AlertsHint preferences={alertPreferences} onChange={changeAlertPreferences} />}
       {roomId && <AssistantOverlay edits={assistantEdits} />}
 
       {/* Expanded Doc Overlay */}
@@ -810,6 +831,10 @@ export const Meeting: React.FC<MeetingProps> = ({
                     loading={Boolean(roomId) && transcriptResult === undefined}
                     failed={transcriptFailed}
                     darkMode={darkMode}
+                    onDownload={() => downloadTextFile(
+                      `${roomSlug ?? 'meeting'}-${new Date(transcript?.startedAt ?? Date.now()).toISOString().slice(0, 10)}-${t`transcript`}.txt`,
+                      transcriptDocument(roomName, [transcript]),
+                    )}
                   />
                 )}
 
@@ -869,6 +894,9 @@ export const Meeting: React.FC<MeetingProps> = ({
           onLeave={canEndForAll ? () => setShowLeaveOptions(true) : () => handleLeave('left')}
           onOpenSettings={() => setShowSettings(true)}
           onOpenHandoff={handoff.openDeviceHandoff}
+          chatNote={(
+            <ChatNote unread={chat.unread} onOpen={() => setActiveTab('chat')} />
+          )}
         />
       </div>
 
@@ -887,6 +915,7 @@ export const Meeting: React.FC<MeetingProps> = ({
           {docError || recordingError || whiteboardError || breakoutError}
         </p>
       )}
+      </ListenVolumeProvider>
     </LiveKitRoom>
     </MeetingRoomContext.Provider>
   );

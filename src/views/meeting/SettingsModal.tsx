@@ -5,6 +5,7 @@ import { ArrowRightLeft, X } from 'lucide-react';
 import { useLocalParticipant, useMediaDeviceSelect } from '@livekit/components-react';
 import { supportsAudioOutputSelection } from 'livekit-client';
 import { Button, IconButton, Modal, Notice, Select, Switch } from '../../components/ui';
+import { notificationPermission, type AlertPreferences } from './meetingAlerts';
 
 const METER_BARS = [5, 8, 11, 14, 16];
 
@@ -73,8 +74,49 @@ export interface SettingsModalProps {
   noiseReductionSupported?: boolean;
   onNoiseReductionChange: (enabled: boolean) => void;
   onOpenHandoff?: () => void;
+  alertPreferences?: AlertPreferences;
+  onAlertPreferencesChange?: (preferences: AlertPreferences) => void;
   onClose: () => void;
 }
+
+/** When someone joins or writes while Tavio is in the background. */
+const AlertSettings: React.FC<{ preferences: AlertPreferences; onChange: (preferences: AlertPreferences) => void }> = ({ preferences, onChange }) => {
+  const [permission, setPermission] = useState(notificationPermission);
+  const change = async (key: 'joins' | 'chat' | 'sound', on: boolean) => {
+    onChange({ ...preferences, [key]: on, asked: true });
+    if (on && permission === 'default') setPermission(await Notification.requestPermission().catch(() => 'default' as const));
+  };
+  const rows: Array<{ key: 'joins' | 'chat' | 'sound'; label: string }> = [
+    { key: 'joins', label: t`When someone joins` },
+    { key: 'chat', label: t`New chat messages` },
+    { key: 'sound', label: t`With sound` },
+  ];
+  return (
+    <div className="grid gap-2">
+      <div>
+        <p className="field__label"><Trans>Notifications</Trans></p>
+        <p className="field__help"><Trans>Only while Tavio is in the background.</Trans></p>
+      </div>
+      {rows.map(row => (
+        <label key={row.key} className="mswitch">
+          <span>{row.label}</span>
+          <Switch
+            checked={preferences[row.key]}
+            onChange={on => void change(row.key, on)}
+            disabled={row.key === 'sound' && (permission !== 'granted' || (!preferences.joins && !preferences.chat))}
+            label={row.label}
+          />
+        </label>
+      ))}
+      {permission === 'denied' && (
+        <Notice><Trans>Your browser blocks notifications for Tavio. Allow them in the site settings; until then the tab title shows the count.</Trans></Notice>
+      )}
+      {permission === 'unsupported' && (
+        <p className="field__help"><Trans>This browser cannot show notifications here. The tab title shows the count instead.</Trans></p>
+      )}
+    </div>
+  );
+};
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   show,
@@ -84,6 +126,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   noiseReductionSupported = true,
   onNoiseReductionChange,
   onOpenHandoff,
+  alertPreferences,
+  onAlertPreferencesChange,
   onClose,
 }) => {
   const {
@@ -178,6 +222,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <span className="field__label"><Trans>Dark Mode</Trans></span>
           <Switch checked={darkMode} onChange={() => toggleDarkMode()} label={t`Toggle dark mode`} />
         </div>
+        {alertPreferences && onAlertPreferencesChange && (
+          <AlertSettings preferences={alertPreferences} onChange={onAlertPreferencesChange} />
+        )}
         {onOpenHandoff && <Button type="button" variant="secondary" className="btn--wide" onClick={onOpenHandoff}>
           <ArrowRightLeft className="icon" aria-hidden="true" />
           <Trans>Switch to another device</Trans>

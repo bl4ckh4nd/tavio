@@ -1,8 +1,8 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Download } from 'lucide-react';
 import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
-import { Notice } from '../../components/ui';
+import { Button, Notice } from '../../components/ui';
 
 export type TranscriptSegment = {
   id?: string | number;
@@ -21,6 +21,8 @@ export type TranscriptSegment = {
 
 export type TranscriptData = {
   status?: string;
+  /** Where the recorded file begins; segment times count from here. */
+  startedAt?: number;
   provider?: string;
   text?: string;
   error?: string;
@@ -35,6 +37,7 @@ type TranscriptPanelProps = {
   darkMode?: boolean;
   onSeek?: (seconds: number) => void;
   activeTime?: number;
+  onDownload?: () => void;
 };
 
 const parseTime = (value: unknown, field = ''): number | null => {
@@ -75,6 +78,50 @@ export const formatTranscriptTime = (seconds: number): string => {
     : `${minutes}:${String(remainder).padStart(2, '0')}`;
 };
 
+const segmentSpeaker = (segment: TranscriptSegment): string | undefined => segment.speakerName
+  ?? (segment.speaker === undefined ? undefined : t`Speaker ${Number(segment.speaker) + 1}`);
+
+const clockTime = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+/**
+ * One line per spoken segment, "[time] speaker: text"; the plain text when there are no segments.
+ * The time is the time of day when the recording's start is known, otherwise the time into the recording.
+ */
+export const transcriptAsText = (transcript: TranscriptData): string => {
+  const segments = transcript.segments ?? transcript.utterances ?? [];
+  if (segments.length === 0) return transcript.text?.trim() ?? '';
+  const { startedAt } = transcript;
+  return segments.flatMap(segment => {
+    const content = transcriptSegmentText(segment).trim();
+    if (!content) return [];
+    const speaker = segmentSpeaker(segment);
+    const start = transcriptSegmentStart(segment);
+    const time = startedAt === undefined ? formatTranscriptTime(start) : clockTime(startedAt + start * 1000);
+    return [`[${time}] ${speaker ? `${speaker}: ` : ''}${content}`];
+  }).join('\n');
+};
+
+/** The text file: the room and day, who spoke, then each recording's lines. */
+export const transcriptDocument = (roomName: string, parts: TranscriptData[]): string => {
+  const startedAt = parts[0]?.startedAt;
+  const names = [...new Set(parts.flatMap(part => (part.segments ?? part.utterances ?? []).flatMap(segment => segment.speakerName ?? [])))];
+  const head = [
+    t`${roomName} – transcript`,
+    startedAt === undefined ? null : new Date(startedAt).toLocaleDateString([], { dateStyle: 'full' }),
+    names.length > 0 ? t`Speakers: ${names.join(', ')}` : null,
+  ].filter(Boolean);
+  return `${head.join('\n')}\n\n${parts.map(transcriptAsText).join('\n\n')}\n`;
+};
+
+export const downloadTextFile = (fileName: string, text: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 const statusLabel = (status: string) => {
   switch (status) {
     case 'processing': return <Trans>Transcription in progress</Trans>;
@@ -90,6 +137,7 @@ export const TranscriptPanel: React.FC<TranscriptPanelProps> = ({
   failed = false,
   onSeek,
   activeTime,
+  onDownload,
 }) => {
   const status = String(transcript?.status ?? (loading ? 'processing' : 'pending')).toLowerCase();
   const segments = transcript?.segments ?? transcript?.utterances ?? [];
@@ -132,8 +180,7 @@ export const TranscriptPanel: React.FC<TranscriptPanelProps> = ({
               if (!content) return null;
               const end = transcriptSegmentEnd(segment);
               const isActive = activeTime !== undefined && end !== null && start <= activeTime && activeTime < end;
-              const speakerLabel = segment.speakerName
-                ?? (segment.speaker === undefined ? undefined : t`Speaker ${Number(segment.speaker) + 1}`);
+              const speakerLabel = segmentSpeaker(segment);
               return (
                 <button
                   key={segment.id ?? `${start}-${index}`}
@@ -162,6 +209,13 @@ export const TranscriptPanel: React.FC<TranscriptPanelProps> = ({
           </div>
         ) : null}
       </div>
+      {onDownload && hasContent && (
+        <div className="panel__foot">
+          <Button type="button" variant="secondary" size="sm" onClick={onDownload}>
+            <Download className="icon" aria-hidden="true" /> <Trans>Download</Trans>
+          </Button>
+        </div>
+      )}
     </section>
   );
 };

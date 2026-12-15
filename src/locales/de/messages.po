@@ -185,7 +185,7 @@ msgstr "„Vivo, fass die letzten zehn Minuten in den Notizen zusammen.“"
 msgid "(main room only)"
 msgstr "(nur im Hauptraum)"
 
-#: src/views/meeting/PeopleList.tsx:62
+#: src/views/meeting/PeopleList.tsx:44
 msgid "(You)"
 msgstr "(Sie)"
 
@@ -205,6 +205,11 @@ msgstr "{0, plural, one {# Kommentar} other {# Kommentare}}"
 #: src/views/meeting/boards/DotVote.tsx:70
 msgid "{0, plural, one {# dot} other {# dots}}"
 msgstr "{0, plural, one {# Punkt} other {# Punkte}}"
+
+#. placeholder {0}: batch.length
+#: src/views/meeting/meetingAlerts.tsx:110
+msgid "{0, plural, other {# people joined}}"
+msgstr "{0, plural, other {# Personen sind beigetreten}}"
 
 #. placeholder {0}: room.activeParticipants
 #: src/views/Lobby.tsx:899
@@ -249,6 +254,10 @@ msgstr "{count, plural, one {# Element vom Whiteboard entfernt} other {# Element
 msgid "{count}, done"
 msgstr "{count}, erledigt"
 
+#: src/views/meeting/meetingAlerts.tsx:110
+msgid "{first} joined"
+msgstr "{first} ist beigetreten"
+
 #: src/components/sessions/format.ts:39
 msgid "{hours} h"
 msgstr "{hours} Std."
@@ -267,9 +276,21 @@ msgstr "Noch {left} von {0} Punkten"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:493
+#: src/views/meeting/chat/ChatNote.tsx:57
+msgid "{more, plural, one {# more message} other {# more messages}}"
+msgstr "{more, plural, one {# weitere Nachricht} other {# weitere Nachrichten}}"
+
+#: src/views/meeting/LiveKitVideoArea.tsx:532
 msgid "{more} more"
 msgstr "{more} weitere"
+
+#: src/views/meeting/meetingAlerts.tsx:136
+msgid "{name} in the chat"
+msgstr "{name} im Chat"
+
+#: src/views/meeting/TranscriptPanel.tsx:109
+msgid "{roomName} – transcript"
+msgstr "{roomName} – Transkript"
 
 #: src/views/meeting/MeetingTopBar.tsx:81
 msgid "{roomName} logo"
@@ -337,7 +358,7 @@ msgstr "Mit einem Schlüssel kann Ihr eigener Server die Räume dieses Arbeitsbe
 msgid "A recording was made and is processing"
 msgstr "Eine Aufnahme wurde erstellt und wird verarbeitet"
 
-#: src/views/admin/room/SessionPage.tsx:206
+#: src/views/admin/room/SessionPage.tsx:232
 msgid "A recording was made."
 msgstr "Eine Aufnahme wurde erstellt."
 
@@ -579,7 +600,7 @@ msgstr "Zurück"
 msgid "Back to App"
 msgstr "Zurück zur App"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:681
+#: src/views/meeting/LiveKitVideoArea.tsx:720
 msgid "Back to grid"
 msgstr "Zurück zum Raster"
 
@@ -602,7 +623,7 @@ msgstr "Zurück zu Räumen"
 msgid "Back to Sign In"
 msgstr "Zurück zur Anmeldung"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:681
+#: src/views/meeting/LiveKitVideoArea.tsx:720
 msgid "Back to speaker view"
 msgstr "Zurück zur Sprecheransicht"
 
@@ -610,7 +631,7 @@ msgstr "Zurück zur Sprecheransicht"
 msgid "Back to the current board"
 msgstr "Zurück zum aktuellen Board"
 
-#: src/views/admin/room/SessionPage.tsx:67
+#: src/views/admin/room/SessionPage.tsx:69
 msgid "Back to the room"
 msgstr "Zurück zum Raum"
 
@@ -708,9 +729,9 @@ msgstr "Brainstorming"
 msgid "Branding & Theme"
 msgstr "Branding & Design"
 
-#: src/views/Meeting.tsx:752
-#: src/views/Meeting.tsx:764
-#: src/views/meeting/LKControls.tsx:354
+#: src/views/Meeting.tsx:771
+#: src/views/Meeting.tsx:783
+#: src/views/meeting/LKControls.tsx:360
 msgid "Breakout Rooms"
 msgstr "Breakout-Räume"
 
@@ -752,9 +773,9 @@ msgstr "Café"
 msgid "lobby_camera_label"
 msgstr "Kamera"
 
-#: src/views/meeting/LKControls.tsx:259
-#: src/views/meeting/SettingsModal.tsx:139
-#: src/views/meeting/SettingsModal.tsx:145
+#: src/views/meeting/LKControls.tsx:262
+#: src/views/meeting/SettingsModal.tsx:183
+#: src/views/meeting/SettingsModal.tsx:189
 msgid "Camera"
 msgstr "Kamera"
 
@@ -767,7 +788,7 @@ msgstr "Können wir Tavio selbst betreiben?"
 #: src/views/admin/components/modals/DeleteConfirmModal.tsx:22
 #: src/views/admin/components/modals/RoomModal.tsx:669
 #: src/views/admin/components/settings/ApiKeysPanel.tsx:158
-#: src/views/admin/room/SessionPage.tsx:216
+#: src/views/admin/room/SessionPage.tsx:242
 #: src/views/Lobby.tsx:1009
 #: src/views/meeting/LeaveMeetingDialog.tsx:28
 msgid "Cancel"
@@ -802,10 +823,10 @@ msgstr "Vertikal zentrieren"
 msgid "changed"
 msgstr "geändert"
 
-#: src/views/admin/room/SessionPage.tsx:179
-#: src/views/Meeting.tsx:748
-#: src/views/Meeting.tsx:760
-#: src/views/meeting/LKControls.tsx:289
+#: src/views/admin/room/SessionPage.tsx:198
+#: src/views/Meeting.tsx:767
+#: src/views/Meeting.tsx:779
+#: src/views/meeting/LKControls.tsx:293
 msgid "Chat"
 msgstr "Chat"
 
@@ -813,7 +834,7 @@ msgstr "Chat"
 msgid "Chat could not be loaded. Leave the meeting and join again to retry."
 msgstr "Der Chat konnte nicht geladen werden. Verlassen Sie das Meeting und treten Sie erneut bei, um es noch einmal zu versuchen."
 
-#: src/views/admin/room/SessionPage.tsx:119
+#: src/views/admin/room/SessionPage.tsx:138
 #: src/views/Auth.tsx:41
 #: src/views/Goodbye.tsx:32
 #: src/views/Landing.tsx:164
@@ -855,8 +876,8 @@ msgstr "Richten Sie hier Ihren ersten dauerhaften Meetingraum mit eigenem Brandi
 #: src/views/meeting/chat/ChatPanel.tsx:257
 #: src/views/meeting/ConnectionStatusOverlay.tsx:125
 #: src/views/meeting/DeviceHandoffDialog.tsx:65
-#: src/views/meeting/LiveKitVideoArea.tsx:38
-#: src/views/meeting/LiveKitVideoArea.tsx:228
+#: src/views/meeting/LiveKitVideoArea.tsx:40
+#: src/views/meeting/LiveKitVideoArea.tsx:256
 #: src/views/meeting/sessions/SessionNotes.tsx:16
 msgid "Close"
 msgstr "Schließen"
@@ -874,7 +895,7 @@ msgstr "Menü schließen"
 msgid "Close notes"
 msgstr "Notizen schließen"
 
-#: src/views/Meeting.tsx:769
+#: src/views/Meeting.tsx:788
 msgid "Close panel"
 msgstr "Seitenleiste schließen"
 
@@ -882,7 +903,7 @@ msgstr "Seitenleiste schließen"
 msgid "Close recording"
 msgstr "Aufzeichnung schließen"
 
-#: src/views/meeting/SettingsModal.tsx:122
+#: src/views/meeting/SettingsModal.tsx:166
 msgid "Close settings"
 msgstr "Einstellungen schließen"
 
@@ -922,7 +943,7 @@ msgstr "Dieses Element kommentieren"
 msgid "Comments"
 msgstr "Kommentare"
 
-#: src/views/admin/room/SessionPage.tsx:149
+#: src/views/admin/room/SessionPage.tsx:168
 msgid "Comments on the board"
 msgstr "Kommentare auf dem Board"
 
@@ -1023,7 +1044,7 @@ msgstr "Kopieren Sie den Schlüssel jetzt. Sie sehen ihn nicht noch einmal."
 msgid "Could not copy room link"
 msgstr "Raumlink konnte nicht kopiert werden"
 
-#: src/views/meeting/PeopleList.tsx:42
+#: src/views/meeting/PeopleList.tsx:81
 msgid "Could not copy the meeting link. Copy it from the address bar instead."
 msgstr "Der Meeting-Link konnte nicht kopiert werden. Kopieren Sie ihn stattdessen aus der Adressleiste."
 
@@ -1036,7 +1057,7 @@ msgstr "Kopieren nicht möglich. Markieren Sie stattdessen den Text."
 msgid "Could not create the key."
 msgstr "Der Schlüssel konnte nicht erstellt werden."
 
-#: src/views/Meeting.tsx:387
+#: src/views/Meeting.tsx:397
 msgid "Could not end the meeting for everyone."
 msgstr "Das Meeting konnte nicht für alle beendet werden."
 
@@ -1068,27 +1089,27 @@ msgstr "Raum konnte nicht gespeichert werden"
 msgid "Could not sign out. Please try again."
 msgstr "Abmelden fehlgeschlagen. Bitte versuchen Sie es erneut."
 
-#: src/views/meeting/LKControls.tsx:157
+#: src/views/meeting/LKControls.tsx:160
 msgid "Could not start screen sharing."
 msgstr "Die Bildschirmfreigabe konnte nicht gestartet werden."
 
-#: src/views/meeting/LKControls.tsx:157
+#: src/views/meeting/LKControls.tsx:160
 msgid "Could not stop screen sharing."
 msgstr "Die Bildschirmfreigabe konnte nicht beendet werden."
 
-#: src/views/meeting/LKControls.tsx:156
+#: src/views/meeting/LKControls.tsx:159
 msgid "Could not turn the camera off."
 msgstr "Die Kamera konnte nicht ausgeschaltet werden."
 
-#: src/views/meeting/LKControls.tsx:156
+#: src/views/meeting/LKControls.tsx:159
 msgid "Could not turn the camera on."
 msgstr "Die Kamera konnte nicht eingeschaltet werden."
 
-#: src/views/meeting/LKControls.tsx:155
+#: src/views/meeting/LKControls.tsx:158
 msgid "Could not turn the microphone off."
 msgstr "Das Mikrofon konnte nicht ausgeschaltet werden."
 
-#: src/views/meeting/LKControls.tsx:155
+#: src/views/meeting/LKControls.tsx:158
 msgid "Could not turn the microphone on."
 msgstr "Das Mikrofon konnte nicht eingeschaltet werden."
 
@@ -1163,7 +1184,7 @@ msgstr "Beim Erstellen des Raums wird automatisch im Hintergrund gesucht, wenn n
 msgid "Crossed"
 msgstr "Gekreuzt"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:286
+#: src/views/meeting/LiveKitVideoArea.tsx:325
 msgid "Current page"
 msgstr "Aktuelle Seite"
 
@@ -1184,7 +1205,7 @@ msgid "Dark"
 msgstr "Dunkel"
 
 #: src/views/admin/components/modals/RoomModal.tsx:483
-#: src/views/meeting/SettingsModal.tsx:178
+#: src/views/meeting/SettingsModal.tsx:222
 msgid "Dark Mode"
 msgstr "Dunkler Modus"
 
@@ -1212,7 +1233,7 @@ msgstr "Voreingestelltes Mikrofon"
 
 #: src/views/admin/components/modals/DeleteConfirmModal.tsx:25
 #: src/views/admin/components/RoomMenu.tsx:126
-#: src/views/admin/room/SessionPage.tsx:217
+#: src/views/admin/room/SessionPage.tsx:243
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1225,12 +1246,12 @@ msgstr "Raum löschen?"
 msgid "Delete selection"
 msgstr "Auswahl löschen"
 
-#: src/views/admin/room/SessionPage.tsx:127
-#: src/views/admin/room/SessionPage.tsx:212
+#: src/views/admin/room/SessionPage.tsx:146
+#: src/views/admin/room/SessionPage.tsx:238
 msgid "Delete session"
 msgstr "Sitzung löschen"
 
-#: src/views/admin/room/SessionPage.tsx:213
+#: src/views/admin/room/SessionPage.tsx:239
 msgid "Delete the session from {shortDate}?"
 msgstr "Sitzung vom {shortDate} löschen?"
 
@@ -1266,6 +1287,7 @@ msgid "Discuss upcoming release"
 msgstr "Kommendes Release besprechen"
 
 #: src/components/ToastProvider.tsx:92
+#: src/views/meeting/chat/ChatNote.tsx:59
 msgid "Dismiss"
 msgstr "Schließen"
 
@@ -1319,11 +1341,11 @@ msgstr "Noch kein Konto? "
 #: src/components/Whiteboard.tsx:1856
 #: src/components/Whiteboard.tsx:2015
 #: src/components/whiteboard/BoardView.tsx:30
-#: src/views/admin/room/SessionPage.tsx:156
+#: src/views/admin/room/SessionPage.tsx:175
 #: src/views/Goodbye.tsx:55
 #: src/views/Lobby.tsx:761
 #: src/views/meeting/boards/CommentPin.tsx:114
-#: src/views/meeting/SettingsModal.tsx:186
+#: src/views/meeting/SettingsModal.tsx:233
 msgid "Done"
 msgstr "Fertig"
 
@@ -1338,6 +1360,7 @@ msgstr "Gepunktet"
 
 #: src/components/Whiteboard.tsx:2275
 #: src/views/admin/components/RecordingViewerModal.tsx:52
+#: src/views/meeting/TranscriptPanel.tsx:215
 msgid "Download"
 msgstr "Herunterladen"
 
@@ -1348,6 +1371,10 @@ msgstr "HTML herunterladen"
 #: src/views/admin/components/RecordingViewerModal.tsx:52
 msgid "Download recording"
 msgstr "Aufzeichnung herunterladen"
+
+#: src/views/admin/room/SessionPage.tsx:224
+msgid "Download transcript"
+msgstr "Transkript herunterladen"
 
 #: src/components/BreakoutRooms.tsx:394
 msgid "Drop here"
@@ -1367,7 +1394,7 @@ msgstr "Duplizieren"
 
 #: src/views/admin/components/RecordingsSection.tsx:154
 #: src/views/admin/components/RecordingsSection.tsx:165
-#: src/views/admin/room/SessionPage.tsx:117
+#: src/views/admin/room/SessionPage.tsx:136
 #: src/views/Auth.tsx:39
 #: src/views/Goodbye.tsx:30
 #: src/views/Landing.tsx:162
@@ -1411,9 +1438,9 @@ msgid "effects_tooltip"
 msgstr "Effekte anpassen"
 
 #: src/views/Lobby.tsx:690
-#: src/views/Meeting.tsx:751
-#: src/views/Meeting.tsx:763
-#: src/views/meeting/LKControls.tsx:357
+#: src/views/Meeting.tsx:770
+#: src/views/Meeting.tsx:782
+#: src/views/meeting/LKControls.tsx:363
 msgid "Effects"
 msgstr "Effekte"
 
@@ -1529,7 +1556,7 @@ msgstr "Alle im Call sehen, dass der Assistent zuhört. Er behält nur, was er a
 msgid "Expand to fullscreen"
 msgstr "Vollbild öffnen"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:455
+#: src/views/meeting/LiveKitVideoArea.tsx:494
 msgid "Expand your camera"
 msgstr "Kamera vergrößern"
 
@@ -1595,8 +1622,8 @@ msgstr "Füllung"
 msgid "Fill in the Convex and LiveKit values in <0>.env.local</0>, then start the backend and the app in two terminals."
 msgstr "Tragen Sie die Werte für Convex und LiveKit in <0>.env.local</0> ein und starten Sie dann Backend und App in zwei Terminals."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:179
-#: src/views/meeting/LiveKitVideoArea.tsx:220
+#: src/views/meeting/LiveKitVideoArea.tsx:195
+#: src/views/meeting/LiveKitVideoArea.tsx:242
 msgid "Fill the frame"
 msgstr "Bild füllen"
 
@@ -1605,7 +1632,7 @@ msgstr "Bild füllen"
 msgid "Filters background noise for clearer audio."
 msgstr "Filtert Hintergrundgeräusche für klarere Audioqualität"
 
-#: src/views/meeting/SettingsModal.tsx:162
+#: src/views/meeting/SettingsModal.tsx:206
 msgid "Filters background noise for clearer microphone audio."
 msgstr "Filtert Hintergrundgeräusche für einen klareren Mikrofonton."
 
@@ -1674,7 +1701,7 @@ msgstr "Allgemeine Einstellungen"
 msgid "Getting Started"
 msgstr "Erste Schritte"
 
-#: src/views/admin/room/SessionPage.tsx:185
+#: src/views/admin/room/SessionPage.tsx:204
 #: src/views/meeting/chat/ChatMessageItem.tsx:59
 #: src/views/meeting/chat/GifPicker.tsx:59
 msgid "GIF"
@@ -1757,7 +1784,8 @@ msgid "Group"
 msgstr "Gruppieren"
 
 #: src/views/meeting/boards/CommentPin.tsx:89
-#: src/views/meeting/PeopleList.tsx:22
+#: src/views/meeting/meetingAlerts.tsx:103
+#: src/views/meeting/PeopleList.tsx:23
 msgid "Guest"
 msgstr "Gast"
 
@@ -1769,9 +1797,9 @@ msgstr "Für Gäste bereit"
 msgid "Guests are in with one link"
 msgstr "Gäste sind mit einem Link drin"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:264
+#: src/views/meeting/LiveKitVideoArea.tsx:295
 #: src/views/meeting/MeetingTopBar.tsx:97
-#: src/views/meeting/PeopleList.tsx:67
+#: src/views/meeting/PeopleList.tsx:49
 msgid "Hand Raised"
 msgstr "Hand gehoben"
 
@@ -1848,7 +1876,7 @@ msgstr "Idee"
 msgid "Ideas"
 msgstr "Ideen"
 
-#: src/views/admin/room/SessionPage.tsx:185
+#: src/views/admin/room/SessionPage.tsx:204
 msgid "Image"
 msgstr "Bild"
 
@@ -1890,7 +1918,7 @@ msgstr "Einführung"
 msgid "Invite Member"
 msgstr "Mitglied einladen"
 
-#: src/views/meeting/PeopleList.tsx:79
+#: src/views/meeting/PeopleList.tsx:101
 msgid "Invite People"
 msgstr "Teilnehmer einladen"
 
@@ -1994,7 +2022,7 @@ msgstr "Ansicht"
 
 #: src/views/meeting/ConnectionStatusOverlay.tsx:139
 #: src/views/meeting/LeaveMeetingDialog.tsx:31
-#: src/views/meeting/LKControls.tsx:381
+#: src/views/meeting/LKControls.tsx:387
 msgid "Leave"
 msgstr "Verlassen"
 
@@ -2010,6 +2038,10 @@ msgstr "Mit Entscheidungen aus dem Meeting gehen"
 #: src/components/whiteboard/StylePanel.tsx:281
 msgid "Left"
 msgstr "Links"
+
+#: src/views/meeting/meetingAlerts.tsx:167
+msgid "Let you know when someone joins?"
+msgstr "Sollen wir Ihnen Bescheid geben, wenn jemand beitritt?"
 
 #: src/views/Docs.tsx:307
 msgid "Licensed under the Functional Source License (FSL-1.1-ALv2). Each release becomes Apache-2.0 two years after it ships."
@@ -2074,7 +2106,7 @@ msgid "Loading history"
 msgstr "Verlauf wird geladen"
 
 #: src/views/admin/components/modals/NotesModal.tsx:30
-#: src/views/Meeting.tsx:780
+#: src/views/Meeting.tsx:799
 #: src/views/meeting/sessions/SessionNotes.tsx:29
 msgid "Loading notes..."
 msgstr "Notizen werden geladen..."
@@ -2084,7 +2116,7 @@ msgid "Loading recordings"
 msgstr "Aufzeichnungen werden geladen"
 
 #: src/views/Lobby.tsx:639
-#: src/views/Meeting.tsx:555
+#: src/views/Meeting.tsx:565
 msgid "Loading room..."
 msgstr "Raum wird geladen…"
 
@@ -2092,7 +2124,7 @@ msgstr "Raum wird geladen…"
 msgid "Loading rooms"
 msgstr "Räume werden geladen"
 
-#: src/views/admin/room/SessionPage.tsx:52
+#: src/views/admin/room/SessionPage.tsx:54
 msgid "Loading session"
 msgstr "Sitzung wird geladen"
 
@@ -2101,7 +2133,7 @@ msgstr "Sitzung wird geladen"
 #: src/views/admin/components/AdminTopBar.tsx:61
 #: src/views/meeting/boards/RoomBoard.tsx:287
 #: src/views/meeting/chat/ChatPanel.tsx:189
-#: src/views/meeting/LiveKitVideoArea.tsx:628
+#: src/views/meeting/LiveKitVideoArea.tsx:667
 msgid "Loading..."
 msgstr "Wird geladen..."
 
@@ -2135,7 +2167,7 @@ msgstr "Logo bereit"
 msgid "Logo URL"
 msgstr "Logo-URL"
 
-#: src/views/meeting/LKControls.tsx:338
+#: src/views/meeting/LKControls.tsx:344
 msgid "Lower Hand"
 msgstr "Hand senken"
 
@@ -2189,15 +2221,15 @@ msgstr "Bedeutung"
 msgid "Medium"
 msgstr "Mittel"
 
-#: src/views/Meeting.tsx:136
+#: src/views/Meeting.tsx:141
 msgid "Meeting"
 msgstr "Meeting"
 
-#: src/views/meeting/LKControls.tsx:238
+#: src/views/meeting/LKControls.tsx:241
 msgid "Meeting Controls"
 msgstr "Meeting-Steuerung"
 
-#: src/views/meeting/PeopleList.tsx:40
+#: src/views/meeting/PeopleList.tsx:79
 msgid "Meeting link copied"
 msgstr "Meeting-Link kopiert"
 
@@ -2262,11 +2294,11 @@ msgid "Metrics could not be loaded"
 msgstr "Kennzahlen konnten nicht geladen werden"
 
 #: src/views/Lobby.tsx:865
-#: src/views/meeting/SettingsModal.tsx:52
+#: src/views/meeting/SettingsModal.tsx:53
 msgid "Mic Level"
 msgstr "Mikrofonpegel"
 
-#: src/views/meeting/PeopleList.tsx:70
+#: src/views/meeting/PeopleList.tsx:53
 msgid "Mic on"
 msgstr "Mikrofon an"
 
@@ -2275,13 +2307,13 @@ msgstr "Mikrofon an"
 msgid "lobby_microphone_label"
 msgstr "Mikrofon"
 
-#: src/views/meeting/LKControls.tsx:249
-#: src/views/meeting/SettingsModal.tsx:128
-#: src/views/meeting/SettingsModal.tsx:134
+#: src/views/meeting/LKControls.tsx:252
+#: src/views/meeting/SettingsModal.tsx:172
+#: src/views/meeting/SettingsModal.tsx:178
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: src/views/meeting/SettingsModal.tsx:61
+#: src/views/meeting/SettingsModal.tsx:62
 msgid "Microphone not active"
 msgstr "Mikrofon nicht aktiv"
 
@@ -2294,7 +2326,7 @@ msgstr "Min."
 msgid "Mind map"
 msgstr "Mindmap"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:432
+#: src/views/meeting/LiveKitVideoArea.tsx:471
 msgid "Minimize your camera"
 msgstr "Kamera verkleinern"
 
@@ -2303,8 +2335,8 @@ msgid "Monday"
 msgstr "Montag"
 
 #: src/views/meeting/chat/GifPicker.tsx:69
-#: src/views/meeting/LKControls.tsx:318
-#: src/views/meeting/LKControls.tsx:328
+#: src/views/meeting/LKControls.tsx:324
+#: src/views/meeting/LKControls.tsx:334
 msgid "More"
 msgstr "Mehr"
 
@@ -2334,18 +2366,30 @@ msgstr "Die besten Ideen hierher ziehen"
 msgid "Moved the view"
 msgstr "Ansicht verschoben"
 
+#: src/views/meeting/listenVolume.tsx:102
+msgid "Mute {name} for me"
+msgstr "{name} für mich stummschalten"
+
+#: src/views/meeting/listenVolume.tsx:101
+msgid "Mute for me"
+msgstr "Für mich stummschalten"
+
 #. js-lingui-explicit-id
 #: src/views/Lobby.tsx:828
 msgid "mute_microphone"
 msgstr "Mikrofon stummschalten"
 
-#: src/views/meeting/LKControls.tsx:248
+#: src/views/meeting/LKControls.tsx:251
 msgid "Mute microphone"
 msgstr "Mikrofon stummschalten"
 
-#: src/views/meeting/PeopleList.tsx:70
+#: src/views/meeting/PeopleList.tsx:53
 msgid "Muted"
 msgstr "Stummgeschaltet"
+
+#: src/views/meeting/listenVolume.tsx:67
+msgid "Muted for you"
+msgstr "Für Sie stumm"
 
 #: src/views/admin/components/sections/SettingsSection.tsx:61
 msgid "My Profile"
@@ -2392,6 +2436,10 @@ msgstr "Neues Board"
 msgid "New board with the selection"
 msgstr "Neues Board mit der Auswahl"
 
+#: src/views/meeting/SettingsModal.tsx:91
+msgid "New chat messages"
+msgstr "Neue Chat-Nachrichten"
+
 #: src/views/meeting/chat/ChatPanel.tsx:221
 msgid "New messages"
 msgstr "Neue Nachrichten"
@@ -2415,7 +2463,7 @@ msgctxt "the next step of a meeting"
 msgid "Next"
 msgstr "Als Nächstes"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:287
+#: src/views/meeting/LiveKitVideoArea.tsx:326
 msgid "Next page"
 msgstr "Nächste Seite"
 
@@ -2431,7 +2479,7 @@ msgstr "Nein"
 msgid "No API keys yet."
 msgstr "Noch keine API-Schlüssel."
 
-#: src/views/meeting/SettingsModal.tsx:61
+#: src/views/meeting/SettingsModal.tsx:62
 msgid "No audio detected"
 msgstr "Kein Ton erkannt"
 
@@ -2495,7 +2543,7 @@ msgstr "Diesen Raum oder diese Aufzeichnung gibt es in diesem Arbeitsbereich nic
 msgid "No team members yet. Invite someone by email to get started."
 msgstr "Noch keine Teammitglieder. Laden Sie jemanden per E-Mail ein, um zu beginnen"
 
-#: src/views/meeting/TranscriptPanel.tsx:161
+#: src/views/meeting/TranscriptPanel.tsx:208
 msgid "No transcript text is available."
 msgstr "Es ist kein Transkripttext verfügbar."
 
@@ -2503,14 +2551,14 @@ msgstr "Es ist kein Transkripttext verfügbar."
 msgid "No. Guests join from the room link or the room name in a browser, on desktop or on a phone. Only people who create or manage rooms need an account."
 msgstr "Nein. Gäste treten über den Raum-Link oder den Raumnamen im Browser bei, am Rechner oder am Handy. Ein Konto braucht nur, wer Räume erstellt oder verwaltet."
 
-#: src/views/admin/room/SessionPage.tsx:137
+#: src/views/admin/room/SessionPage.tsx:156
 msgid "Nobody drew, wrote or noted anything in this meeting."
 msgstr "In diesem Meeting wurde nichts gezeichnet, geschrieben oder notiert."
 
 #: src/views/Lobby.tsx:725
 #: src/views/meeting/EffectsPanel.tsx:141
 #: src/views/meeting/EffectsPanel.tsx:147
-#: src/views/meeting/SettingsModal.tsx:160
+#: src/views/meeting/SettingsModal.tsx:204
 msgid "Noise Reduction"
 msgstr "Rauschunterdrückung"
 
@@ -2524,13 +2572,17 @@ msgstr "Keine"
 msgid "None"
 msgstr "Keine"
 
-#: src/views/meeting/LKControls.tsx:147
+#: src/views/meeting/LKControls.tsx:150
 msgid "Not connected to the room yet."
 msgstr "Noch nicht mit dem Raum verbunden."
 
 #: src/router.tsx:553
 msgid "Not Found"
 msgstr "Nicht gefunden"
+
+#: src/views/meeting/meetingAlerts.tsx:171
+msgid "Not now"
+msgstr "Nicht jetzt"
 
 #: src/components/Whiteboard.tsx:2051
 #: src/components/Whiteboard.tsx:2136
@@ -2547,16 +2599,16 @@ msgstr "Hinweis:"
 #: src/views/admin/components/RoomMenu.tsx:120
 #: src/views/admin/room/RoomPage.tsx:67
 #: src/views/admin/room/RoomPage.tsx:130
-#: src/views/admin/room/SessionPage.tsx:121
-#: src/views/admin/room/SessionPage.tsx:173
+#: src/views/admin/room/SessionPage.tsx:140
+#: src/views/admin/room/SessionPage.tsx:192
 #: src/views/Goodbye.tsx:35
-#: src/views/Meeting.tsx:750
-#: src/views/Meeting.tsx:762
-#: src/views/meeting/LKControls.tsx:302
+#: src/views/Meeting.tsx:769
+#: src/views/Meeting.tsx:781
+#: src/views/meeting/LKControls.tsx:308
 msgid "Notes"
 msgstr "Notizen"
 
-#: src/views/Meeting.tsx:778
+#: src/views/Meeting.tsx:797
 #: src/views/meeting/sessions/SessionNotes.tsx:15
 msgid "Notes could not be loaded. Leave the meeting and join again to retry."
 msgstr "Die Notizen konnten nicht geladen werden. Verlassen Sie das Meeting und treten Sie erneut bei, um es noch einmal zu versuchen."
@@ -2573,6 +2625,14 @@ msgstr "Noch nichts im Raum. Board und Notizen des nächsten Meetings bleiben hi
 msgid "Nothing kept"
 msgstr "Nichts festgehalten"
 
+#: src/views/meeting/SettingsModal.tsx:97
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: src/views/meeting/meetingAlerts.tsx:172
+msgid "Notify me"
+msgstr "Benachrichtigen"
+
 #. js-lingui-explicit-id
 #: src/views/Lobby.tsx:118
 #: src/views/meeting/EffectsPanel.tsx:29
@@ -2584,11 +2644,11 @@ msgstr "Büro"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/views/admin/room/SessionPage.tsx:155
+#: src/views/admin/room/SessionPage.tsx:174
 msgid "On “{on}”"
 msgstr "Zu „{on}“"
 
-#: src/views/admin/room/SessionPage.tsx:155
+#: src/views/admin/room/SessionPage.tsx:174
 msgid "On an element"
 msgstr "Zu einem Element"
 
@@ -2625,11 +2685,19 @@ msgstr "Nur Organisationseigentümer und Administratoren können Mitglieder einl
 msgid "Only PNG, JPEG, GIF and WebP images can be shared."
 msgstr "Nur PNG-, JPEG-, GIF- und WebP-Bilder können geteilt werden."
 
+#: src/views/meeting/SettingsModal.tsx:98
+msgid "Only while Tavio is in the background."
+msgstr "Nur solange Tavio im Hintergrund ist."
+
 #: src/views/admin/components/settings/ApiKeysPanel.tsx:68
 msgid "Only workspace owners and admins can manage API keys."
 msgstr "Nur Inhaber und Admins des Arbeitsbereichs können API-Schlüssel verwalten."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:368
+#: src/views/meeting/listenVolume.tsx:105
+msgid "Only you hear this. Everyone else hears {name} as before."
+msgstr "Nur Sie hören das. Alle anderen hören {name} wie bisher."
+
+#: src/views/meeting/LiveKitVideoArea.tsx:407
 msgid "Only you see this preview. Everyone else sees your screen full size."
 msgstr "Nur Sie sehen diese Vorschau. Alle anderen sehen Ihren Bildschirm groß."
 
@@ -2664,7 +2732,7 @@ msgstr "Original öffnen"
 msgid "Open recording"
 msgstr "Aufzeichnung öffnen"
 
-#: src/views/admin/room/SessionPage.tsx:202
+#: src/views/admin/room/SessionPage.tsx:227
 msgid "Open recordings"
 msgstr "Aufzeichnungen öffnen"
 
@@ -2709,7 +2777,7 @@ msgstr "Optional. Transkribiert Aufzeichnungen."
 msgid "Optional. Turns on paid plans."
 msgstr "Optional. Schaltet kostenpflichtige Tarife frei."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:192
+#: src/views/meeting/LiveKitVideoArea.tsx:208
 msgid "Options for {name}"
 msgstr "Optionen für {name}"
 
@@ -2760,14 +2828,14 @@ msgstr "Parallelogramm"
 msgid "Participant"
 msgstr "Teilnehmer"
 
-#: src/views/admin/room/SessionPage.tsx:118
+#: src/views/admin/room/SessionPage.tsx:137
 #: src/views/Auth.tsx:40
 #: src/views/Goodbye.tsx:31
 #: src/views/Landing.tsx:163
-#: src/views/Meeting.tsx:749
-#: src/views/Meeting.tsx:761
-#: src/views/meeting/LKControls.tsx:295
-#: src/views/meeting/LKControls.tsx:332
+#: src/views/Meeting.tsx:768
+#: src/views/Meeting.tsx:780
+#: src/views/meeting/LKControls.tsx:301
+#: src/views/meeting/LKControls.tsx:338
 msgid "Participants"
 msgstr "Teilnehmer"
 
@@ -2830,11 +2898,11 @@ msgstr "Zugriff verweigert"
 msgid "Personal"
 msgstr "Persönlich"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:183
+#: src/views/meeting/LiveKitVideoArea.tsx:199
 msgid "Pin {name} for me"
 msgstr "{name} für mich anpinnen"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:214
+#: src/views/meeting/LiveKitVideoArea.tsx:236
 msgid "Pin for me"
 msgstr "Für mich anpinnen"
 
@@ -2842,7 +2910,7 @@ msgstr "Für mich anpinnen"
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:683
+#: src/views/meeting/LiveKitVideoArea.tsx:722
 msgid "Pinned for you"
 msgstr "Für dich angepinnt"
 
@@ -2880,7 +2948,7 @@ msgstr "Sichere Geräteübergabe wird vorbereitet…"
 msgid "Preparing your lobby for /{roomSlug}"
 msgstr "Lobby für /{roomSlug} wird vorbereitet"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:285
+#: src/views/meeting/LiveKitVideoArea.tsx:324
 msgid "Previous page"
 msgstr "Vorherige Seite"
 
@@ -2944,7 +3012,7 @@ msgstr "Öffentlicher Link mit Passcode"
 msgid "Put an overview on the board"
 msgstr "Übersicht aufs Board gelegt"
 
-#: src/views/admin/room/SessionPage.tsx:145
+#: src/views/admin/room/SessionPage.tsx:164
 #: src/views/meeting/boards/RoomBoard.tsx:314
 msgid "Put back on the board"
 msgstr "Wieder aufs Board legen"
@@ -2967,8 +3035,8 @@ msgstr "Schnellstart"
 msgid "Quote"
 msgstr "Zitat"
 
-#: src/views/meeting/LKControls.tsx:278
-#: src/views/meeting/LKControls.tsx:338
+#: src/views/meeting/LKControls.tsx:281
+#: src/views/meeting/LKControls.tsx:344
 msgid "Raise Hand"
 msgstr "Hand heben"
 
@@ -3021,7 +3089,7 @@ msgid "Recording"
 msgstr "Wird aufgezeichnet"
 
 #: src/views/admin/room/RoomPage.tsx:71
-#: src/views/admin/room/SessionPage.tsx:201
+#: src/views/admin/room/SessionPage.tsx:220
 msgctxt "a finished recording"
 msgid "Recording"
 msgstr "Aufnahme"
@@ -3030,16 +3098,16 @@ msgstr "Aufnahme"
 msgid "Recording covers the main room only during breakout sessions."
 msgstr "Aufzeichnungen umfassen während Breakout-Sitzungen nur den Hauptraum."
 
-#: src/views/Meeting.tsx:438
+#: src/views/Meeting.tsx:448
 msgid "Recording error"
 msgstr "Aufzeichnungsfehler"
 
 #: src/views/admin/room/RoomPage.tsx:70
-#: src/views/admin/room/SessionPage.tsx:205
+#: src/views/admin/room/SessionPage.tsx:231
 msgid "Recording failed"
 msgstr "Aufnahme fehlgeschlagen"
 
-#: src/views/meeting/LKControls.tsx:347
+#: src/views/meeting/LKControls.tsx:353
 msgid "Recording is starting…"
 msgstr "Aufnahme startet…"
 
@@ -3051,7 +3119,7 @@ msgstr "Aufzeichnungsminuten: nicht festgelegt"
 msgid "Recording minutes"
 msgstr "Aufzeichnungsminuten"
 
-#: src/views/Meeting.tsx:433
+#: src/views/Meeting.tsx:443
 msgid "Recording requires a paid workspace plan. Upgrade to Pro to enable it."
 msgstr "Aufzeichnungen erfordern einen kostenpflichtigen Workspace-Plan. Upgrade auf Pro, um sie zu aktivieren."
 
@@ -3151,6 +3219,10 @@ msgstr "Pflicht, wenn access <0>PASSWORD</0> ist. Die API gibt es nie zurück."
 msgid "Required. Up to 100 characters."
 msgstr "Pflicht. Bis zu 100 Zeichen."
 
+#: src/views/meeting/listenVolume.tsx:106
+msgid "Reset"
+msgstr "Zurücksetzen"
+
 #: src/views/Auth.tsx:206
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
@@ -3163,7 +3235,7 @@ msgstr "Passwort zurücksetzen"
 msgid "Reset Your Password"
 msgstr "Setzen Sie Ihr Passwort zurück"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:269
+#: src/views/meeting/LiveKitVideoArea.tsx:308
 msgid "Reset zoom"
 msgstr "Zoom zurücksetzen"
 
@@ -3200,8 +3272,12 @@ msgid "Returns one room."
 msgstr "Gibt einen Raum zurück."
 
 #: src/views/Docs.tsx:513
-msgid "Returns the transcript: <0>status</0>, the full <1>text</1>, and <2>segments</2> with start and end in milliseconds and a speaker number. Answers 404 while there is none."
-msgstr "Gibt das Transkript zurück: <0>status</0>, den vollen <1>text</1> und <2>segments</2> mit Anfang und Ende in Millisekunden und einer Sprechernummer. Antwortet mit 404, solange es keines gibt."
+#~ msgid "Returns the transcript: <0>status</0>, the full <1>text</1>, and <2>segments</2> with start and end in milliseconds and a speaker number. Answers 404 while there is none."
+#~ msgstr "Gibt das Transkript zurück: <0>status</0>, den vollen <1>text</1> und <2>segments</2> mit Anfang und Ende in Millisekunden und einer Sprechernummer. Antwortet mit 404, solange es keines gibt."
+
+#: src/views/Docs.tsx:513
+msgid "Returns the transcript: <0>status</0>, the full <1>text</1>, and <2>segments</2> with start and end in milliseconds and a speaker number. Where Tavio could tell who spoke, a segment also carries <3>speakerName</3>. Answers 404 while there is none."
+msgstr "Gibt das Transkript zurück: <0>status</0>, den vollen <1>text</1> und <2>segments</2> mit Anfang und Ende in Millisekunden und einer Sprechernummer. Wo Tavio erkennen konnte, wer sprach, trägt ein Abschnitt auch <3>speakerName</3>. Antwortet mit 404, solange es keines gibt."
 
 #: src/views/admin/hooks/useAdminController.ts:176
 msgid "Review billing settings"
@@ -3241,7 +3317,7 @@ msgstr "Rolle"
 
 #: src/components/BreakoutRooms.tsx:77
 #: src/views/admin/components/RecordingsSection.tsx:152
-#: src/views/admin/room/SessionPage.tsx:47
+#: src/views/admin/room/SessionPage.tsx:49
 msgid "Room"
 msgstr "Raum"
 
@@ -3342,7 +3418,7 @@ msgid "Run it on your own machines, or use LiveKit Cloud and Convex Cloud. You d
 msgstr "Betreiben Sie Tavio auf eigenen Rechnern oder nutzen Sie LiveKit Cloud und Convex Cloud. Sie entscheiden, wo Ihre Meetings und Daten liegen."
 
 #: src/views/admin/room/RoomPage.tsx:82
-#: src/views/admin/room/SessionPage.tsx:113
+#: src/views/admin/room/SessionPage.tsx:132
 msgid "Running now"
 msgstr "Läuft gerade"
 
@@ -3418,7 +3494,7 @@ msgid "See what a room looks like"
 msgstr "So sieht ein Raum aus"
 
 #. placeholder {0}: formatTranscriptTime(start)
-#: src/views/meeting/TranscriptPanel.tsx:144
+#: src/views/meeting/TranscriptPanel.tsx:191
 msgid "Seek to {0}"
 msgstr "Zu {0} springen"
 
@@ -3482,6 +3558,11 @@ msgstr "Senden Sie den Schlüssel im Header <0>Authorization</0>. Rufen Sie die 
 msgid "Send to back"
 msgstr "Ganz nach hinten"
 
+#: src/views/meeting/chat/ChatNote.tsx:56
+#: src/views/meeting/meetingAlerts.tsx:136
+msgid "Sent an image"
+msgstr "Hat ein Bild gesendet"
+
 #: src/views/Goodbye.tsx:26
 msgid "Session"
 msgstr "Sitzung"
@@ -3491,11 +3572,11 @@ msgid "Session active"
 msgstr "Sitzung aktiv"
 
 #. placeholder {0}: formatLongDate(session.startedAt)
-#: src/views/admin/room/SessionPage.tsx:111
+#: src/views/admin/room/SessionPage.tsx:130
 msgid "Session from {0}"
 msgstr "Sitzung vom {0}"
 
-#: src/views/admin/room/SessionPage.tsx:136
+#: src/views/admin/room/SessionPage.tsx:155
 msgid "Session without content"
 msgstr "Sitzung ohne Inhalte"
 
@@ -3528,16 +3609,16 @@ msgstr "Passwort festlegen"
 #: src/views/admin/components/MobileTabNav.tsx:16
 #: src/views/admin/components/sections/SettingsSection.tsx:54
 #: src/views/admin/components/sections/SettingsSection.tsx:56
-#: src/views/meeting/LKControls.tsx:370
+#: src/views/meeting/LKControls.tsx:376
 #: src/views/meeting/MeetingTopBar.tsx:115
-#: src/views/meeting/SettingsModal.tsx:119
-#: src/views/meeting/SettingsModal.tsx:121
+#: src/views/meeting/SettingsModal.tsx:163
+#: src/views/meeting/SettingsModal.tsx:165
 msgid "Settings"
 msgstr "Einstellungen"
 
 #: src/views/meeting/DeviceHandoffDialog.tsx:78
-#: src/views/meeting/LKControls.tsx:270
-#: src/views/meeting/LKControls.tsx:335
+#: src/views/meeting/LKControls.tsx:273
+#: src/views/meeting/LKControls.tsx:341
 msgid "Share"
 msgstr "Teilen"
 
@@ -3545,7 +3626,7 @@ msgstr "Teilen"
 msgid "Share one room link and guests join straight from the browser. You set who gets in, room by room."
 msgstr "Sie teilen einen Raum-Link, Gäste treten direkt im Browser bei. Wer hinein darf, legen Sie für jeden Raum fest."
 
-#: src/views/meeting/LKControls.tsx:269
+#: src/views/meeting/LKControls.tsx:272
 msgid "Share Screen"
 msgstr "Bildschirm freigeben"
 
@@ -3566,16 +3647,16 @@ msgstr "Die geteilten Notizen wurden in diesem Raum gespeichert"
 msgid "Sharp"
 msgstr "Spitz"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:187
+#: src/views/meeting/LiveKitVideoArea.tsx:203
 msgid "Show {name} large"
 msgstr "{name} groß anzeigen"
 
 #. placeholder {0}: session.messageTotal
-#: src/views/admin/room/SessionPage.tsx:191
+#: src/views/admin/room/SessionPage.tsx:210
 msgid "Show all {0} messages"
 msgstr "Alle {0} Nachrichten anzeigen"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:208
+#: src/views/meeting/LiveKitVideoArea.tsx:230
 msgid "Show large"
 msgstr "Groß anzeigen"
 
@@ -3589,8 +3670,8 @@ msgstr "Passwort anzeigen"
 msgid "Show result"
 msgstr "Ergebnis zeigen"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:179
-#: src/views/meeting/LiveKitVideoArea.tsx:219
+#: src/views/meeting/LiveKitVideoArea.tsx:195
+#: src/views/meeting/LiveKitVideoArea.tsx:241
 msgid "Show the whole picture"
 msgstr "Ganzes Bild zeigen"
 
@@ -3646,14 +3727,15 @@ msgstr "Durchgezogen"
 msgid "Someone"
 msgstr "Jemand"
 
-#: src/views/Meeting.tsx:461
+#: src/views/Meeting.tsx:471
 msgid "Someone else updated the notes. Copy or download your draft before reloading."
 msgstr "Jemand anderes hat die Notizen geändert. Kopiere deinen Entwurf oder lade ihn herunter, bevor du die Seite neu lädst."
 
 #: src/components/MeetingDoc.tsx:208
 #: src/components/ToastProvider.tsx:18
-#: src/views/admin/room/SessionPage.tsx:87
-#: src/views/admin/room/SessionPage.tsx:99
+#: src/views/admin/room/SessionPage.tsx:90
+#: src/views/admin/room/SessionPage.tsx:106
+#: src/views/admin/room/SessionPage.tsx:118
 #: src/views/meeting/boards/CommentPin.tsx:83
 #: src/views/meeting/boards/DotVote.tsx:43
 #: src/views/meeting/boards/RoomBoard.tsx:202
@@ -3671,8 +3753,8 @@ msgstr "Quellcode verfügbar"
 msgid "lobby_speaker_label"
 msgstr "Lautsprecher"
 
-#: src/views/meeting/SettingsModal.tsx:149
-#: src/views/meeting/SettingsModal.tsx:155
+#: src/views/meeting/SettingsModal.tsx:193
+#: src/views/meeting/SettingsModal.tsx:199
 msgid "Speaker"
 msgstr "Lautsprecher"
 
@@ -3682,13 +3764,18 @@ msgid "Speaker"
 msgstr "Sprecher"
 
 #. placeholder {0}: Number(segment.speaker) + 1
-#: src/views/meeting/TranscriptPanel.tsx:136
+#: src/views/meeting/TranscriptPanel.tsx:82
 msgid "Speaker {0}"
 msgstr "Sprecher {0}"
 
 #: src/views/meeting/MeetingTopBar.tsx:107
 msgid "Speaker view"
 msgstr "Sprecheransicht"
+
+#. placeholder {0}: names.join(', ')
+#: src/views/meeting/TranscriptPanel.tsx:111
+msgid "Speakers: {0}"
+msgstr "Sprecher: {0}"
 
 #: src/components/Whiteboard.tsx:1842
 msgid "Speech bubble"
@@ -3720,7 +3807,7 @@ msgstr "Starten"
 msgid "Start a dot vote"
 msgstr "Punkte-Abstimmung starten"
 
-#: src/views/meeting/LKControls.tsx:347
+#: src/views/meeting/LKControls.tsx:353
 msgid "Start Recording"
 msgstr "Aufzeichnung starten"
 
@@ -3732,7 +3819,7 @@ msgstr "Beginnen Sie hier, Ihre Agenda, Minuten und Aktionspunkte einzugeben..."
 msgid "Started"
 msgstr "Gestartet"
 
-#: src/views/admin/room/SessionPage.tsx:76
+#: src/views/admin/room/SessionPage.tsx:78
 #: src/views/Goodbye.tsx:15
 msgid "State kept"
 msgstr "Stand festgehalten"
@@ -3750,16 +3837,16 @@ msgstr "Status"
 msgid "Step {0} of {1}"
 msgstr "Schritt {0} von {1}"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:366
+#: src/views/meeting/LiveKitVideoArea.tsx:405
 msgid "Stop presenting"
 msgstr "Präsentation beenden"
 
-#: src/views/meeting/LKControls.tsx:347
+#: src/views/meeting/LKControls.tsx:353
 msgid "Stop Recording"
 msgstr "Aufzeichnung stoppen"
 
-#: src/views/meeting/LKControls.tsx:269
-#: src/views/meeting/LKControls.tsx:335
+#: src/views/meeting/LKControls.tsx:272
+#: src/views/meeting/LKControls.tsx:341
 msgid "Stop Sharing"
 msgstr "Freigabe beenden"
 
@@ -3798,10 +3885,10 @@ msgstr "Strichstärke"
 msgid "Style"
 msgstr "Stil"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:174
-#: src/views/meeting/LiveKitVideoArea.tsx:225
-#: src/views/meeting/LiveKitVideoArea.tsx:436
-#: src/views/meeting/LKControls.tsx:366
+#: src/views/meeting/LiveKitVideoArea.tsx:190
+#: src/views/meeting/LiveKitVideoArea.tsx:247
+#: src/views/meeting/LiveKitVideoArea.tsx:475
+#: src/views/meeting/LKControls.tsx:372
 msgid "Switch camera"
 msgstr "Kamera wechseln"
 
@@ -3810,8 +3897,8 @@ msgid "Switch device"
 msgstr "Gerät wechseln"
 
 #: src/views/meeting/DeviceHandoffDialog.tsx:64
-#: src/views/meeting/LKControls.tsx:361
-#: src/views/meeting/SettingsModal.tsx:183
+#: src/views/meeting/LKControls.tsx:367
+#: src/views/meeting/SettingsModal.tsx:230
 msgid "Switch to another device"
 msgstr "Zu einem anderen Gerät wechseln"
 
@@ -3823,9 +3910,9 @@ msgstr "In den Dunkelmodus wechseln"
 msgid "Switch to light mode"
 msgstr "In den Hellmodus wechseln"
 
-#: src/views/meeting/SettingsModal.tsx:132
-#: src/views/meeting/SettingsModal.tsx:143
-#: src/views/meeting/SettingsModal.tsx:153
+#: src/views/meeting/SettingsModal.tsx:176
+#: src/views/meeting/SettingsModal.tsx:187
+#: src/views/meeting/SettingsModal.tsx:197
 msgid "System Default"
 msgstr "Systemstandard"
 
@@ -3919,11 +4006,11 @@ msgstr "Der Assistent konnte nicht beitreten. Bitte versuchen Sie es erneut."
 msgid "The board from <0>{0}</0> is in the history."
 msgstr "Das Board vom <0>{0}</0> liegt im Verlauf."
 
-#: src/views/admin/room/SessionPage.tsx:97
+#: src/views/admin/room/SessionPage.tsx:116
 msgid "The board is back on the room's whiteboard"
 msgstr "Das Board liegt wieder auf dem Whiteboard des Raums"
 
-#: src/views/admin/room/SessionPage.tsx:214
+#: src/views/admin/room/SessionPage.tsx:240
 msgid "The board, chat and notes of this session are deleted for good. The recording stays under Recordings."
 msgstr "Board, Chat und Notizenstand dieser Sitzung werden endgültig gelöscht. Die Aufnahme bleibt unter Aufzeichnungen."
 
@@ -3935,8 +4022,8 @@ msgstr "Der Body oder ein Feld ist ungültig. Die Meldung sagt, welches."
 msgid "The call is over."
 msgstr "Der Anruf ist vorbei."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:698
-#: src/views/meeting/LKControls.tsx:124
+#: src/views/meeting/LiveKitVideoArea.tsx:737
+#: src/views/meeting/LKControls.tsx:127
 msgid "The camera could not be switched. Try again, or pick one in Settings."
 msgstr "Die Kamera konnte nicht gewechselt werden. Versuche es noch einmal oder wähle sie in den Einstellungen aus."
 
@@ -3945,7 +4032,7 @@ msgid "The end-of-call summary: duration, participants, chat messages, notes sav
 msgstr "Die Zusammenfassung nach dem Anruf: Dauer, Teilnehmer, Chat-Nachrichten, im Raum gespeicherte Notizen und eine Aufzeichnung in Verarbeitung"
 
 #: src/views/admin/room/RoomPage.tsx:142
-#: src/views/admin/room/SessionPage.tsx:49
+#: src/views/admin/room/SessionPage.tsx:51
 msgid "The history could not be loaded"
 msgstr "Verlauf konnte nicht geladen werden"
 
@@ -4012,11 +4099,15 @@ msgstr "{'de': 'Die Tavio-Lobby: eine Kameravorschau mit dem Raumlink neben dem 
 msgid "The Tavio meeting room with six people on camera and the toolbar"
 msgstr "Der Tavio-Meetingraum mit sechs Personen vor der Kamera und der Werkzeugleiste"
 
-#: src/views/meeting/TranscriptPanel.tsx:106
+#: src/views/meeting/TranscriptPanel.tsx:154
 msgid "The transcript could not be loaded. Leave the meeting and join again to retry."
 msgstr "Das Transkript konnte nicht geladen werden. Verlassen Sie das Meeting und treten Sie erneut bei, um es noch einmal zu versuchen."
 
-#: src/views/meeting/TranscriptPanel.tsx:123
+#: src/views/admin/room/SessionPage.tsx:100
+msgid "The transcript is not available."
+msgstr "Das Transkript ist nicht verfügbar."
+
+#: src/views/meeting/TranscriptPanel.tsx:171
 msgid "The transcript will appear here when processing finishes."
 msgstr "Das Transkript erscheint hier, sobald die Verarbeitung abgeschlossen ist."
 
@@ -4032,7 +4123,7 @@ msgstr "Das Video zu dieser Aufzeichnung ist noch nicht verfügbar."
 msgid "The web app is React and Vite, and it is served as static files."
 msgstr "Die Web-App besteht aus React und Vite und wird als statische Dateien ausgeliefert."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:37
+#: src/views/meeting/LiveKitVideoArea.tsx:39
 msgid "The whiteboard could not be loaded. Leave the meeting and join again to retry."
 msgstr "Das Whiteboard konnte nicht geladen werden. Verlassen Sie das Meeting und treten Sie erneut bei, um es noch einmal zu versuchen."
 
@@ -4062,6 +4153,10 @@ msgstr "Dieses Board ist aus einer früheren Sitzung."
 #: src/views/meeting/boards/RoomBoard.tsx:446
 msgid "This board is from the session on <0>{0}</0>."
 msgstr "Dieses Board ist aus der Sitzung vom <0>{0}</0>."
+
+#: src/views/meeting/SettingsModal.tsx:115
+msgid "This browser cannot show notifications here. The tab title shows the count instead."
+msgstr "Dieser Browser kann hier keine Benachrichtigungen zeigen. Stattdessen zeigt der Tab-Titel die Anzahl."
 
 #: src/views/meeting/ConnectionStatusOverlay.tsx:123
 msgid "This device is no longer connected. You can close this meeting."
@@ -4103,7 +4198,7 @@ msgstr "Dieser Raum ist passwortgeschützt. Bitte geben Sie das Passwort ein, um
 msgid "This session"
 msgstr "Diese Sitzung"
 
-#: src/views/admin/room/SessionPage.tsx:66
+#: src/views/admin/room/SessionPage.tsx:68
 msgid "This session is no longer in the history."
 msgstr "Diese Sitzung liegt nicht mehr im Verlauf."
 
@@ -4141,7 +4236,7 @@ msgstr "Zu verbessern"
 msgid "Today"
 msgstr "Heute"
 
-#: src/views/meeting/SettingsModal.tsx:179
+#: src/views/meeting/SettingsModal.tsx:223
 msgid "Toggle dark mode"
 msgstr "Dunkelmodus umschalten"
 
@@ -4150,7 +4245,7 @@ msgstr "Dunkelmodus umschalten"
 msgid "lobby_noise_reduction_toggle"
 msgstr "Rauschunterdrückung umschalten"
 
-#: src/views/meeting/SettingsModal.tsx:174
+#: src/views/meeting/SettingsModal.tsx:218
 msgid "Toggle noise reduction"
 msgstr "Rauschunterdrückung umschalten"
 
@@ -4162,13 +4257,18 @@ msgstr "Gerade zu viele Bilder. Bitte später erneut versuchen."
 msgid "Too many requests with this key."
 msgstr "Zu viele Anfragen mit diesem Schlüssel."
 
+#: src/views/admin/room/SessionPage.tsx:102
+#: src/views/Meeting.tsx:833
+msgid "transcript"
+msgstr "transkript"
+
 #: src/views/admin/components/RecordingsSection.tsx:155
 #: src/views/admin/components/RecordingViewerModal.tsx:61
 #: src/views/admin/components/RecordingViewerModal.tsx:62
-#: src/views/Meeting.tsx:753
-#: src/views/Meeting.tsx:765
-#: src/views/meeting/LKControls.tsx:351
-#: src/views/meeting/TranscriptPanel.tsx:102
+#: src/views/Meeting.tsx:772
+#: src/views/Meeting.tsx:784
+#: src/views/meeting/LKControls.tsx:357
+#: src/views/meeting/TranscriptPanel.tsx:150
 msgid "Transcript"
 msgstr "Transkript"
 
@@ -4185,15 +4285,15 @@ msgid "Transcript processing"
 msgstr "Transkript wird verarbeitet"
 
 #: src/views/admin/components/RecordingsSection.tsx:69
-#: src/views/meeting/TranscriptPanel.tsx:81
+#: src/views/meeting/TranscriptPanel.tsx:128
 msgid "Transcript ready"
 msgstr "Transkript bereit"
 
-#: src/views/meeting/TranscriptPanel.tsx:82
+#: src/views/meeting/TranscriptPanel.tsx:129
 msgid "Transcription failed"
 msgstr "Transkription fehlgeschlagen"
 
-#: src/views/meeting/TranscriptPanel.tsx:80
+#: src/views/meeting/TranscriptPanel.tsx:127
 msgid "Transcription in progress"
 msgstr "Transkription läuft"
 
@@ -4222,7 +4322,7 @@ msgstr "Dienstag"
 msgid "turn_camera_off"
 msgstr "Kamera ausschalten"
 
-#: src/views/meeting/LKControls.tsx:258
+#: src/views/meeting/LKControls.tsx:261
 msgid "Turn camera off"
 msgstr "Kamera ausschalten"
 
@@ -4231,7 +4331,7 @@ msgstr "Kamera ausschalten"
 msgid "turn_camera_on"
 msgstr "Kamera einschalten"
 
-#: src/views/meeting/LKControls.tsx:258
+#: src/views/meeting/LKControls.tsx:261
 msgid "Turn camera on"
 msgstr "Kamera einschalten"
 
@@ -4253,7 +4353,7 @@ msgstr "Nachricht eingeben…"
 msgid "Unable to reconnect."
 msgstr "Erneutes Verbinden fehlgeschlagen."
 
-#: src/views/Meeting.tsx:462
+#: src/views/Meeting.tsx:472
 msgid "Unable to save notes."
 msgstr "Notizen konnten nicht gespeichert werden."
 
@@ -4271,7 +4371,7 @@ msgstr "Upgrade konnte nicht gestartet werden"
 msgid "Unable to sync whiteboard."
 msgstr "Whiteboard konnte nicht synchronisiert werden."
 
-#: src/views/Meeting.tsx:499
+#: src/views/Meeting.tsx:509
 msgid "Unable to update lock."
 msgstr "Sperre konnte nicht geändert werden."
 
@@ -4308,7 +4408,7 @@ msgstr "Für alle entsperren"
 msgid "unmute_microphone"
 msgstr "Stummschaltung aufheben"
 
-#: src/views/meeting/LKControls.tsx:248
+#: src/views/meeting/LKControls.tsx:251
 msgid "Unmute microphone"
 msgstr "Mikrofon einschalten"
 
@@ -4316,11 +4416,11 @@ msgstr "Mikrofon einschalten"
 msgid "Unpaid"
 msgstr "Unbezahlt"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:213
+#: src/views/meeting/LiveKitVideoArea.tsx:235
 msgid "Unpin"
 msgstr "Nicht mehr anpinnen"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:183
+#: src/views/meeting/LiveKitVideoArea.tsx:199
 msgid "Unpin {name}"
 msgstr "{name} nicht mehr anpinnen"
 
@@ -4421,16 +4521,30 @@ msgstr "Violett"
 msgid "Virtual Backgrounds"
 msgstr "Virtuelle Hintergründe"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:641
-#: src/views/meeting/LiveKitVideoArea.tsx:654
+#: src/views/meeting/LiveKitVideoArea.tsx:252
+msgid "Volume for you"
+msgstr "Lautstärke für Sie"
+
+#: src/views/meeting/PeopleList.tsx:57
+msgid "Volume of {displayName} for you"
+msgstr "Lautstärke von {displayName} für Sie"
+
+#: src/views/meeting/listenVolume.tsx:94
+#: src/views/meeting/LiveKitVideoArea.tsx:180
+#: src/views/meeting/LiveKitVideoArea.tsx:210
+msgid "Volume of {name} for you"
+msgstr "Lautstärke von {name} für Sie"
+
+#: src/views/meeting/LiveKitVideoArea.tsx:680
+#: src/views/meeting/LiveKitVideoArea.tsx:693
 msgid "Waiting for participants..."
 msgstr "Warten auf Teilnehmer…"
 
-#: src/views/meeting/TranscriptPanel.tsx:83
+#: src/views/meeting/TranscriptPanel.tsx:130
 msgid "Waiting for transcript"
 msgstr "Warten auf Transkript"
 
-#: src/views/meeting/TranscriptPanel.tsx:110
+#: src/views/meeting/TranscriptPanel.tsx:158
 msgid "We could not create a transcript for this recording."
 msgstr "Für diese Aufzeichnung konnte kein Transkript erstellt werden."
 
@@ -4495,6 +4609,10 @@ msgstr "Was bleibt nach dem Meeting?"
 msgid "What went well?"
 msgstr "Was lief gut?"
 
+#: src/views/meeting/SettingsModal.tsx:90
+msgid "When someone joins"
+msgstr "Wenn jemand beitritt"
+
 #: src/views/Docs.tsx:472
 msgid "Wherever a path takes <0>{ROOM_PARAM}</0>, you can give the room's id or its slug."
 msgstr "Wo ein Pfad <0>{ROOM_PARAM}</0> enthält, können Sie die ID oder den Slug des Raums angeben."
@@ -4504,15 +4622,15 @@ msgstr "Wo ein Pfad <0>{ROOM_PARAM}</0> enthält, können Sie die ID oder den Sl
 #: src/components/Whiteboard.tsx:2127
 #: src/views/admin/room/RoomPage.tsx:66
 #: src/views/admin/room/RoomPage.tsx:121
-#: src/views/admin/room/SessionPage.tsx:120
-#: src/views/admin/room/SessionPage.tsx:144
+#: src/views/admin/room/SessionPage.tsx:139
+#: src/views/admin/room/SessionPage.tsx:163
 #: src/views/Goodbye.tsx:34
-#: src/views/meeting/LKControls.tsx:308
-#: src/views/meeting/LKControls.tsx:341
+#: src/views/meeting/LKControls.tsx:314
+#: src/views/meeting/LKControls.tsx:347
 msgid "Whiteboard"
 msgstr "Whiteboard"
 
-#: src/views/admin/room/SessionPage.tsx:147
+#: src/views/admin/room/SessionPage.tsx:166
 msgid "Whiteboard from {shortDate}"
 msgstr "Whiteboard vom {shortDate}"
 
@@ -4529,6 +4647,10 @@ msgstr "Wer kann beitreten?"
 #: src/components/Whiteboard.tsx:1851
 msgid "Who does what, by when?"
 msgstr "Wer macht was bis wann?"
+
+#: src/views/meeting/SettingsModal.tsx:92
+msgid "With sound"
+msgstr "Mit Ton"
 
 #: src/views/Docs.tsx:441
 msgid "With the REST API your own software creates and deletes rooms, lists them, and reads recordings, transcripts and past sessions. A booking system can open a room for each appointment and send the link to the guests."
@@ -4576,11 +4698,11 @@ msgstr "Gelb"
 msgid "Yes. Tavio's source code is public under the FSL-1.1-ALv2. Use the hosted version or run the stack in your own environment."
 msgstr "Ja. Der Quellcode von Tavio ist unter der FSL-1.1-ALv2 öffentlich. Nutzen Sie die gehostete Version oder betreiben Sie den Stack in Ihrer eigenen Umgebung."
 
-#: src/views/meeting/LiveKitVideoArea.tsx:458
+#: src/views/meeting/LiveKitVideoArea.tsx:497
 msgid "You"
 msgstr "Sie"
 
-#: src/views/meeting/LiveKitVideoArea.tsx:365
+#: src/views/meeting/LiveKitVideoArea.tsx:404
 msgid "You are presenting to everyone"
 msgstr "Sie präsentieren gerade für alle"
 
@@ -4591,6 +4713,10 @@ msgstr "Sie können allein gehen oder das Meeting für alle beenden und alle tre
 #: src/views/Onboarding.tsx:138
 msgid "You can still continue, but camera and microphone won't work until you allow access in your browser settings."
 msgstr "Sie können fortfahren, aber Kamera und Mikrofon funktionieren erst, wenn Sie den Zugriff in den Browsereinstellungen erlauben."
+
+#: src/views/meeting/meetingAlerts.tsx:168
+msgid "You can work in another window meanwhile. Tavio shows a short notification at the edge of your screen."
+msgstr "Sie können solange in einem anderen Fenster arbeiten. Tavio zeigt eine kurze Benachrichtigung am Bildschirmrand."
 
 #: src/app-state/joinErrors.ts:35
 msgid "You do not have access to join this room."
@@ -4628,8 +4754,16 @@ msgstr "Sie haben den ersten Schritt zu einer sicheren, leistungsstarken Video-I
 msgid "Your access to this room has changed"
 msgstr "Ihr Zugang zu diesem Raum hat sich geändert"
 
+#: src/views/meeting/meetingAlerts.tsx:169
+msgid "Your browser asks for permission next. You can change this in Settings at any time."
+msgstr "Ihr Browser fragt gleich nach der Erlaubnis. Sie können das jederzeit in den Einstellungen ändern."
+
+#: src/views/meeting/SettingsModal.tsx:112
+msgid "Your browser blocks notifications for Tavio. Allow them in the site settings; until then the tab title shows the count."
+msgstr "Ihr Browser blockiert Benachrichtigungen für Tavio. Erlauben Sie sie in den Website-Einstellungen; bis dahin zeigt der Tab-Titel die Anzahl."
+
 #: src/views/Lobby.tsx:732
-#: src/views/meeting/SettingsModal.tsx:166
+#: src/views/meeting/SettingsModal.tsx:210
 msgid "Your browser does not expose noise suppression controls."
 msgstr "Ihr Browser stellt keine Steuerelemente für die Rauschunterdrückung bereit."
 

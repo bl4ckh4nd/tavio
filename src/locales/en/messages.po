@@ -207,7 +207,7 @@ msgid "{0, plural, one {# dot} other {# dots}}"
 msgstr "{0, plural, one {# dot} other {# dots}}"
 
 #. placeholder {0}: batch.length
-#: src/views/meeting/meetingAlerts.tsx:106
+#: src/views/meeting/meetingAlerts.tsx:110
 msgid "{0, plural, other {# people joined}}"
 msgstr "{0, plural, other {# people joined}}"
 
@@ -254,7 +254,7 @@ msgstr "{count, plural, one {Removed # element from the board} other {Removed # 
 msgid "{count}, done"
 msgstr "{count}, done"
 
-#: src/views/meeting/meetingAlerts.tsx:106
+#: src/views/meeting/meetingAlerts.tsx:110
 msgid "{first} joined"
 msgstr "{first} joined"
 
@@ -276,7 +276,7 @@ msgstr "{left} of {0} dots left"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: src/views/meeting/chat/ChatNote.tsx:76
+#: src/views/meeting/chat/ChatNote.tsx:57
 msgid "{more, plural, one {# more message} other {# more messages}}"
 msgstr "{more, plural, one {# more message} other {# more messages}}"
 
@@ -284,7 +284,7 @@ msgstr "{more, plural, one {# more message} other {# more messages}}"
 msgid "{more} more"
 msgstr "{more} more"
 
-#: src/views/meeting/meetingAlerts.tsx:132
+#: src/views/meeting/meetingAlerts.tsx:136
 msgid "{name} in the chat"
 msgstr "{name} in the chat"
 
@@ -1287,7 +1287,7 @@ msgid "Discuss upcoming release"
 msgstr "Discuss upcoming release"
 
 #: src/components/ToastProvider.tsx:92
-#: src/views/meeting/chat/ChatNote.tsx:78
+#: src/views/meeting/chat/ChatNote.tsx:59
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -1784,7 +1784,7 @@ msgid "Group"
 msgstr "Group"
 
 #: src/views/meeting/boards/CommentPin.tsx:89
-#: src/views/meeting/meetingAlerts.tsx:99
+#: src/views/meeting/meetingAlerts.tsx:103
 #: src/views/meeting/PeopleList.tsx:23
 msgid "Guest"
 msgstr "Guest"
@@ -2039,7 +2039,7 @@ msgstr "Leave the meeting with decisions"
 msgid "Left"
 msgstr "Left"
 
-#: src/views/meeting/meetingAlerts.tsx:163
+#: src/views/meeting/meetingAlerts.tsx:167
 msgid "Let you know when someone joins?"
 msgstr "Let you know when someone joins?"
 
@@ -2366,11 +2366,11 @@ msgstr "Move the best ideas here"
 msgid "Moved the view"
 msgstr "Moved the view"
 
-#: src/views/meeting/listenVolume.tsx:89
+#: src/views/meeting/listenVolume.tsx:102
 msgid "Mute {name} for me"
 msgstr "Mute {name} for me"
 
-#: src/views/meeting/listenVolume.tsx:88
+#: src/views/meeting/listenVolume.tsx:101
 msgid "Mute for me"
 msgstr "Mute for me"
 
@@ -2387,7 +2387,7 @@ msgstr "Mute microphone"
 msgid "Muted"
 msgstr "Muted"
 
-#: src/views/meeting/listenVolume.tsx:62
+#: src/views/meeting/listenVolume.tsx:67
 msgid "Muted for you"
 msgstr "Muted for you"
 
@@ -2580,7 +2580,7 @@ msgstr "Not connected to the room yet."
 msgid "Not Found"
 msgstr "Not Found"
 
-#: src/views/meeting/meetingAlerts.tsx:167
+#: src/views/meeting/meetingAlerts.tsx:171
 msgid "Not now"
 msgstr "Not now"
 
@@ -2629,7 +2629,7 @@ msgstr "Nothing kept"
 msgid "Notifications"
 msgstr "Notifications"
 
-#: src/views/meeting/meetingAlerts.tsx:168
+#: src/views/meeting/meetingAlerts.tsx:172
 msgid "Notify me"
 msgstr "Notify me"
 
@@ -2693,7 +2693,7 @@ msgstr "Only while Tavio is in the background."
 msgid "Only workspace owners and admins can manage API keys."
 msgstr "Only workspace owners and admins can manage API keys."
 
-#: src/views/meeting/listenVolume.tsx:92
+#: src/views/meeting/listenVolume.tsx:105
 msgid "Only you hear this. Everyone else hears {name} as before."
 msgstr "Only you hear this. Everyone else hears {name} as before."
 
@@ -3219,7 +3219,7 @@ msgstr "Required when access is <0>PASSWORD</0>. The API never returns it."
 msgid "Required. Up to 100 characters."
 msgstr "Required. Up to 100 characters."
 
-#: src/views/meeting/listenVolume.tsx:93
+#: src/views/meeting/listenVolume.tsx:106
 msgid "Reset"
 msgstr "Reset"
 
@@ -3558,8 +3558,8 @@ msgstr "Send the key in the <0>Authorization</0> header. Call the API from your 
 msgid "Send to back"
 msgstr "Send to back"
 
-#: src/views/meeting/chat/ChatNote.tsx:75
-#: src/views/meeting/meetingAlerts.tsx:132
+#: src/views/meeting/chat/ChatNote.tsx:56
+#: src/views/meeting/meetingAlerts.tsx:136
 msgid "Sent an image"
 msgstr "Sent an image"
 
@@ -4529,7 +4529,7 @@ msgstr "Volume for you"
 msgid "Volume of {displayName} for you"
 msgstr "Volume of {displayName} for you"
 
-#: src/views/meeting/listenVolume.tsx:81
+#: src/views/meeting/listenVolume.tsx:94
 #: src/views/meeting/LiveKitVideoArea.tsx:180
 #: src/views/meeting/LiveKitVideoArea.tsx:210
 msgid "Volume of {name} for you"
@@ -4714,7 +4714,7 @@ msgstr "You can leave on your own, or end the meeting and disconnect everyone."
 msgid "You can still continue, but camera and microphone won't work until you allow access in your browser settings."
 msgstr "You can still continue, but camera and microphone won't work until you allow access in your browser settings."
 
-#: src/views/meeting/meetingAlerts.tsx:164
+#: src/views/meeting/meetingAlerts.tsx:168
 msgid "You can work in another window meanwhile. Tavio shows a short notification at the edge of your screen."
 msgstr "You can work in another window meanwhile. Tavio shows a short notification at the edge of your screen."
 
@@ -4754,7 +4754,7 @@ msgstr "You've taken the first step towards secure, high-performance video infra
 msgid "Your access to this room has changed"
 msgstr "Your access to this room has changed"
 
-#: src/views/meeting/meetingAlerts.tsx:165
+#: src/views/meeting/meetingAlerts.tsx:169
 msgid "Your browser asks for permission next. You can change this in Settings at any time."
 msgstr "Your browser asks for permission next. You can change this in Settings at any time."
 

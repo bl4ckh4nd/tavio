@@ -59,6 +59,13 @@ export const Popover: React.FC<PopoverProps> = ({ label, onClose, anchor, classN
     };
   }, [anchor]);
 
+  // Beside its control it sits at the end of the page, so focus moves in once it is placed;
+  // Escape or a press outside sends it back to the control.
+  const placed = !!anchor && !!position && position.visibility !== 'hidden';
+  useEffect(() => {
+    if (placed) ref.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')?.focus();
+  }, [placed]);
+
   const sheet = (
     <div
       ref={ref}

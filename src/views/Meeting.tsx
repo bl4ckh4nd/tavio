@@ -619,7 +619,7 @@ export const Meeting: React.FC<MeetingProps> = ({
       {!isE2ESim && <MeetingAlerts preferences={alertPreferences} roomName={roomName} messages={chat.messages} />}
       {/* The recording holds the main room only, so speech in a breakout room is not its speech. */}
       {isRecording && roomId && !currentBreakoutRoomId && (
-        <SpeechReports roomId={roomId} accessToken={roomAccessToken} userName={currentUser.name} />
+        <SpeechReports roomId={roomId} recordingId={(currentRecording as any).id} accessToken={roomAccessToken} />
       )}
       <MeetingParticipantTracker seenRef={seenParticipantsRef} />
       <E2ERoomHook onRoomNameChange={setCurrentLivekitRoomName} />

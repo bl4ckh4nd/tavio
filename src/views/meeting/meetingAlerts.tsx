@@ -79,15 +79,19 @@ export const MeetingAlerts: React.FC<{
   prefs.current = preferences;
 
   const alert = useRef((kind: 'join' | 'chat', title: string, body: string) => {
-    if (notificationPermission() !== 'granted') {
-      showInTitle(title);
-      return;
+    if (notificationPermission() === 'granted') {
+      try {
+        const notification = new Notification(title, { body, tag: `tavio-${kind}`, silent: !prefs.current.sound });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+        return;
+      } catch {
+        // Chrome on Android reports the permission but only notifies through a service worker.
+      }
     }
-    const notification = new Notification(title, { body, tag: `tavio-${kind}`, silent: !prefs.current.sound });
-    notification.onclick = () => {
-      window.focus();
-      notification.close();
-    };
+    showInTitle(title);
   });
 
   useEffect(() => {

@@ -307,7 +307,7 @@ export default defineSchema({
     identity: v.string(),
     name: v.string(),
     spans: v.array(v.object({ startAt: v.number(), endAt: v.number() })),
-  }).index("by_recording", ["recordingId"]),
+  }).index("by_recording_identity", ["recordingId", "identity"]),
   subscriptions: defineTable({
     orgId: v.id("organizations"),
     planId: v.string(), // "free" | "pro" | "business"

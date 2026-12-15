@@ -28,8 +28,10 @@ import { MeetingAlerts, type AlertPreferences } from './meetingAlerts';
 const shown: Array<{ title: string; body?: string; tag?: string }> = [];
 class FakeNotification {
   static permission: NotificationPermission = 'granted';
+  static throws = false;
   onclick: (() => void) | null = null;
   constructor(title: string, options: NotificationOptions) {
+    if (FakeNotification.throws) throw new TypeError('Illegal constructor. Use ServiceWorkerRegistration.showNotification() instead.');
     shown.push({ title, body: options.body, tag: options.tag });
   }
   close() {}
@@ -46,6 +48,7 @@ describe('meeting alerts', () => {
     shown.length = 0;
     focused = false;
     FakeNotification.permission = 'granted';
+    FakeNotification.throws = false;
     vi.stubGlobal('Notification', FakeNotification);
     vi.spyOn(document, 'hasFocus').mockImplementation(() => focused);
     document.title = 'Tavio';
@@ -104,5 +107,12 @@ describe('meeting alerts', () => {
     focused = true;
     window.dispatchEvent(new Event('focus'));
     expect(document.title).toBe('Tavio');
+  });
+
+  it('counts in the tab title where the browser allows notifications but refuses to show one', () => {
+    FakeNotification.throws = true;
+    render(<MeetingAlerts preferences={prefs} roomName="Weekly" messages={[]} />);
+    room.emit('participantConnected', { identity: 'ada', name: 'Ada' });
+    expect(document.title).toBe('(1) Ada joined');
   });
 });

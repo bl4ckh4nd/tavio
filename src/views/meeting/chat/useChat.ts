@@ -18,22 +18,22 @@ export const useChat = ({
   const failed = chatResult instanceof Error;
   const loading = roomId ? chatResult === undefined : false;
   const [draft, setDraft] = useState('');
-  // The history the meeting opens with counts as read.
-  const [lastReadTs, setLastReadTs] = useState<number>(() => Date.now());
+  // Server times only: the history the meeting opens with counts as read, whatever this device's clock says.
+  const [lastReadTs, setLastReadTs] = useState<number | null>(null);
+  const latest = messages ? (messages[messages.length - 1]?.timestamp ?? 0) : null;
 
-  const markRead = useCallback((timestamp?: number) => {
-    const latest = timestamp ?? (messages && messages.length > 0 ? messages[messages.length - 1].timestamp : Date.now());
-    setLastReadTs(latest);
-  }, [messages]);
+  const markRead = useCallback(() => {
+    if (latest !== null) setLastReadTs(latest);
+  }, [latest]);
 
-  // Messages that arrive while the panel is open count as read; while it is closed they stay unread.
+  // The first snapshot, and anything that arrives while the panel is open, counts as read.
   useEffect(() => {
-    const latest = messages?.[messages.length - 1]?.timestamp;
-    if (isOpen && latest) setLastReadTs(prev => Math.max(prev, latest));
-  }, [messages, isOpen]);
+    if (latest === null) return;
+    if (isOpen || lastReadTs === null) setLastReadTs(prev => Math.max(prev ?? 0, latest));
+  }, [latest, isOpen, lastReadTs]);
 
   const unread = useMemo(
-    () => (isOpen || !messages ? [] : messages.filter(m => m.timestamp > lastReadTs)),
+    () => (isOpen || !messages || lastReadTs === null ? [] : messages.filter(m => m.timestamp > lastReadTs)),
     [messages, isOpen, lastReadTs],
   );
 

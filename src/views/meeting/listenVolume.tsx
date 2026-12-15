@@ -3,6 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useRemoteParticipants } from '@livekit/components-react';
+import { Track } from 'livekit-client';
 import { Button, Switch } from '../../components/ui';
 
 /**
@@ -22,10 +23,14 @@ export const ListenVolumeProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const remote = useRemoteParticipants();
 
   // A participant object is new after every reconnect; LiveKit keeps the volume for tracks it subscribes later.
+  // Muting also stops receiving the person's sound, which works where a page cannot set a volume (iOS).
   useEffect(() => {
     for (const participant of remote) {
       const listening = levels[participant.identity] ?? FULL;
       participant.setVolume(listening.muted ? 0 : listening.level);
+      for (const publication of participant.audioTrackPublications.values()) {
+        if (publication.source === Track.Source.Microphone && publication.isDesired && publication.isEnabled === listening.muted) publication.setEnabled(!listening.muted);
+      }
     }
   }, [remote, levels]);
 
@@ -62,13 +67,21 @@ export const useVolumeMark = (identity: string | undefined) => {
   return muted ? t`Muted for you` : `${Math.round(level * 100)} %`;
 };
 
+/** iOS ignores a page's volume and plays everything at full; there only muting works. */
+const canSetVolume = (() => {
+  if (typeof document === 'undefined') return true;
+  const probe = document.createElement('audio');
+  probe.volume = 0.5;
+  return probe.volume === 0.5;
+})();
+
 /** Slider, mute and reset for one person, in the tile popover, the tile sheet and the people list. */
 export const VolumeControl: React.FC<{ identity: string; name: string }> = ({ identity, name }) => {
   const { level, muted, lowered, set } = useListening(identity);
   const percent = Math.round(level * 100);
   return (
     <div className="mvol">
-      <div className="mvol__slider">
+      {canSetVolume && <div className="mvol__slider">
         <VolumeIcon identity={identity} />
         <input
           type="range"
@@ -83,8 +96,8 @@ export const VolumeControl: React.FC<{ identity: string; name: string }> = ({ id
           onChange={event => set({ level: Number(event.target.value) / 100 })}
         />
         <span className="mvol__value fig">{percent} %</span>
-      </div>
-      <label className="mvol__row">
+      </div>}
+      <label className="mswitch">
         <span><Trans>Mute for me</Trans></span>
         <Switch checked={muted} label={t`Mute ${name} for me`} onChange={next => set({ muted: next })} />
       </label>

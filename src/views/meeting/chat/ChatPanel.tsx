@@ -129,7 +129,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ chat, roomId, roomAccessTo
       setDraft('');
       clearPending();
       setError(null);
-      markRead(Date.now());
+      markRead();
     } catch {
       sentByMeRef.current = false;
       setError(t`Message not sent. Try again.`);

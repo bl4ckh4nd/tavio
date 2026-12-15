@@ -11,7 +11,7 @@ const FLUSH_MS = 10_000;
  * While the room records, tells the server when this device's microphone spoke, so the transcript can
  * put names to its speakers. Times go as "ms ago", so a wrong clock on this device does not matter.
  */
-export const SpeechReports: React.FC<{ roomId: string; accessToken?: string; userName: string }> = ({ roomId, accessToken, userName }) => {
+export const SpeechReports: React.FC<{ roomId: string; recordingId: string; accessToken?: string }> = ({ roomId, recordingId, accessToken }) => {
   const room = useRoomContext();
   const report = useMutation(api.recordings.reportSpeech);
 
@@ -38,8 +38,8 @@ export const SpeechReports: React.FC<{ roomId: string; accessToken?: string; use
       spans = [];
       void report({
         roomId: roomId as Id<'rooms'>,
+        recordingId: recordingId as Id<'recordings'>,
         accessToken,
-        userName,
         spans: batch.map(span => ({ startAgoMs: Math.round(now - span.start), endAgoMs: Math.round(now - span.end) })),
       }).catch(() => undefined);
     };
@@ -50,7 +50,7 @@ export const SpeechReports: React.FC<{ roomId: string; accessToken?: string; use
       window.clearInterval(timer);
       flush();
     };
-  }, [room, report, roomId, accessToken, userName]);
+  }, [room, report, roomId, recordingId, accessToken]);
 
   return null;
 };

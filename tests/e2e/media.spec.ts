@@ -402,19 +402,41 @@ test('a new message shows on a card over Chat, and one person can be turned down
       .evaluate((audio: HTMLAudioElement) => audio.volume);
     const aliceTile = bob.locator('.mtile').filter({ has: bob.locator('.lk-participant-tile', { hasText: 'Alice' }) });
     await aliceTile.hover();
-    await aliceTile.getByRole('button', { name: 'Volume of Alice for you' }).click();
+    const volumeButton = aliceTile.getByRole('button', { name: 'Volume of Alice for you' });
+    await volumeButton.click();
     const sheet = bob.getByRole('dialog', { name: 'Volume of Alice for you' });
+    // The sheet opens at the end of the page; focus goes in so the keyboard follows.
+    await expect(sheet.getByRole('slider', { name: 'Volume of Alice for you' })).toBeFocused();
     await sheet.getByRole('slider', { name: 'Volume of Alice for you' }).fill('40');
     await expect.poll(() => heard(bob)).toBeCloseTo(0.4);
     await expect(aliceTile.locator('.mtile__flags')).toHaveText('40 %');
     await bob.screenshot({ path: `${out}/bob-volume.png` });
     await sheet.getByRole('switch', { name: 'Mute Alice for me' }).click();
     await expect.poll(() => heard(bob)).toBe(0);
+    // Muted, Bob no longer receives her sound at all, which also holds where a page cannot set a volume.
+    await expect.poll(() => bob.evaluate(() => [...(window as any).__lkRoom.remoteParticipants.values()]
+      .find((p: any) => p.name === 'Alice')?.getTrackPublication('microphone')?.isEnabled)).toBe(false);
     await expect(aliceTile.locator('.mtile__flags')).toHaveText('Muted for you');
     expect(await heard(alice)).toBe(1);
     await bob.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
+    await expect(volumeButton).toBeFocused();
     await bob.screenshot({ path: `${out}/bob-muted.png` });
+
+    // On a phone the card spans the screen just above the toolbar.
+    await bob.getByRole('button', { name: 'Close panel' }).click();
+    await bob.setViewportSize({ width: 390, height: 844 });
+    await field.fill(`phone ${stamp}`);
+    await field.press('Enter');
+    const phoneCard = bob.getByRole('status').filter({ hasText: `phone ${stamp}` });
+    await expect(phoneCard).toBeVisible();
+    await phoneCard.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const phoneBox = (await phoneCard.boundingBox())!;
+    const barBox = (await bob.locator('.meet__bar').boundingBox())!;
+    expect(phoneBox.x).toBeGreaterThanOrEqual(0);
+    expect(phoneBox.x + phoneBox.width).toBeLessThanOrEqual(390);
+    expect(phoneBox.y + phoneBox.height).toBeLessThanOrEqual(barBox.y);
+    await bob.screenshot({ path: `${out}/bob-phone-card.png` });
 
     writeFileSync(`${out}/report.json`, JSON.stringify({ stamp, baseURL, revision: process.env.GITHUB_SHA ?? null }, null, 2));
   } finally {

@@ -14,7 +14,9 @@ export const CHAT_NOTE_MS = 6000;
  */
 export const ChatNote: React.FC<{ unread: ChatMessage[]; onOpen: () => void }> = ({ unread, onOpen }) => {
   const [doneId, setDoneId] = useState<string | null>(null);
-  const [held, setHeld] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const held = hovered || focused;
   const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden');
   const latest = unread[unread.length - 1];
   const note = latest && latest.id !== doneId ? latest : null;
@@ -40,10 +42,10 @@ export const ChatNote: React.FC<{ unread: ChatMessage[]; onOpen: () => void }> =
       key={note.id}
       className="mnote entry-rise-sm"
       role="status"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false); }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     >
       <button type="button" className="mnote__open" onClick={onOpen}>
         <Avatar name={name} size="sm" />

@@ -184,7 +184,9 @@ export const transcript = query({
   handler: async (ctx, args) => {
     const session = await ctx.db.get(args.sessionId)
     if (!session) return null
+    // The history, and the recordings themselves: a host who left the workspace keeps the one, not the other.
     await requireRoomMember(ctx, session.roomId)
+    await requireRoomResourceAccess(ctx, session.roomId)
     const recordings = (await recordingsOfSession(ctx, session).collect()).sort((a: any, b: any) => a.startedAt - b.startedAt)
     const transcripts = await Promise.all(
       recordings.map((r: any) =>

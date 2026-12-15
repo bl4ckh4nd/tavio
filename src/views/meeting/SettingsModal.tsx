@@ -98,7 +98,7 @@ const AlertSettings: React.FC<{ preferences: AlertPreferences; onChange: (prefer
         <p className="field__help"><Trans>Only while Tavio is in the background.</Trans></p>
       </div>
       {rows.map(row => (
-        <div key={row.key} className="flex items-center justify-between gap-3 text-sm">
+        <label key={row.key} className="mswitch">
           <span>{row.label}</span>
           <Switch
             checked={preferences[row.key]}
@@ -106,7 +106,7 @@ const AlertSettings: React.FC<{ preferences: AlertPreferences; onChange: (prefer
             disabled={row.key === 'sound' && (permission !== 'granted' || (!preferences.joins && !preferences.chat))}
             label={row.label}
           />
-        </div>
+        </label>
       ))}
       {permission === 'denied' && (
         <Notice><Trans>Your browser blocks notifications for Tavio. Allow them in the site settings; until then the tab title shows the count.</Trans></Notice>

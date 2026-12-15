@@ -464,6 +464,13 @@ describe('the room history', () => {
       { startedAt: T0 + 20 * MIN, text: 'Second', segments: [{ startMs: 0, endMs: 900, speaker: 1, text: 'Second' }] },
     ]);
     await expect(call(transcript, await makeCtx(data, { subject: 'stranger' }), { sessionId: 's-1' })).rejects.toThrow(/access/);
+    // A host who left the workspace keeps the room's history but not its recordings.
+    const formerHost = await makeCtx({
+      ...data,
+      rooms: [{ _id: ROOM, orgId: ORG, access: 'MEMBERS', name: 'Design Crit', slug: 'design-crit', recording: false }],
+      memberships: [{ roomId: ROOM, userId: 'left', role: 'Host' }],
+    }, { subject: 'left' });
+    await expect(call(transcript, formerHost, { sessionId: 's-1' })).rejects.toThrow(/access/);
   });
 
   it('tells a meeting where "now" begins, and gives the past only to members', async () => {
@@ -557,26 +564,36 @@ describe('the room history', () => {
 describe('who spoke in a recording', () => {
   const SEC = 1000;
   const START = T0;
+  const NOW = START + 60 * SEC;
+  // Ada is a workspace member, Gus a guest; both are in the meeting under these names.
+  const here = [
+    { roomId: ROOM, userId: 'member-1', userName: 'Ada', handRaised: false, lastSeen: NOW },
+    { roomId: ROOM, userId: 'guest-1', userName: 'Gus', handRaised: false, lastSeen: NOW },
+  ];
 
   afterEach(() => { vi.useRealTimers(); });
 
   /** Reports "spoke from `from` to `to`" (server clock) as the device would: as times before now. */
   const say = async (ctx: any, args: Record<string, any>, from: number, to: number) => {
     const now = Date.now();
-    await call(reportSpeech, ctx, { roomId: ROOM, ...args, spans: [{ startAgoMs: now - from, endAgoMs: now - to }] });
+    await call(reportSpeech, ctx, { roomId: ROOM, recordingId: 'r-1', ...args, spans: [{ startAgoMs: now - from, endAgoMs: now - to }] });
   };
 
   it('names each speaker of the transcript after the person whose microphone spoke during their words', async () => {
-    vi.useFakeTimers({ now: START + 60 * SEC });
+    vi.useFakeTimers({ now: NOW });
     const data: Record<string, any[]> = {
+      roomPresence: here,
       recordings: [{ _id: 'r-1', roomId: ROOM, status: 'recording', startedAt: START - 3 * SEC, startedByUserId: 'member-1' }],
     };
     const ctx = await makeCtx(data);
-    await say(ctx, { userName: 'Ada' }, START + 2 * SEC, START + 20 * SEC);
+    // The name the client sends is not asked for: it is the one the meeting shows.
+    await say(ctx, { userName: 'Mallory' }, START + 2 * SEC, START + 20 * SEC);
     ctx.auth = { getUserIdentity: async () => null };
-    await say(ctx, { userName: 'Gus', ...guest }, START + 21 * SEC, START + 40 * SEC);
-    // The guest's microphone also caught a cough during Ada's words; it does not outweigh her.
-    await say(ctx, { userName: 'Gus', ...guest }, START + 5 * SEC, START + 6 * SEC);
+    await say(ctx, guest, START + 21 * SEC, START + 40 * SEC);
+    // The guest's microphone also caught a cough during Ada's words, reported again and again;
+    // each moment counts once, so it does not outweigh her.
+    for (let i = 0; i < 8; i++) await say(ctx, guest, START + 5 * SEC, START + 8 * SEC);
+    expect(ctx.rows('speechSpans')).toHaveLength(2);
 
     // The file starts when LiveKit says, not when the recording was requested.
     await ctx.db.patch('r-1', { status: 'completed', stoppedAt: START + 50 * SEC, durationMs: 50 * SEC });
@@ -596,26 +613,29 @@ describe('who spoke in a recording', () => {
     expect(result.segments.map((s: any) => [s.speaker, s.speakerName])).toEqual([[0, 'Ada'], [1, 'Gus'], [2, undefined]]);
   });
 
-  it('keeps speaking times only for a running recording or one that stopped a moment ago', async () => {
-    vi.useFakeTimers({ now: START + 60 * SEC });
-    const none = await makeCtx({});
-    await say(none, { userName: 'Ada' }, START + 50 * SEC, START + 55 * SEC);
-    expect(none.rows('speechSpans')).toEqual([]);
-
-    const justStopped = await makeCtx({
-      recordings: [{ _id: 'r-1', roomId: ROOM, status: 'completed', startedAt: START, stoppedAt: START + 50 * SEC, startedByUserId: 'member-1' }],
-    });
-    await say(justStopped, { userName: 'Ada' }, START + 45 * SEC, START + 58 * SEC);
+  it('keeps speaking times only from people in the meeting, for a running recording or one that stopped a moment ago', async () => {
+    vi.useFakeTimers({ now: NOW });
+    const recording = { _id: 'r-1', roomId: ROOM, startedByUserId: 'member-1' };
+    const justStopped = await makeCtx({ roomPresence: here, recordings: [{ ...recording, status: 'completed', startedAt: START, stoppedAt: START + 50 * SEC }] });
+    await say(justStopped, {}, START + 45 * SEC, START + 58 * SEC);
     // Cut at the stop.
     expect(justStopped.rows('speechSpans')).toMatchObject([{ recordingId: 'r-1', identity: 'member-1', name: 'Ada', spans: [{ startAt: START + 45 * SEC, endAt: START + 50 * SEC }] }]);
 
-    const longAgo = await makeCtx({
-      recordings: [{ _id: 'r-1', roomId: ROOM, status: 'completed', startedAt: START - 10 * MIN, stoppedAt: START - 3 * MIN, startedByUserId: 'member-1' }],
-    });
-    await say(longAgo, { userName: 'Ada' }, START + 45 * SEC, START + 58 * SEC);
+    const longAgo = await makeCtx({ roomPresence: here, recordings: [{ ...recording, status: 'completed', startedAt: START - 10 * MIN, stoppedAt: START - 3 * MIN }] });
+    await say(longAgo, {}, START + 45 * SEC, START + 58 * SEC);
     expect(longAgo.rows('speechSpans')).toEqual([]);
 
+    // Another room's recording takes nothing from this one.
+    const elsewhere = await makeCtx({ roomPresence: here, recordings: [{ ...recording, roomId: 'room-2', status: 'recording', startedAt: START }] });
+    await say(elsewhere, {}, START + 45 * SEC, START + 58 * SEC);
+    expect(elsewhere.rows('speechSpans')).toEqual([]);
+
+    // A workspace member who is not in the meeting, or left it, cannot speak for it.
+    const running = { recordings: [{ ...recording, status: 'recording', startedAt: START }] };
+    await expect(say(await makeCtx(running), {}, START + 45 * SEC, START + 58 * SEC)).rejects.toThrow(/Join this room/);
+    const gone = await makeCtx({ ...running, roomPresence: [{ ...here[0], lastSeen: NOW - 5 * MIN }] });
+    await expect(say(gone, {}, START + 45 * SEC, START + 58 * SEC)).rejects.toThrow(/Join this room/);
     // Nobody outside the room reports anything.
-    await expect(call(reportSpeech, await makeCtx({}, null), { roomId: ROOM, userName: 'X', spans: [] })).rejects.toThrow(/access/);
+    await expect(call(reportSpeech, await makeCtx(running, null), { roomId: ROOM, recordingId: 'r-1', spans: [] })).rejects.toThrow(/access/);
   });
 });

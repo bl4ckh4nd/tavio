@@ -22,6 +22,12 @@ export const ChatNote: React.FC<{ unread: ChatMessage[]; onOpen: () => void }> =
   const note = latest && latest.id !== doneId ? latest : null;
 
   useEffect(() => {
+    if (note) return;
+    setHovered(false);
+    setFocused(false);
+  }, [note]);
+
+  useEffect(() => {
     const onVisibility = () => setHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
@@ -39,7 +45,6 @@ export const ChatNote: React.FC<{ unread: ChatMessage[]; onOpen: () => void }> =
   const more = unread.length - 1;
   return (
     <div
-      key={note.id}
       className="mnote entry-rise-sm"
       role="status"
       onMouseEnter={() => setHovered(true)}

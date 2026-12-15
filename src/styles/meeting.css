@@ -68,7 +68,7 @@
 .mvol__slider .icon { flex: none; color: var(--color-ink-2); }
 .mvol__value { flex: none; min-width: 3.5em; text-align: right; font-size: var(--text-sm); color: var(--color-ink-2); }
 .mswitch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 36px; font-size: var(--text-sm); cursor: pointer; }
-@media (pointer: coarse) { .mswitch { min-height: var(--hit-target); } }
+@media (pointer: coarse) { .mswitch, .mvol__slider .wb__range { min-height: var(--hit-target); } }
 .mvol__foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-xs); }
 .mvol__foot .btn { flex: none; margin: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-xs)) 0 0; }
 .mvol__name { margin-bottom: var(--space-2xs); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

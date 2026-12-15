@@ -22,7 +22,8 @@ export const Popover: React.FC<PopoverProps> = ({ label, onClose, anchor, classN
   const [position, setPosition] = useState<React.CSSProperties | undefined>(anchor ? { visibility: 'hidden' } : undefined);
 
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    // A press does not focus a button everywhere (Safari), so the anchor wins when it is a control.
+    const opener = (anchor?.matches('button, [tabindex]') ? anchor : document.activeElement) as HTMLElement | null;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (ref.current && !ref.current.contains(target) && !(target as Element).closest?.('[data-popover-trigger]')) {

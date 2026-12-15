@@ -359,10 +359,12 @@ export const Meeting: React.FC<MeetingProps> = ({
     !isE2ESim && !!roomId && (currentUser.role === UserRole.HOST || currentUser.role === UserRole.ADMIN);
 
   const { currentFrom: sessionFrom, ...sessionSummary } = useSessionSummary(roomId, roomAccessToken);
+  const flushSpeechRef = useRef<(() => void) | null>(null);
   const handleLeave = useCallback(
     (reason: MeetingEndReason = 'left') => {
       if (hasLeftRef.current) return;
       hasLeftRef.current = true;
+      flushSpeechRef.current?.();
       onLeave(
         buildMeetingSummary({
           roomName: room?.name,
@@ -619,7 +621,7 @@ export const Meeting: React.FC<MeetingProps> = ({
       {!isE2ESim && <MeetingAlerts preferences={alertPreferences} roomName={roomName} messages={chat.messages} />}
       {/* The recording holds the main room only, so speech in a breakout room is not its speech. */}
       {isRecording && roomId && !currentBreakoutRoomId && (
-        <SpeechReports roomId={roomId} recordingId={(currentRecording as any).id} accessToken={roomAccessToken} />
+        <SpeechReports roomId={roomId} recordingId={(currentRecording as any).id} accessToken={roomAccessToken} flushRef={flushSpeechRef} />
       )}
       <MeetingParticipantTracker seenRef={seenParticipantsRef} />
       <E2ERoomHook onRoomNameChange={setCurrentLivekitRoomName} />

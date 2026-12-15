@@ -418,6 +418,13 @@ test('a new message shows on a card over Chat, and one person can be turned down
       .find((p: any) => p.name === 'Alice')?.getTrackPublication('microphone')?.isEnabled)).toBe(false);
     await expect(aliceTile.locator('.mtile__flags')).toHaveText('Muted for you');
     expect(await heard(alice)).toBe(1);
+    // Unmuted, her sound comes back at the level he set.
+    await sheet.getByRole('switch', { name: 'Mute Alice for me' }).click();
+    await expect.poll(() => bob.evaluate(() => [...(window as any).__lkRoom.remoteParticipants.values()]
+      .find((p: any) => p.name === 'Alice')?.getTrackPublication('microphone')?.isEnabled)).toBe(true);
+    await expect.poll(() => heard(bob)).toBeCloseTo(0.4);
+    await sheet.getByRole('switch', { name: 'Mute Alice for me' }).click();
+    await expect.poll(() => heard(bob)).toBe(0);
     await bob.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);
     await expect(volumeButton).toBeFocused();
